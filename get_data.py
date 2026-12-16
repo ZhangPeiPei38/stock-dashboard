@@ -3,6 +3,7 @@ import json
 import datetime
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 # 配置区 - 自选股列表（原有股票 + 2026-12-16 新增股票，已按代码去重）
 STOCKS = [
@@ -160,9 +161,9 @@ def get_kline(code):
     """获取单只股票/指数的日线数据（新浪），并计算涨跌额、涨跌幅"""
     url = "https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData"
     params = {"symbol": code, "scale": 240, "ma": "no", "datalen": DATA_LEN}
-    for attempt in range(3):
+    for attempt in range(2):
         try:
-            res = requests.get(url, params=params, timeout=12)
+            res = requests.get(url, params=params, timeout=8)
             data = json.loads(res.text)
             if not isinstance(data, list):
                 raise ValueError("返回格式异常")
@@ -175,8 +176,8 @@ def get_kline(code):
                 data[i]["change_pct"] = change_pct
             return data
         except Exception as e:
-            print(f"获取 {code} K线失败(第{attempt + 1}次): {e}")
-            time.sleep(1.0)
+            print(f"获取 {code} K线失败(第{attempt + 1}次): {e}", flush=True)
+            time.sleep(0.8)
     return []
 
 
@@ -193,14 +194,14 @@ def em_get(path, params, hosts=None):
     ordered = ([good] if good else []) + [h for h in hosts if h != good]
     for host in ordered:
         try:
-            res = requests.get(host + path, params=params, headers=EM_HEADERS, timeout=10)
+            res = requests.get(host + path, params=params, headers=EM_HEADERS, timeout=6)
             j = res.json()
             if j is not None:
                 _GOOD_EM_HOST[key] = host
                 return j
         except Exception as e:
-            print(f"东财请求失败 {host}{path}: {e}")
-            time.sleep(0.5)
+            print(f"东财请求失败 {host}{path}: {e}", flush=True)
+            time.sleep(0.3)
     return None
 
 
@@ -290,15 +291,27 @@ def get_sectors(old_sectors=None):
         if not boards:
             raise RuntimeError("板块列表为空")
 
+        # 并发拉取各板块历史资金流，避免逐个请求在限流时累积超长等待
         history = {}
-        for i, b in enumerate(boards):
-            rows = get_sector_history(b["code"])
-            if rows:
-                history[b["code"]] = rows
-            if i < len(boards) - 1:
-                time.sleep(0.08)
 
-        print(f"板块资金流采集完成: {len(boards)} 个板块, {len(history)} 个板块有历史序列")
+        def _fetch_one(code):
+            try:
+                return code, get_sector_history(code)
+            except Exception:
+                return code, []
+
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            futures = [pool.submit(_fetch_one, b["code"]) for b in boards]
+            done = 0
+            for fut in as_completed(futures):
+                code, rows = fut.result()
+                if rows:
+                    history[code] = rows
+                done += 1
+                if done % 25 == 0:
+                    print(f"板块历史进度 {done}/{len(boards)}", flush=True)
+
+        print(f"板块资金流采集完成: {len(boards)} 个板块, {len(history)} 个板块有历史序列", flush=True)
         return {"update_time": now, "list": boards, "history": history}
     except Exception as e:
         print(f"板块资金流采集失败: {e}")
