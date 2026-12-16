@@ -405,8 +405,15 @@ def main():
     # 按最新交易日涨跌幅降序：涨幅最高在前，跌幅最大在最后
     result["stocks"].sort(key=latest_change_pct, reverse=True)
 
-    # 板块资金额度与流向
-    result["sectors"] = get_sectors(old_data.get("sectors"))
+    # 板块资金流改由浏览器 JSONP 实时获取；Actions 仅保留上次快照作为前端失败兜底，
+    # 避免 GitHub 服务器 IP 被东方财富限流导致整个采集任务变慢或失败。
+    old_sectors = old_data.get("sectors") if isinstance(old_data, dict) else None
+    if old_sectors and old_sectors.get("list"):
+        old_sectors["client_fetch"] = True
+        old_sectors.pop("stale", None)
+        result["sectors"] = old_sectors
+    else:
+        result["sectors"] = {"update_time": "", "client_fetch": True, "list": [], "history": {}}
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, separators=(",", ":"))

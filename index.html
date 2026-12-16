@@ -303,7 +303,7 @@
                 renderIndexDisplay();
                 renderIndexKline();
                 setupRankedTabs();
-                renderSectors();
+                initSectors();
             } catch (e) {
                 console.error('加载数据失败:', e);
                 document.getElementById('stockTable').innerHTML =
@@ -579,16 +579,142 @@
             document.getElementById('nextPage').disabled = currentPage >= totalPages;
         }
 
-        // ============ 板块资金流 ============
-        function renderSectors() {
-            const sec = allData && allData.sectors;
-            const box = document.getElementById('sectorContent');
-            document.getElementById('sectorUpdate').textContent = sec && sec.update_time ? ('更新于 ' + sec.update_time + (sec.stale ? '（沿用上次数据）' : '')) : '';
+        // ============ 板块资金流（浏览器 JSONP 直连东方财富，失败时用 data.json 缓存兜底）============
+        const EM_UT = 'b2884a393a59ad64002292a3e90d46a5';
+        const EM_LIST_HOSTS = ['https://push2.eastmoney.com', 'https://82.push2.eastmoney.com', 'https://1.push2.eastmoney.com'];
+        const EM_HIS_HOSTS = ['https://push2his.eastmoney.com', 'https://push2.eastmoney.com'];
+        let sectorState = { list: [], history: {}, live: false, updateTime: '' };
 
-            if (!sec || !sec.list || !sec.list.length) {
-                box.innerHTML = '<div class="sector-empty">暂无板块资金数据（交易日收盘后自动更新）</div>';
+        function emNum(v) {
+            if (v === null || v === undefined || v === '-' || v === '') return null;
+            const n = Number(v);
+            return isNaN(n) ? null : n;
+        }
+
+        function jsonpOnce(url, cbName, timeoutMs) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                let done = false;
+                const timer = setTimeout(() => {
+                    cleanup(new Error('请求超时'));
+                }, timeoutMs);
+                function cleanup(err, data) {
+                    if (done) return;
+                    done = true;
+                    clearTimeout(timer);
+                    try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                    if (err) reject(err); else resolve(data);
+                }
+                window[cbName] = data => cleanup(null, data);
+                script.onerror = () => cleanup(new Error('网络错误'));
+                script.src = url;
+                document.head.appendChild(script);
+            });
+        }
+
+        function emJsonp(path, params, hosts) {
+            const tasks = hosts.map(host => {
+                const cbName = 'jQuery_' + Date.now() + '_' + Math.floor(Math.random() * 1e9);
+                const qs = new URLSearchParams(Object.assign({}, params, { cb: cbName, ut: EM_UT })).toString();
+                return jsonpOnce(host + path + '?' + qs, cbName, 7000).then(j => {
+                    if (j && j.data !== undefined && j.data !== null) return j;
+                    throw new Error('返回格式异常');
+                });
+            });
+            return Promise.any(tasks);
+        }
+
+        function mapEmBoard(x) {
+            return {
+                code: x.f12,
+                name: x.f14,
+                pct: emNum(x.f3),
+                main: emNum(x.f62),
+                main_pct: emNum(x.f184),
+                xl: emNum(x.f66),
+                l: emNum(x.f72),
+                m: emNum(x.f78),
+                s: emNum(x.f84)
+            };
+        }
+
+        async function fetchEmBoards() {
+            let raw = [];
+            let total = Infinity;
+            for (let pn = 1; pn <= 5 && raw.length < total; pn++) {
+                const j = await emJsonp('/api/qt/clist/get', {
+                    pn, pz: 100, po: 1, np: 1, fltt: 2, invt: 2, fid: 'f62',
+                    fs: 'm:90 t:2',
+                    fields: 'f12,f14,f3,f62,f184,f66,f72,f78,f84'
+                }, EM_LIST_HOSTS);
+                const data = j.data || {};
+                total = data.total || 0;
+                let diff = data.diff || [];
+                if (!diff.length) break;
+                if (!Array.isArray(diff)) diff = Object.values(diff);
+                raw = raw.concat(diff);
+            }
+            const uniq = {};
+            raw.forEach(x => { if (x && x.f12) uniq[x.f12] = mapEmBoard(x); });
+            const list = Object.values(uniq);
+            list.sort((a, b) => (b.main === null ? -Infinity : b.main) - (a.main === null ? -Infinity : a.main));
+            return list;
+        }
+
+        async function fetchEmHistory(code) {
+            const j = await emJsonp('/api/qt/stock/fflow/daykline/get', {
+                secid: '90.' + code, lmt: 60, klt: 101,
+                fields1: 'f1,f2,f3,f7',
+                fields2: 'f51,f52,f53,f54,f55,f56,f57'
+            }, EM_HIS_HOSTS);
+            const klines = (j.data && j.data.klines) || [];
+            return klines.map(line => {
+                const p = String(line).split(',');
+                // 日期, 主力, 小单, 中单, 大单, 超大单
+                return [p[0], emNum(p[1]), emNum(p[5]), emNum(p[4]), emNum(p[3]), emNum(p[2])];
+            }).filter(r => r[0]);
+        }
+
+        function nowText() {
+            const d = new Date();
+            const p = n => (n < 10 ? '0' + n : '' + n);
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+        }
+
+        async function initSectors() {
+            const box = document.getElementById('sectorContent');
+            const label = document.getElementById('sectorUpdate');
+            box.innerHTML = '<div class="sector-empty">板块资金数据加载中…</div>';
+
+            let list = null;
+            let live = false;
+            let updateTime = '';
+            try {
+                list = await fetchEmBoards();
+                live = true;
+                updateTime = nowText();
+            } catch (e) {
+                const cached = allData && allData.sectors;
+                if (cached && cached.list && cached.list.length) {
+                    list = cached.list;
+                    sectorState.history = cached.history || {};
+                    updateTime = cached.update_time || '';
+                }
+            }
+
+            if (!list || !list.length) {
+                label.textContent = '';
+                box.innerHTML = '<div class="sector-empty">暂时无法获取板块资金数据，请检查网络后刷新（交易日收盘后数据完整）。</div>';
                 return;
             }
+
+            sectorState.list = list;
+            sectorState.live = live;
+            sectorState.updateTime = updateTime;
+            label.textContent = live
+                ? '实时数据 · 东方财富 · ' + updateTime
+                : '实时接口暂不可用，显示缓存数据' + (updateTime ? '（' + updateTime + '）' : '');
 
             box.innerHTML = `
                 <div style="font-size:13px;color:#666;margin-bottom:4px;">主力资金净流入 / 净流出居前板块（亿元，点击柱条查看该板块走势）</div>
@@ -616,9 +742,6 @@
                     </table>
                 </div>`;
 
-            const list = sec.list;
-
-            // 下拉框
             const select = document.getElementById('sectorSelect');
             list.forEach(b => {
                 const opt = document.createElement('option');
@@ -626,14 +749,14 @@
                 opt.textContent = b.name;
                 select.appendChild(opt);
             });
-            select.onchange = () => renderSectorTrend(select.value);
+            select.onchange = () => loadSectorTrend(select.value);
 
             renderSectorRank(list);
             renderSectorTable(list);
 
             const defaultCode = list[0].code;
             select.value = defaultCode;
-            renderSectorTrend(defaultCode);
+            loadSectorTrend(defaultCode);
         }
 
         function renderSectorRank(list) {
@@ -688,22 +811,29 @@
                 const select = document.getElementById('sectorSelect');
                 if (b && select) {
                     select.value = b.code;
-                    renderSectorTrend(b.code);
+                    loadSectorTrend(b.code);
                     document.getElementById('sectorTrendChart').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
             });
         }
 
-        function renderSectorTrend(code) {
+        function renderSectorTrend(code, rows, stateText) {
             if (!sectorTrendChart) sectorTrendChart = echarts.init(document.getElementById('sectorTrendChart'));
-            const sec = allData.sectors;
-            const board = sec.list.find(b => b.code === code);
-            const rows = (sec.history && sec.history[code]) || [];
+            const board = sectorState.list.find(b => b.code === code);
+            const title = board ? board.name : '';
 
-            if (!rows.length) {
+            if (stateText) {
                 sectorTrendChart.clear();
                 sectorTrendChart.setOption({
-                    title: { text: (board ? board.name : '') + ' 暂无历史资金数据', left: 'center', top: 'middle', textStyle: { fontSize: 13, color: '#999', fontWeight: 'normal' } }
+                    title: { text: title + ' ' + stateText, left: 'center', top: 'middle', textStyle: { fontSize: 13, color: '#999', fontWeight: 'normal' } }
+                });
+                return;
+            }
+
+            if (!rows || !rows.length) {
+                sectorTrendChart.clear();
+                sectorTrendChart.setOption({
+                    title: { text: title + ' 暂无历史资金数据', left: 'center', top: 'middle', textStyle: { fontSize: 13, color: '#999', fontWeight: 'normal' } }
                 });
                 return;
             }
@@ -741,6 +871,24 @@
                     { name: '小单', type: 'line', data: s, smooth: true, symbol: 'none', lineStyle: { width: 1.2, color: '#00897b' } }
                 ]
             }, true);
+        }
+
+        async function loadSectorTrend(code) {
+            const cached = (sectorState.history && sectorState.history[code]) || [];
+            if (cached.length) renderSectorTrend(code, cached);
+            else renderSectorTrend(code, [], '历史走势加载中…');
+
+            try {
+                const rows = await fetchEmHistory(code);
+                if (rows.length) {
+                    sectorState.history[code] = rows;
+                    renderSectorTrend(code, rows);
+                } else if (!cached.length) {
+                    renderSectorTrend(code, []);
+                }
+            } catch (e) {
+                if (!cached.length) renderSectorTrend(code, [], '历史走势暂不可用');
+            }
         }
 
         function renderSectorTable(list) {
