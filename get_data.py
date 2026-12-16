@@ -254,7 +254,7 @@ def get_sector_list():
 
 
 def get_sector_history(code):
-    """获取单个板块历史每日资金流。
+    """获取单个板块历史每日资金流（失败自动退避重试）。
     东财字段顺序: 日期, 主力, 小单, 中单, 大单, 超大单, 主力占比...
     输出精简数组: [日期, 主力, 超大单, 大单, 中单, 小单]（单位: 元）
     """
@@ -265,8 +265,16 @@ def get_sector_history(code):
         "fields1": "f1,f2,f3,f7",
         "fields2": "f51,f52,f53,f54,f55,f56,f57",
     }
-    j = em_get("/api/qt/stock/fflow/daykline/get", params, EM_HIS_HOSTS)
-    klines = ((j or {}).get("data") or {}).get("klines") or []
+    klines = None
+    for attempt in range(3):
+        j = em_get("/api/qt/stock/fflow/daykline/get", params, EM_HIS_HOSTS)
+        klines = ((j or {}).get("data") or {}).get("klines")
+        if klines:
+            break
+        time.sleep(0.6 * (attempt + 1))
+    if not klines:
+        return []
+
     rows = []
     for line in klines:
         p = str(line).split(",")
@@ -286,6 +294,7 @@ def get_sector_history(code):
 def get_sectors(old_sectors=None):
     """采集板块资金流；整体失败时沿用上一次 data.json 中的板块数据"""
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    old_hist = ((old_sectors or {}).get("history") or {})
     try:
         boards = get_sector_list()
         if not boards:
@@ -300,13 +309,16 @@ def get_sectors(old_sectors=None):
             except Exception:
                 return code, []
 
-        with ThreadPoolExecutor(max_workers=10) as pool:
+        with ThreadPoolExecutor(max_workers=4) as pool:
             futures = [pool.submit(_fetch_one, b["code"]) for b in boards]
             done = 0
             for fut in as_completed(futures):
                 code, rows = fut.result()
                 if rows:
                     history[code] = rows
+                elif code in old_hist:
+                    # 本次限流失败时沿用上一次历史序列，避免走势图变空
+                    history[code] = old_hist[code]
                 done += 1
                 if done % 25 == 0:
                     print(f"板块历史进度 {done}/{len(boards)}", flush=True)

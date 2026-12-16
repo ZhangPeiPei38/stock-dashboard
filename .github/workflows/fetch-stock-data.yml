@@ -4,11 +4,14 @@ on:
   schedule:
     # 每天北京时间16:35执行（UTC时间 08:35）
     - cron: '35 8 * * 1-5'
+    # 补跑一次（北京时间18:05），防止 GitHub 定时任务延迟/盘中提前触发
+    - cron: '5 10 * * 1-5'
   workflow_dispatch: # 支持手动触发测试
 
 jobs:
   fetch-data:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write  # 允许写入和推送代码
     steps:
