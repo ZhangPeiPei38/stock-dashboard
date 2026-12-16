@@ -10,6 +10,7 @@
         body { background: #f5f5f5; padding: 12px; color: #333; }
         .card { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
         .title { font-size: 18px; font-weight: bold; margin-bottom: 12px; border-left: 4px solid #e53935; padding-left: 8px; }
+        .title .sub { font-size: 12px; font-weight: normal; color: #999; margin-left: 10px; }
         .index-container { display: flex; gap: 12px; flex-wrap: wrap; }
         .index-item { flex: 1; min-width: 140px; padding: 12px; border-radius: 6px; text-align: center; background: #fafafa; }
         .index-name { font-size: 14px; color: #666; margin-bottom: 6px; }
@@ -19,20 +20,24 @@
         .down { color: #2e7d32; }
         .flat { color: #333; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid #eee; }
+        th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid #eee; white-space: nowrap; }
         th:first-child, td:first-child { text-align: left; }
         th { background: #fafafa; font-weight: normal; color: #666; }
-        .stock-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-        .tab-btn { padding: 5px 10px; border: 1px solid #ddd; border-radius: 4px; background: #fff; cursor: pointer; font-size: 13px; }
+
+        /* 股票标签：横向滑动，适合手机端，91只不占整屏 */
+        .stock-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: none; }
+        .stock-tabs::-webkit-scrollbar { display: none; }
+        .tab-btn { flex: 0 0 auto; padding: 5px 12px; border: 1px solid #ddd; border-radius: 16px; background: #fff; cursor: pointer; font-size: 13px; white-space: nowrap; }
         .tab-btn.active { background: #e53935; color: #fff; border-color: #e53935; }
         #klineChart { width: 100%; height: 300px; }
-        .table-wrap { overflow-x: auto; }
-        .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 12px; align-items: center; }
+        .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 12px; align-items: center; flex-wrap: wrap; }
         .page-btn { padding: 4px 12px; border: 1px solid #ddd; border-radius: 4px; background: #fff; cursor: pointer; font-size: 14px; }
         .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .page-info { font-size: 14px; color: #666; }
+        .page-info { font-size: 13px; color: #666; }
+        .page-tip { font-size: 12px; color: #999; width: 100%; text-align: center; margin-top: 2px; }
 
-        /* 日历热力图 */
+        /* 日历热力图（手机日历样式） */
         .cal-legend { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; font-size: 12px; color: #666; }
         .cal-legend-item { display: flex; align-items: center; gap: 5px; }
         .cal-dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
@@ -44,15 +49,29 @@
         .cal-body { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
         .cal-cell { height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 4px; background: #fff; border: 1px solid #f0f0f0; overflow: hidden; }
         .cal-cell .cal-day { font-size: 13px; line-height: 1.1; }
-        .cal-cell .cal-pct { font-size: 9px; line-height: 1.2; margin-top: 1px; opacity: 0.92; white-space: nowrap; }
+        .cal-cell .cal-pct { font-size: 9px; line-height: 1.2; margin-top: 1px; opacity: 0.95; white-space: nowrap; }
         .cal-cell.cal-empty { background: transparent; border-color: transparent; }
         .cal-cell.cal-nodata .cal-day { color: #ccc; font-size: 12px; }
         .cal-cell.up2 { background: #c62828; border-color: #c62828; color: #fff; }
-        .cal-cell.up1 { background: #ffcdd2; border-color: #ffcdd2; color: #b71c1c; }
+        .cal-cell.up1 { background: #ef9a9a; border-color: #ef9a9a; color: #7f0000; }
         .cal-cell.down2 { background: #2e7d32; border-color: #2e7d32; color: #fff; }
-        .cal-cell.down1 { background: #a5d6a7; border-color: #a5d6a7; color: #1b5e20; }
+        .cal-cell.down1 { background: #81c784; border-color: #81c784; color: #1b5e20; }
         .cal-cell.flat { background: #fff; border-color: #e0e0e0; color: #333; }
-        
+
+        /* 板块资金流 */
+        .sector-controls { display: flex; align-items: center; gap: 8px; margin: 4px 0 10px; flex-wrap: wrap; }
+        .sector-controls label { font-size: 13px; color: #666; }
+        #sectorSelect { flex: 1; min-width: 160px; max-width: 320px; padding: 6px 10px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px; background: #fff; }
+        #sectorRankChart { width: 100%; height: 460px; }
+        #sectorTrendChart { width: 100%; height: 320px; }
+        .sector-table th, .sector-table td { font-size: 12px; padding: 7px 8px; }
+        .sector-table th:first-child, .sector-table td:first-child {
+            position: sticky; left: 0; z-index: 1; background: #fff;
+            max-width: 110px; overflow: hidden; text-overflow: ellipsis;
+        }
+        .sector-table th:first-child { background: #fafafa; z-index: 2; }
+        .sector-empty { color: #999; font-size: 13px; padding: 16px 0; text-align: center; }
+
         /* 手机端适配 */
         @media (max-width: 768px) {
             body { padding: 8px; }
@@ -62,8 +81,7 @@
             .index-item { min-width: 120px; padding: 8px; }
             .index-price { font-size: 18px; }
             .index-change { font-size: 12px; }
-            .stock-tabs { gap: 4px; }
-            .tab-btn { padding: 4px 8px; font-size: 12px; }
+            .tab-btn { padding: 4px 10px; font-size: 12px; }
             table { font-size: 12px; }
             th, td { padding: 6px 4px; }
             #klineChart { height: 250px; }
@@ -72,6 +90,9 @@
             .cal-cell { height: 42px; }
             .cal-cell .cal-day { font-size: 12px; }
             .cal-cell .cal-pct { font-size: 8px; }
+            #sectorRankChart { height: 520px; }
+            #sectorTrendChart { height: 280px; }
+            .sector-table th, .sector-table td { font-size: 11px; padding: 6px 5px; }
         }
     </style>
 </head>
@@ -95,7 +116,7 @@
 
     <!-- 个股行情板块 -->
     <div class="card">
-        <div class="title">自选股行情</div>
+        <div class="title">自选股行情 <span class="sub" id="stockSortTip">按最新交易日涨跌幅排序</span></div>
         <div class="stock-tabs" id="stockTabs"></div>
         <div class="table-wrap">
             <table>
@@ -117,13 +138,14 @@
             <button class="page-btn" id="prevPage">上一页</button>
             <span class="page-info" id="pageInfo"></span>
             <button class="page-btn" id="nextPage">下一页</button>
+            <div class="page-tip">第 1 页为最近两个月，最新日期在本页底部；向后翻页查看更早数据</div>
         </div>
     </div>
 
     <!-- K线图板块 -->
     <div class="card">
         <div class="title">大盘指数走势 <span id="indexChangeDisplay" style="font-size:14px; font-weight:normal; margin-left:12px;"></span></div>
-        <div class="stock-tabs" id="indexTabs">
+        <div class="stock-tabs" id="indexTabs" style="overflow:visible;">
             <button class="tab-btn active" data-index="sh">上证指数</button>
             <button class="tab-btn" data-index="sz">深证成指</button>
         </div>
@@ -135,15 +157,23 @@
         <div class="title">指数涨跌日历</div>
         <div class="cal-legend">
             <span class="cal-legend-item"><i class="cal-dot" style="background:#2e7d32;"></i>跌幅≤-0.8%</span>
-            <span class="cal-legend-item"><i class="cal-dot" style="background:#a5d6a7;"></i>小跌</span>
-            <span class="cal-legend-item"><i class="cal-dot" style="background:#ffcdd2;"></i>小涨</span>
+            <span class="cal-legend-item"><i class="cal-dot" style="background:#81c784;"></i>小跌</span>
+            <span class="cal-legend-item"><i class="cal-dot" style="background:#ef9a9a;"></i>小涨</span>
             <span class="cal-legend-item"><i class="cal-dot" style="background:#c62828;"></i>涨幅≥0.8%</span>
         </div>
         <div class="cal-grid" id="calendarWrap"></div>
     </div>
 
+    <!-- 板块资金流板块 -->
+    <div class="card">
+        <div class="title">板块资金流向 <span class="sub" id="sectorUpdate"></span></div>
+        <div id="sectorContent">
+            <div class="sector-empty">数据加载中…（交易日收盘后自动更新）</div>
+        </div>
+    </div>
+
     <script>
-        // 自选股配置 - 55只股票
+        // 自选股配置（与 get_data.py 保持一致，已删除高乐股份并按代码去重）
         const stockList = [
             { code: 'sh600722', name: '金牛化工' },
             { code: 'sh600378', name: '昊华科技' },
@@ -155,7 +185,6 @@
             { code: 'sh688160', name: '步科股份' },
             { code: 'sh688392', name: '骄成超声' },
             { code: 'sh600348', name: '华阳股份' },
-            { code: 'sz002348', name: '高乐股份' },
             { code: 'sh600105', name: '永鼎股份' },
             { code: 'sh603259', name: '药明康德' },
             { code: 'sh605123', name: '派克新材' },
@@ -200,96 +229,154 @@
             { code: 'sh600879', name: '航天电子' },
             { code: 'sz002738', name: '中矿资源' },
             { code: 'sh600362', name: '江西铜业' },
+            { code: 'sz000651', name: '格力电器' },
+            { code: 'sz002708', name: '光洋股份' },
+            { code: 'sz000592', name: '平潭发展' },
+            { code: 'sz003029', name: '吉大正元' },
+            { code: 'sh600726', name: '华电能源' },
+            { code: 'sz000678', name: '襄阳轴承' },
+            { code: 'sz002579', name: '中京电子' },
+            { code: 'sh605376', name: '博迁新材' },
+            { code: 'sh600719', name: '大连热电' },
+            { code: 'sh600797', name: '浙大网新' },
+            { code: 'sz003033', name: '征和工业' },
+            { code: 'sh603667', name: '五洲新春' },
+            { code: 'sz002017', name: '东信和平' },
+            { code: 'sz000559', name: '万向钱潮' },
+            { code: 'sh601991', name: '大唐发电' },
+            { code: 'sz002913', name: '奥士康' },
+            { code: 'sh603370', name: '华新精科' },
+            { code: 'sz002432', name: '九安医疗' },
+            { code: 'sz002685', name: '华东重机' },
+            { code: 'sz000555', name: '神州信息' },
+            { code: 'sz002642', name: '荣联科技' },
+            { code: 'sz002467', name: '二六三' },
+            { code: 'sz002268', name: '电科网安' },
+            { code: 'sh600467', name: '好当家' },
+            { code: 'sz000521', name: '长虹美菱' },
+            { code: 'sh601579', name: '会稽山' },
+            { code: 'sz000888', name: '峨眉山A' },
+            { code: 'sz002086', name: '东方海洋' },
+            { code: 'sz000530', name: '冰山冷热' },
+            { code: 'sh600410', name: '华胜天成' },
+            { code: 'sz000525', name: '红太阳' },
+            { code: 'sz002165', name: '红宝丽' },
+            { code: 'sz002947', name: '恒铭达' },
+            { code: 'sh600641', name: '先导基电' },
+            { code: 'sh600619', name: '海立股份' },
+            { code: 'sz000912', name: '泸天化' },
+            { code: 'sh600227', name: '赤天化' }
         ];
-        let currentStock = stockList[0];
-        let currentIndex = 'sh';
-        let klineChart = echarts.init(document.getElementById('klineChart'));
-        let allData = null; // 存储从data.json读取的全部数据
-        let currentStockData = null; // 当前选中股票的数据
-        let currentPage = 1; // 当前页码
-        const pageSize = 40; // 每页显示条数（约两个月）
 
-        // 从本地data.json加载全部数据
+        let currentStock = null;
+        let currentIndex = 'sh';
+        let klineChart = null;
+        let sectorRankChart = null;
+        let sectorTrendChart = null;
+        let allData = null;
+        let currentStockData = null;
+        let currentPage = 1;
+        const pageSize = 40;
+
+        const COLOR_UP = '#e53935';
+        const COLOR_DOWN = '#2e7d32';
+
+        function signClass(v) {
+            if (v > 0) return 'up';
+            if (v < 0) return 'down';
+            return 'flat';
+        }
+        function signText(v, digits = 2) {
+            if (v === null || v === undefined || isNaN(v)) return '--';
+            return (v > 0 ? '+' : '') + Number(v).toFixed(digits);
+        }
+        // 元 -> 亿元
+        function yi(v, digits = 2) {
+            if (v === null || v === undefined || isNaN(v)) return '--';
+            return (v / 1e8).toFixed(digits);
+        }
+
         async function loadAllData() {
             try {
-                const response = await fetch('data.json');
+                const response = await fetch('data.json?_=' + Date.now());
                 allData = await response.json();
-                // 渲染大盘指数
                 renderIndexDisplay();
                 renderIndexKline();
-                // 渲染当前选中个股
-                loadStockData(currentStock);
+                setupRankedTabs();
+                renderSectors();
             } catch (e) {
                 console.error('加载数据失败:', e);
+                document.getElementById('stockTable').innerHTML =
+                    '<tr><td colspan="7" style="text-align:center;color:#999;">数据加载失败，请稍后刷新</td></tr>';
             }
         }
 
-        // 渲染大盘指数显示
         function renderIndexDisplay() {
             if (!allData || !allData.indexes) return;
             allData.indexes.forEach(idx => {
-                const code = idx.code;
                 const last = idx.kline[idx.kline.length - 1];
-                const isUp = idx.change >= 0;
-                if (code === 'sh000001') {
+                const cls = signClass(idx.change);
+                const html = `${last.day}  ${signText(idx.change)}  ${signText(idx.change_pct)}%`;
+                if (idx.code === 'sh000001') {
                     document.getElementById('shPrice').textContent = idx.price.toFixed(2);
-                    document.getElementById('shChange').textContent = `${last.day}  ${isUp ? '+' : ''}${idx.change}  ${isUp ? '+' : ''}${idx.change_pct}%`;
-                    document.getElementById('shChange').className = `index-change ${isUp ? 'up' : 'down'}`;
-                } else if (code === 'sz399001') {
+                    const el = document.getElementById('shChange');
+                    el.textContent = html;
+                    el.className = 'index-change ' + cls;
+                } else if (idx.code === 'sz399001') {
                     document.getElementById('szPrice').textContent = idx.price.toFixed(2);
-                    document.getElementById('szChange').textContent = `${last.day}  ${isUp ? '+' : ''}${idx.change}  ${isUp ? '+' : ''}${idx.change_pct}%`;
-                    document.getElementById('szChange').className = `index-change ${isUp ? 'up' : 'down'}`;
+                    const el = document.getElementById('szChange');
+                    el.textContent = html;
+                    el.className = 'index-change ' + cls;
                 }
             });
         }
 
-        // 渲染大盘指数K线
         function renderIndexKline() {
             if (!allData || !allData.indexes) return;
+            if (!klineChart) klineChart = echarts.init(document.getElementById('klineChart'));
             const idxCode = currentIndex === 'sh' ? 'sh000001' : 'sz399001';
             const idx = allData.indexes.find(i => i.code === idxCode);
             if (!idx) return;
             const data = idx.kline;
             const dates = [];
             const klineData = [];
-            for (let i = data.length - 1; i >= 0; i--) {
-                const item = data[i];
-                dates.unshift(item.day);
-                klineData.unshift([parseFloat(item.open), parseFloat(item.close), parseFloat(item.low), parseFloat(item.high)]);
+            // 统一按时间从旧到新
+            for (let i = 0; i < data.length; i++) {
+                dates.push(data[i].day);
+                klineData.push([parseFloat(data[i].open), parseFloat(data[i].close), parseFloat(data[i].low), parseFloat(data[i].high)]);
             }
-            // 更新标题旁边的涨跌百分比显示
-            const isUp = idx.change >= 0;
+
+            const cls = signClass(idx.change);
             const display = document.getElementById('indexChangeDisplay');
-            display.textContent = `${isUp ? '+' : ''}${idx.change}  ${isUp ? '+' : ''}${idx.change_pct}%`;
-            display.className = isUp ? 'up' : 'down';
-            
+            display.textContent = `${signText(idx.change)}  ${signText(idx.change_pct)}%`;
+            display.className = cls;
+
             const option = {
                 tooltip: {
                     trigger: 'axis',
                     axisPointer: { type: 'cross' },
-                    formatter: function(params) {
+                    formatter: function (params) {
                         const dataIndex = params[0].dataIndex;
-                        const item = data[data.length - 1 - dataIndex];
-                        const prevClose = dataIndex > 0 ? parseFloat(data[data.length - dataIndex].close) : parseFloat(item.open);
+                        const item = data[dataIndex];
+                        const prevClose = dataIndex > 0 ? parseFloat(data[dataIndex - 1].close) : parseFloat(item.open);
                         const open = parseFloat(item.open);
                         const close = parseFloat(item.close);
                         const high = parseFloat(item.high);
                         const low = parseFloat(item.low);
-                        const change = (close - prevClose).toFixed(2);
-                        const changePct = ((close - prevClose) / prevClose * 100).toFixed(2);
-                        const color = change >= 0 ? '#e53935' : '#2e7d32';
-                        const sign = change >= 0 ? '+' : '';
+                        const change = close - prevClose;
+                        const changePct = prevClose ? change / prevClose * 100 : 0;
+                        const color = change > 0 ? COLOR_UP : (change < 0 ? COLOR_DOWN : '#333');
                         return `<div style="font-size:12px;">
                             <div style="font-weight:bold; margin-bottom:4px;">${item.day}</div>
                             <div>开盘：${open.toFixed(2)}</div>
                             <div>收盘：${close.toFixed(2)}</div>
                             <div>最高：${high.toFixed(2)}</div>
                             <div>最低：${low.toFixed(2)}</div>
-                            <div style="color:${color}; margin-top:4px;">涨跌：${sign}${change}  ${sign}${changePct}%</div>
+                            <div style="color:${color}; margin-top:4px;">涨跌：${signText(change)}  ${signText(changePct)}%</div>
                         </div>`;
                     }
                 },
-                grid: { left: '10%', right: '5%', bottom: '10%' },
+                grid: { left: '12%', right: '5%', bottom: '12%' },
                 xAxis: { type: 'category', data: dates, axisLabel: { fontSize: 10 } },
                 yAxis: { type: 'value', scale: true, axisLabel: { fontSize: 10 } },
                 series: [{
@@ -297,10 +384,10 @@
                     type: 'candlestick',
                     data: klineData,
                     itemStyle: {
-                        color: '#e53935',
-                        color0: '#2e7d32',
-                        borderColor: '#e53935',
-                        borderColor0: '#2e7d32'
+                        color: COLOR_UP,
+                        color0: COLOR_DOWN,
+                        borderColor: COLOR_UP,
+                        borderColor0: COLOR_DOWN
                     }
                 }]
             };
@@ -308,7 +395,6 @@
             renderCalendar();
         }
 
-        // 渲染日历热力图（手机日历样式：周日到周六横向排列，两个月一行）
         function renderCalendar() {
             if (!allData || !allData.indexes) return;
             const idxCode = currentIndex === 'sh' ? 'sh000001' : 'sz399001';
@@ -322,7 +408,6 @@
                 return;
             }
 
-            // 建立 日期 -> 涨跌幅 映射
             const pctMap = {};
             for (let i = 0; i < data.length; i++) {
                 const item = data[i];
@@ -336,7 +421,6 @@
                 pctMap[item.day] = pct;
             }
 
-            // 按月份分组
             const monthKeys = [];
             Object.keys(pctMap).forEach(d => {
                 const ym = d.slice(0, 7);
@@ -351,14 +435,13 @@
                 const parts = ym.split('-');
                 const y = parseInt(parts[0], 10);
                 const m = parseInt(parts[1], 10);
-                const firstDow = new Date(y, m - 1, 1).getDay();      // 0 = 周日
+                const firstDow = new Date(y, m - 1, 1).getDay();
                 const daysInMonth = new Date(y, m, 0).getDate();
 
                 let weekHtml = '';
                 for (let w = 0; w < 7; w++) weekHtml += '<span>' + WEEK[w] + '</span>';
 
                 let bodyHtml = '';
-                // 月初前的空白格
                 for (let k = 0; k < firstDow; k++) bodyHtml += '<div class="cal-cell cal-empty"></div>';
 
                 for (let d = 1; d <= daysInMonth; d++) {
@@ -370,10 +453,9 @@
                         else if (pct > 0) cls = 'up1';
                         else if (pct <= -0.8) cls = 'down2';
                         else if (pct < 0) cls = 'down1';
-                        const sign = pct > 0 ? '+' : '';
-                        bodyHtml += '<div class="cal-cell ' + cls + '" title="' + key + '  涨跌幅 ' + sign + pct.toFixed(2) + '%">'
+                        bodyHtml += '<div class="cal-cell ' + cls + '" title="' + key + '  涨跌幅 ' + signText(pct) + '%">'
                             + '<span class="cal-day">' + d + '</span>'
-                            + '<span class="cal-pct">' + sign + pct.toFixed(2) + '%</span>'
+                            + '<span class="cal-pct">' + signText(pct) + '%</span>'
                             + '</div>';
                     } else {
                         bodyHtml += '<div class="cal-cell cal-nodata"><span class="cal-day">' + d + '</span></div>';
@@ -390,88 +472,40 @@
             wrap.innerHTML = html;
         }
 
-        // 加载个股日线数据（从本地data.json读取）
-        function loadStockData(stock) {
-            if (!allData || !allData.stocks) return;
-            const stockData = allData.stocks.find(s => s.code === stock.code);
-            if (!stockData) return;
-            currentStockData = stockData;
-            // 默认显示最新的一页（最后一页），这样第一页最下面就是最新日期
-            const totalPages = Math.ceil(stockData.kline.length / pageSize);
-            currentPage = totalPages;
-            renderStockTable();
-        }
-
-        // 渲染股票表格（分页）
-        function renderStockTable() {
-            if (!currentStockData) return;
-            const data = currentStockData.kline;
-            // data是从旧到新排序的，我们也按这个顺序显示：最旧的在上面，最新的在下面
-            const totalPages = Math.ceil(data.length / pageSize);
-            const start = (currentPage - 1) * pageSize;
-            const end = Math.min(start + pageSize, data.length);
-            const pageData = data.slice(start, end);
-
-            // 渲染表格
-            let tableHtml = '';
-            for (let i = 0; i < pageData.length; i++) {
-                const item = pageData[i];
-                // 找到当前数据在完整数组中的索引，用于获取上一个交易日的收盘价
-                const globalIndex = start + i;
-                const prevClose = globalIndex > 0 ? parseFloat(data[globalIndex - 1].close) : parseFloat(item.open);
-                
-                const open = parseFloat(item.open);
-                const high = parseFloat(item.high);
-                const low = parseFloat(item.low);
-                const close = parseFloat(item.close);
-                const change = item.change || 0;
-                const changePct = item.change_pct || 0;
-                
-                // 收盘价颜色：和上一个交易日收盘价对比
-                let closeColor = 'flat';
-                if (change > 0) closeColor = 'up';
-                else if (change < 0) closeColor = 'down';
-                
-                // 开盘价颜色：和上一个交易日收盘价对比
-                let openColor = 'flat';
-                if (open > prevClose) openColor = 'up';
-                else if (open < prevClose) openColor = 'down';
-                
-                // 最高价颜色：和上一个交易日收盘价对比
-                let highColor = 'flat';
-                if (high > prevClose) highColor = 'up';
-                else if (high < prevClose) highColor = 'down';
-                
-                // 最低价颜色：和上一个交易日收盘价对比
-                let lowColor = 'flat';
-                if (low > prevClose) lowColor = 'up';
-                else if (low < prevClose) lowColor = 'down';
-                
-                tableHtml += `<tr>
-                    <td>${item.day}</td>
-                    <td class="${closeColor}">${close.toFixed(2)}</td>
-                    <td class="${openColor}">${open.toFixed(2)}</td>
-                    <td class="${highColor}">${high.toFixed(2)}</td>
-                    <td class="${lowColor}">${low.toFixed(2)}</td>
-                    <td class="${closeColor}">${change > 0 ? '+' : ''}${change.toFixed(2)}</td>
-                    <td class="${closeColor}">${change > 0 ? '+' : ''}${changePct.toFixed(2)}%</td>
-                </tr>`;
+        // 计算某只股票最新交易日涨跌幅
+        function latestPctOf(code) {
+            if (!allData || !allData.stocks) return null;
+            const s = allData.stocks.find(x => x.code === code);
+            const k = s && s.kline;
+            if (!k || !k.length) return null;
+            const last = k[k.length - 1];
+            if (last.change_pct !== undefined && last.change_pct !== null && !isNaN(last.change_pct)) {
+                return parseFloat(last.change_pct);
             }
-            document.getElementById('stockTable').innerHTML = tableHtml;
-
-            // 渲染分页
-            document.getElementById('pageInfo').textContent = `第 ${currentPage} / ${totalPages} 页`;
-            document.getElementById('prevPage').disabled = currentPage <= 1;
-            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+            if (k.length >= 2) {
+                const pre = parseFloat(k[k.length - 2].close);
+                return pre ? (parseFloat(last.close) - pre) / pre * 100 : null;
+            }
+            return null;
         }
 
-        // 生成股票切换标签
-        function initTabs() {
+        // 按最新涨跌幅降序渲染股票标签：涨幅最高在前，跌幅最大在最后
+        function setupRankedTabs() {
+            const ranked = stockList.map(m => ({ ...m, pct: latestPctOf(m.code) }));
+            ranked.sort((a, b) => {
+                if (a.pct === null && b.pct === null) return 0;
+                if (a.pct === null) return 1;
+                if (b.pct === null) return -1;
+                return b.pct - a.pct;
+            });
+
             const tabs = document.getElementById('stockTabs');
-            stockList.forEach((stock, idx) => {
+            tabs.innerHTML = '';
+            ranked.forEach((stock, idx) => {
                 const btn = document.createElement('button');
-                btn.className = `tab-btn ${idx === 0 ? 'active' : ''}`;
+                btn.className = 'tab-btn' + (idx === 0 ? ' active' : '');
                 btn.textContent = stock.name;
+                btn.dataset.code = stock.code;
                 btn.onclick = () => {
                     document.querySelectorAll('#stockTabs .tab-btn').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');
@@ -480,9 +514,253 @@
                 };
                 tabs.appendChild(btn);
             });
+
+            currentStock = ranked[0] || null;
+            if (currentStock) loadStockData(currentStock);
         }
 
-        // 初始化大盘指数标签切换
+        function loadStockData(stock) {
+            if (!allData || !allData.stocks || !stock) return;
+            const stockData = allData.stocks.find(s => s.code === stock.code);
+            currentStockData = stockData || { code: stock.code, name: stock.name, kline: [] };
+            currentPage = 1; // 第1页 = 最近两个月
+            renderStockTable();
+        }
+
+        function renderStockTable() {
+            const tbody = document.getElementById('stockTable');
+            if (!currentStockData || !currentStockData.kline || !currentStockData.kline.length) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#999;">暂无该股票数据</td></tr>';
+                document.getElementById('pageInfo').textContent = '';
+                document.getElementById('prevPage').disabled = true;
+                document.getElementById('nextPage').disabled = true;
+                return;
+            }
+
+            const data = currentStockData.kline; // 旧 -> 新
+            const totalPages = Math.max(1, Math.ceil(data.length / pageSize));
+            // 第1页取最新的 pageSize 条，页内仍按旧->新，最新日期在表格底部
+            const end = data.length - (currentPage - 1) * pageSize;
+            const start = Math.max(0, end - pageSize);
+            const pageData = data.slice(start, end);
+
+            let tableHtml = '';
+            for (let i = 0; i < pageData.length; i++) {
+                const item = pageData[i];
+                const globalIndex = start + i;
+                const prevClose = globalIndex > 0 ? parseFloat(data[globalIndex - 1].close) : parseFloat(item.open);
+
+                const open = parseFloat(item.open);
+                const high = parseFloat(item.high);
+                const low = parseFloat(item.low);
+                const close = parseFloat(item.close);
+                const change = close - prevClose;
+                const changePct = prevClose ? change / prevClose * 100 : 0;
+
+                const closeColor = signClass(change);
+                const openColor = signClass(open - prevClose);
+                const highColor = signClass(high - prevClose);
+                const lowColor = signClass(low - prevClose);
+
+                tableHtml += `<tr>
+                    <td>${item.day}</td>
+                    <td class="${closeColor}">${close.toFixed(2)}</td>
+                    <td class="${openColor}">${open.toFixed(2)}</td>
+                    <td class="${highColor}">${high.toFixed(2)}</td>
+                    <td class="${lowColor}">${low.toFixed(2)}</td>
+                    <td class="${closeColor}">${signText(change)}</td>
+                    <td class="${closeColor}">${signText(changePct)}%</td>
+                </tr>`;
+            }
+            tbody.innerHTML = tableHtml;
+
+            document.getElementById('pageInfo').textContent = `第 ${currentPage} / ${totalPages} 页`;
+            document.getElementById('prevPage').disabled = currentPage <= 1;
+            document.getElementById('nextPage').disabled = currentPage >= totalPages;
+        }
+
+        // ============ 板块资金流 ============
+        function renderSectors() {
+            const sec = allData && allData.sectors;
+            const box = document.getElementById('sectorContent');
+            document.getElementById('sectorUpdate').textContent = sec && sec.update_time ? ('更新于 ' + sec.update_time + (sec.stale ? '（沿用上次数据）' : '')) : '';
+
+            if (!sec || !sec.list || !sec.list.length) {
+                box.innerHTML = '<div class="sector-empty">暂无板块资金数据（交易日收盘后自动更新）</div>';
+                return;
+            }
+
+            box.innerHTML = `
+                <div style="font-size:13px;color:#666;margin-bottom:4px;">主力资金净流入 / 净流出居前板块（亿元，点击柱条查看该板块走势）</div>
+                <div id="sectorRankChart"></div>
+                <div class="sector-controls" style="margin-top:14px;">
+                    <label for="sectorSelect">板块走势：</label>
+                    <select id="sectorSelect"></select>
+                </div>
+                <div id="sectorTrendChart"></div>
+                <div class="table-wrap" style="margin-top:12px;">
+                    <table class="sector-table">
+                        <thead>
+                            <tr>
+                                <th>板块</th>
+                                <th>涨跌幅</th>
+                                <th>主力净流入(亿)</th>
+                                <th>主力净占比</th>
+                                <th>超大单(亿)</th>
+                                <th>大单(亿)</th>
+                                <th>中单(亿)</th>
+                                <th>小单(亿)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sectorTableBody"></tbody>
+                    </table>
+                </div>`;
+
+            const list = sec.list;
+
+            // 下拉框
+            const select = document.getElementById('sectorSelect');
+            list.forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b.code;
+                opt.textContent = b.name;
+                select.appendChild(opt);
+            });
+            select.onchange = () => renderSectorTrend(select.value);
+
+            renderSectorRank(list);
+            renderSectorTable(list);
+
+            const defaultCode = list[0].code;
+            select.value = defaultCode;
+            renderSectorTrend(defaultCode);
+        }
+
+        function renderSectorRank(list) {
+            if (!sectorRankChart) sectorRankChart = echarts.init(document.getElementById('sectorRankChart'));
+            const valid = list.filter(b => b.main !== null && b.main !== undefined);
+            // list 已按主力净流入降序
+            const top = valid.slice(0, 10).reverse();       // 正值从小到大，最大值显示在最上方
+            const bottom = valid.slice(-10).reverse();     // 负值从大到小，最负的在最下方
+            const picked = bottom.concat(top);
+            const names = picked.map(b => b.name);
+            const values = picked.map(b => Number(yi(b.main)));
+
+            sectorRankChart.setOption({
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' },
+                    formatter: ps => {
+                        const p = ps[0];
+                        const b = picked[p.dataIndex];
+                        return `<div style="font-size:12px;">
+                            <div style="font-weight:bold;margin-bottom:2px;">${b.name}</div>
+                            <div>涨跌幅：<span class="${signClass(b.pct)}">${signText(b.pct)}%</span></div>
+                            <div>主力净流入：<b class="${signClass(b.main)}">${signText(yi(b.main))} 亿</b></div>
+                            <div>净占比：${signText(b.main_pct)}%</div>
+                        </div>`;
+                    }
+                },
+                grid: { left: 96, right: 40, top: 10, bottom: 24 },
+                xAxis: { type: 'value', axisLabel: { fontSize: 10, formatter: '{value}' }, name: '亿元', nameTextStyle: { fontSize: 10 } },
+                yAxis: { type: 'category', data: names, axisLabel: { fontSize: 11 } },
+                series: [{
+                    type: 'bar',
+                    data: values,
+                    barWidth: '60%',
+                    itemStyle: {
+                        color: p => p.value >= 0 ? COLOR_UP : COLOR_DOWN,
+                        borderRadius: [0, 3, 3, 0]
+                    },
+                    label: {
+                        show: true,
+                        position: 'right',
+                        fontSize: 10,
+                        formatter: p => p.value.toFixed(1),
+                        color: '#666'
+                    }
+                }]
+            }, true);
+
+            sectorRankChart.off('click');
+            sectorRankChart.on('click', params => {
+                const b = picked[params.dataIndex];
+                const select = document.getElementById('sectorSelect');
+                if (b && select) {
+                    select.value = b.code;
+                    renderSectorTrend(b.code);
+                    document.getElementById('sectorTrendChart').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+            });
+        }
+
+        function renderSectorTrend(code) {
+            if (!sectorTrendChart) sectorTrendChart = echarts.init(document.getElementById('sectorTrendChart'));
+            const sec = allData.sectors;
+            const board = sec.list.find(b => b.code === code);
+            const rows = (sec.history && sec.history[code]) || [];
+
+            if (!rows.length) {
+                sectorTrendChart.clear();
+                sectorTrendChart.setOption({
+                    title: { text: (board ? board.name : '') + ' 暂无历史资金数据', left: 'center', top: 'middle', textStyle: { fontSize: 13, color: '#999', fontWeight: 'normal' } }
+                });
+                return;
+            }
+
+            // 行: [日期, 主力, 超大单, 大单, 中单, 小单]
+            const dates = rows.map(r => r[0].slice(5));
+            const main = rows.map(r => r[1] === null ? null : Number(yi(r[1])));
+            const xl = rows.map(r => r[2] === null ? null : Number(yi(r[2])));
+            const l = rows.map(r => r[3] === null ? null : Number(yi(r[3])));
+            const m = rows.map(r => r[4] === null ? null : Number(yi(r[4])));
+            const s = rows.map(r => r[5] === null ? null : Number(yi(r[5])));
+
+            sectorTrendChart.setOption({
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'cross' },
+                    valueFormatter: v => (v === null || v === undefined) ? '--' : Number(v).toFixed(2) + ' 亿'
+                },
+                legend: { data: ['主力净流入', '超大单', '大单', '中单', '小单'], top: 0, textStyle: { fontSize: 11 } },
+                grid: { left: 48, right: 16, top: 36, bottom: 40 },
+                xAxis: { type: 'category', data: dates, axisLabel: { fontSize: 10 } },
+                yAxis: { type: 'value', scale: true, name: '亿元', nameTextStyle: { fontSize: 10 }, axisLabel: { fontSize: 10 } },
+                dataZoom: [
+                    { type: 'inside', start: 0, end: 100 },
+                    { type: 'slider', height: 16, bottom: 8 }
+                ],
+                series: [
+                    {
+                        name: '主力净流入', type: 'bar', data: main, barWidth: '46%',
+                        itemStyle: { color: p => p.value >= 0 ? COLOR_UP : COLOR_DOWN }
+                    },
+                    { name: '超大单', type: 'line', data: xl, smooth: true, symbol: 'none', lineStyle: { width: 1.4, color: '#f9a825' } },
+                    { name: '大单', type: 'line', data: l, smooth: true, symbol: 'none', lineStyle: { width: 1.4, color: '#1565c0' } },
+                    { name: '中单', type: 'line', data: m, smooth: true, symbol: 'none', lineStyle: { width: 1.2, color: '#8e24aa' } },
+                    { name: '小单', type: 'line', data: s, smooth: true, symbol: 'none', lineStyle: { width: 1.2, color: '#00897b' } }
+                ]
+            }, true);
+        }
+
+        function renderSectorTable(list) {
+            const tbody = document.getElementById('sectorTableBody');
+            let html = '';
+            list.forEach(b => {
+                html += `<tr>
+                    <td title="${b.name}">${b.name}</td>
+                    <td class="${signClass(b.pct)}">${signText(b.pct)}%</td>
+                    <td class="${signClass(b.main)}" style="font-weight:bold;">${signText(yi(b.main))}</td>
+                    <td class="${signClass(b.main_pct)}">${signText(b.main_pct)}%</td>
+                    <td class="${signClass(b.xl)}">${signText(yi(b.xl))}</td>
+                    <td class="${signClass(b.l)}">${signText(yi(b.l))}</td>
+                    <td class="${signClass(b.m)}">${signText(yi(b.m))}</td>
+                    <td class="${signClass(b.s)}">${signText(yi(b.s))}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
         function initIndexTabs() {
             const tabs = document.querySelectorAll('#indexTabs .tab-btn');
             tabs.forEach(btn => {
@@ -495,12 +773,10 @@
             });
         }
 
-        // 初始化
         window.onload = () => {
             loadAllData();
-            initTabs();
             initIndexTabs();
-            // 分页按钮事件
+
             document.getElementById('prevPage').onclick = () => {
                 if (currentPage > 1) {
                     currentPage--;
@@ -508,13 +784,16 @@
                 }
             };
             document.getElementById('nextPage').onclick = () => {
-                if (currentPage < Math.ceil(currentStockData.kline.length / pageSize)) {
+                if (currentStockData && currentPage < Math.ceil(currentStockData.kline.length / pageSize)) {
                     currentPage++;
                     renderStockTable();
                 }
             };
+
             window.addEventListener('resize', () => {
-                klineChart.resize();
+                if (klineChart) klineChart.resize();
+                if (sectorRankChart) sectorRankChart.resize();
+                if (sectorTrendChart) sectorTrendChart.resize();
             });
         };
     </script>
