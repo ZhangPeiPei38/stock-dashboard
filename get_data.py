@@ -337,7 +337,8 @@ def get_sectors(old_sectors=None):
 # ============ 人气榜 × 龙虎榜 TOP20 ============
 LHB_TOP_N = 20
 DC_API_URL = "https://datacenter-web.eastmoney.com/api/data/v1/get"
-POPULARITY_URL = "https://emappdata.eastmoney.com/stockrank/getAllCurrentList"
+THS_POPULARITY_URL = "https://dq.10jqka.com.cn/fuyao/hot_list_data/out/hot_list/v1/stock"
+EM_POPULARITY_URL = "https://emappdata.eastmoney.com/stockrank/getAllCurrentList"
 WEEKDAYS_CN = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
 SEAT_SPECIAL_RULES = [
@@ -435,25 +436,80 @@ def choose_lhb_stock_rows(rows):
     return {code: item[1] for code, item in grouped.items()}
 
 
-def get_popularity_rank_map():
-    """东财 A 股人气榜当前排名；接口失败时返回空 dict，由净额排序兜底。"""
+def get_ths_popularity_rank_map():
+    """同花顺 A 股日人气榜；收盘后返回当日热度排名，比实时周末榜更适合复盘。"""
+    params = {"stock_type": "a", "type": "day", "list_type": "normal"}
+    headers = {
+        "User-Agent": EM_HEADERS["User-Agent"],
+        "Referer": "https://eq.10jqka.com.cn/",
+        "Accept": "application/json, text/plain, */*",
+    }
+    last_error = None
+    for attempt in range(2):
+        try:
+            res = requests.get(THS_POPULARITY_URL, params=params, headers=headers, timeout=10)
+            j = res.json()
+            if j.get("status_code") != 0:
+                raise RuntimeError(j.get("status_msg") or "同花顺热度接口返回异常")
+            stock_list = ((j.get("data") or {}).get("stock_list")) or []
+            rank_map = {}
+            heat_map = {}
+            for x in stock_list:
+                code = str(x.get("code") or "")[-6:]
+                if not code:
+                    continue
+                rank_map[code] = int(x.get("order") or 0)
+                try:
+                    heat_map[code] = float(x.get("rate") or 0)
+                except (TypeError, ValueError):
+                    heat_map[code] = 0.0
+            if rank_map:
+                return rank_map, heat_map, "ths_day"
+        except Exception as e:
+            last_error = e
+            print(f"同花顺日人气榜获取失败(第{attempt + 1}次): {e}", flush=True)
+            time.sleep(0.5 * (attempt + 1))
+    raise RuntimeError(last_error or "同花顺人气榜为空")
+
+
+def get_em_popularity_rank_map():
+    """东财当前人气榜，仅作为同花顺接口失败时的备用源。"""
+    body = {
+        "appId": "appId01",
+        "globalId": "",
+        "marketType": "",
+        "pageNo": 1,
+        "pageSize": 100,
+    }
+    headers = dict(EM_HEADERS)
+    headers["Content-Type"] = "application/json"
+    res = requests.post(EM_POPULARITY_URL, json=body, headers=headers, timeout=10)
+    j = res.json()
+    data = j.get("data") or []
+    rank_map = {str(x.get("sc", ""))[-6:]: int(x.get("rk") or 0) for x in data if x.get("sc")}
+    return rank_map, {}, "em_current"
+
+
+def get_popularity_data():
     try:
-        body = {
-            "appId": "appId01",
-            "globalId": "",
-            "marketType": "",
-            "pageNo": 1,
-            "pageSize": 100,
-        }
-        headers = dict(EM_HEADERS)
-        headers["Content-Type"] = "application/json"
-        res = requests.post(POPULARITY_URL, json=body, headers=headers, timeout=10)
-        j = res.json()
-        data = j.get("data") or []
-        return {str(x.get("sc", ""))[-6:]: int(x.get("rk") or 0) for x in data if x.get("sc")}
+        return get_ths_popularity_rank_map()
     except Exception as e:
-        print(f"人气榜获取失败，改用龙虎榜净额排序: {e}", flush=True)
-        return {}
+        print(f"切换东财人气榜兜底: {e}", flush=True)
+        try:
+            return get_em_popularity_rank_map()
+        except Exception as e2:
+            print(f"东财人气榜兜底也失败，改用成交活跃度排序: {e2}", flush=True)
+            return {}, {}, "activity_fallback"
+
+
+def lhb_activity_score(row):
+    """未进入人气百强时的补位活跃度：全市场成交额、龙虎榜成交额、换手、净额绝对值。"""
+    amount = to_float(row.get("ACCUM_AMOUNT")) or 0.0
+    buy_amt = to_float(row.get("BILLBOARD_BUY_AMT")) or 0.0
+    sell_amt = to_float(row.get("BILLBOARD_SELL_AMT")) or 0.0
+    turnover = to_float(row.get("TURNOVERRATE")) or 0.0
+    net_abs = abs(to_float(row.get("BILLBOARD_NET_AMT")) or 0.0)
+    return amount, buy_amt + sell_amt, turnover, net_abs
 
 
 def limit_status(pct, name="", code=""):
@@ -584,20 +640,25 @@ def get_dragon_tiger(old_data=None):
             raise RuntimeError("龙虎榜列表为空")
 
         chosen_map = choose_lhb_stock_rows(rows)
-        popularity = get_popularity_rank_map()
+        popularity, heat_map, rank_source = get_popularity_data()
 
         candidates = []
         for code, row in chosen_map.items():
             hot_rank = popularity.get(code)
-            candidates.append((code, row, hot_rank))
+            heat_value = heat_map.get(code, 0.0)
+            candidates.append((code, row, hot_rank, heat_value))
+
+        def activity_desc(row):
+            # 成交额/龙虎榜成交额/换手均为越大越靠前，取负值后可与升序排名共用 key。
+            return tuple(-v for v in lhb_activity_score(row))
 
         popular = sorted(
             [x for x in candidates if x[2]],
-            key=lambda x: (x[2], abs(to_float(x[1].get("BILLBOARD_NET_AMT")) or 0)),
+            key=lambda x: (x[2], -x[3], activity_desc(x[1])),
         )
         others = sorted(
             [x for x in candidates if not x[2]],
-            key=lambda x: abs(to_float(x[1].get("BILLBOARD_NET_AMT")) or 0),
+            key=lambda x: lhb_activity_score(x[1]),
             reverse=True,
         )
         selected = (popular + others)[:LHB_TOP_N]
@@ -605,8 +666,9 @@ def get_dragon_tiger(old_data=None):
         items = []
         with ThreadPoolExecutor(max_workers=4) as pool:
             future_map = {}
-            for rank, (code, row, hot_rank) in enumerate(selected, 1):
+            for rank, (code, row, hot_rank, heat_value) in enumerate(selected, 1):
                 item = build_lhb_item(rank, code, row, hot_rank)
+                item["heat_value"] = round(heat_value or 0.0, 0)
                 items.append(item)
                 future = pool.submit(fetch_lhb_seats, code, trade_date, item["trade_id"])
                 future_map[future] = item
@@ -618,6 +680,7 @@ def get_dragon_tiger(old_data=None):
                 except Exception as e:
                     print(f"龙虎榜席位 {item['code']} 获取失败: {e}", flush=True)
 
+        hot_intersection_count = sum(1 for code in chosen_map if code in popularity)
         all_items = [build_lhb_item(0, code, row, popularity.get(code)) for code, row in chosen_map.items()]
         net_buy_row = max(all_items, key=lambda x: x["net"], default=None)
         net_sell_row = min(all_items, key=lambda x: x["net"], default=None)
@@ -630,7 +693,8 @@ def get_dragon_tiger(old_data=None):
             "year": trade_dt.year,
             "weekday": WEEKDAYS_CN[trade_dt.weekday()],
             "listed_count": len(chosen_map),
-            "popular_count": len(popular),
+            "popular_count": hot_intersection_count,
+            "rank_source": rank_source,
             "target_count": LHB_TOP_N,
             "net_buy_first": net_buy_row,
             "net_sell_first": net_sell_row,
