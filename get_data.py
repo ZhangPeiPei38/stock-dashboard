@@ -2,6 +2,7 @@ import requests
 import json
 import datetime
 import os
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -333,6 +334,320 @@ def get_sectors(old_sectors=None):
         return {"update_time": now, "list": [], "history": {}}
 
 
+# ============ 人气榜 × 龙虎榜 TOP20 ============
+LHB_TOP_N = 20
+DC_API_URL = "https://datacenter-web.eastmoney.com/api/data/v1/get"
+POPULARITY_URL = "https://emappdata.eastmoney.com/stockrank/getAllCurrentList"
+WEEKDAYS_CN = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+
+SEAT_SPECIAL_RULES = [
+    ("拉萨", "拉萨天团"),
+    ("机构专用", "机构"),
+    ("沪股通专用", "沪股通"),
+    ("深股通专用", "深股通"),
+    ("北京安贞门", "安贞门"),
+    ("上海超短", "上海超短帮"),
+]
+
+SEAT_CITY_PREFIXES = (
+    "北京市|上海市|天津市|重庆市|深圳市|广州市|杭州市|南京市|成都市|武汉市|西安市|"
+    "青岛市|苏州市|长沙市|郑州市|合肥市|福州市|厦门市|济南市|宁波市|无锡市|佛山市|"
+    "东莞市|珠海市|中山市|惠州市|南昌市|昆明市|贵阳市|南宁市|海口市|太原市|石家庄市|"
+    "哈尔滨市|长春市|沈阳市|大连市|兰州市|银川市|西宁市|乌鲁木齐市|拉萨市|"
+    "北京|上海|天津|重庆|深圳|广州|杭州|南京|成都|武汉|西安|青岛|苏州|长沙|郑州|"
+    "合肥|福州|厦门|济南|宁波|无锡|佛山|东莞|珠海|中山|惠州|南昌|昆明|贵阳|南宁|"
+    "海口|太原|石家庄|哈尔滨|长春|沈阳|大连|兰州|银川|西宁|乌鲁木齐|拉萨"
+)
+SEAT_PROVINCE_PREFIXES = (
+    "河北|山西|辽宁|吉林|黑龙江|江苏|浙江|安徽|福建|江西|山东|河南|湖北|湖南|"
+    "广东|海南|四川|贵州|云南|陕西|甘肃|青海|台湾|内蒙古|广西|西藏|宁夏|新疆"
+)
+SEAT_REGION_PREFIXES = SEAT_CITY_PREFIXES + "|" + SEAT_PROVINCE_PREFIXES
+
+
+def dc_get(report_name, filter_str, sort_columns="", sort_types="-1", page_size=200):
+    """东方财富数据中心统一查询，失败返回 None。"""
+    params = {
+        "reportName": report_name,
+        "columns": "ALL",
+        "source": "WEB",
+        "client": "WEB",
+        "pageNumber": 1,
+        "pageSize": page_size,
+        "filter": filter_str,
+    }
+    if sort_columns:
+        params["sortColumns"] = sort_columns
+        params["sortTypes"] = sort_types
+    for attempt in range(2):
+        try:
+            res = requests.get(DC_API_URL, params=params, headers=EM_HEADERS, timeout=10)
+            j = res.json()
+            if j.get("success"):
+                return j.get("result") or {}
+            print(f"龙虎榜接口返回失败: {j.get('message')}", flush=True)
+        except Exception as e:
+            print(f"龙虎榜接口请求失败(第{attempt + 1}次): {e}", flush=True)
+        time.sleep(0.5 * (attempt + 1))
+    return None
+
+
+def get_lhb_latest_rows():
+    """取最近一个有龙虎榜数据的交易日全部记录（同一股票可能因多个上榜原因出现多行）。"""
+    today = datetime.date.today()
+    start = (today - datetime.timedelta(days=10)).isoformat()
+    end = today.isoformat()
+    result = dc_get(
+        "RPT_DAILYBILLBOARD_DETAILSNEW",
+        f"(TRADE_DATE>='{start}')(TRADE_DATE<='{end}')",
+        sort_columns="TRADE_DATE",
+        sort_types="-1",
+        page_size=500,
+    )
+    rows = (result or {}).get("data") or []
+    if not rows:
+        return None, []
+    trade_date = str(rows[0].get("TRADE_DATE") or "")[:10]
+    if not trade_date:
+        return None, []
+    latest_rows = [r for r in rows if str(r.get("TRADE_DATE") or "")[:10] == trade_date]
+    return trade_date, latest_rows
+
+
+def is_three_day_reason(text):
+    text = text or ""
+    return "连续三个交易日" in text or "3个交易日" in text or "三个交易日内" in text
+
+
+def choose_lhb_stock_rows(rows):
+    """同一股票多个上榜原因时，优先保留 3 日累计口径，其次取净额绝对值最大的记录。"""
+    grouped = {}
+    for row in rows:
+        code = row.get("SECURITY_CODE")
+        if not code:
+            continue
+        net = to_float(row.get("BILLBOARD_NET_AMT")) or 0.0
+        three_day = is_three_day_reason(row.get("EXPLANATION"))
+        score = (1 if three_day else 0, abs(net))
+        old = grouped.get(code)
+        if old is None or score > old[0]:
+            grouped[code] = (score, row)
+    return {code: item[1] for code, item in grouped.items()}
+
+
+def get_popularity_rank_map():
+    """东财 A 股人气榜当前排名；接口失败时返回空 dict，由净额排序兜底。"""
+    try:
+        body = {
+            "appId": "appId01",
+            "globalId": "",
+            "marketType": "",
+            "pageNo": 1,
+            "pageSize": 100,
+        }
+        headers = dict(EM_HEADERS)
+        headers["Content-Type"] = "application/json"
+        res = requests.post(POPULARITY_URL, json=body, headers=headers, timeout=10)
+        j = res.json()
+        data = j.get("data") or []
+        return {str(x.get("sc", ""))[-6:]: int(x.get("rk") or 0) for x in data if x.get("sc")}
+    except Exception as e:
+        print(f"人气榜获取失败，改用龙虎榜净额排序: {e}", flush=True)
+        return {}
+
+
+def limit_status(pct, name="", code=""):
+    if pct is None:
+        return ""
+    if "ST" in (name or "").upper():
+        threshold = 4.8
+    elif str(code).startswith(("300", "301", "688", "689")):
+        threshold = 19.5
+    elif str(code).startswith(("8", "4", "920")):
+        threshold = 29.5
+    else:
+        threshold = 9.7
+    if pct >= threshold:
+        return "涨停"
+    if pct <= -threshold:
+        return "跌停"
+    if pct >= 5:
+        return "大涨"
+    if pct <= -5:
+        return "大跌"
+    return ""
+
+
+def seat_alias(name):
+    """把东财营业部全称压缩成适合手机标签的短名；拉萨天团/机构/股通合并口径。"""
+    name = str(name or "").strip()
+    if not name:
+        return "未知席位"
+    for keyword, alias in SEAT_SPECIAL_RULES:
+        if keyword in name:
+            return alias
+
+    broker_match = re.match(r"^(.+?证券)", name)
+    broker = broker_match.group(1).replace("证券", "") if broker_match else ""
+    rest = re.sub(
+        r"^.*?证券(?:股份有限公司|有限责任公司|有限公司|经纪有限责任公司)?",
+        "",
+        name,
+    )
+
+    # 分公司/互联网分公司通常按“券商 + 省份/城市”展示，例如：国信浙江、中信上海。
+    if broker and ("分公司" in name or "互联网" in name):
+        region_match = re.match(r"^(?:" + SEAT_REGION_PREFIXES + r")", rest)
+        if region_match:
+            return (broker + region_match.group(0))[-8:]
+
+    short = re.sub(
+        r"^.*?(?:证券股份有限公司|证券有限责任公司|证券有限公司|证券经纪有限责任公司|证券公司|基金管理有限公司)",
+        "",
+        name,
+    )
+    short = re.sub(r"(证券营业部分公司|证券营业部|营业部|分公司|证券)$", "", short)
+    short = re.sub(r"^(?:" + SEAT_REGION_PREFIXES + r")", "", short)
+    short = re.sub(r"^.{2,8}?[区县旗]", "", short, count=1)
+    short = short.strip()
+    if not short:
+        short = re.sub(r"(股份有限公司|有限责任公司|有限公司|证券|营业部|分公司)", "", name)
+    return short[-8:] if len(short) > 8 else short
+
+
+def fetch_lhb_seats(code, trade_date, trade_id):
+    """获取单只股票买入/卖出前五席位，并按合并口径聚合净额（单位：元）。"""
+    merged = {}
+    for report, sort_column in (
+        ("RPT_BILLBOARD_DAILYDETAILSBUY", "BUY"),
+        ("RPT_BILLBOARD_DAILYDETAILSSELL", "SELL"),
+    ):
+        filters = f"(TRADE_DATE='{trade_date}')(SECURITY_CODE=\"{code}\")"
+        if trade_id:
+            filters += f"(TRADE_ID={trade_id})"
+        result = dc_get(report, filters, sort_columns=sort_column, sort_types="-1", page_size=10)
+        for row in (result or {}).get("data") or []:
+            key = row.get("OPERATEDEPT_CODE") or row.get("OPERATEDEPT_NAME") or ""
+            buy_amt = to_float(row.get("BUY")) or 0.0
+            sell_amt = to_float(row.get("SELL")) or 0.0
+            net = to_float(row.get("NET"))
+            if net is None:
+                net = buy_amt - sell_amt
+            old = merged.get(key)
+            # 买卖报表可能返回同一席位；保留成交额更大的那条，避免重复累加。
+            if old is None or buy_amt + sell_amt > old["activity"]:
+                merged[key] = {
+                    "name": seat_alias(row.get("OPERATEDEPT_NAME")),
+                    "net": net,
+                    "activity": buy_amt + sell_amt,
+                }
+            elif old is not None:
+                old["net"] = net
+
+    aggregated = {}
+    for seat in merged.values():
+        aggregated[seat["name"]] = aggregated.get(seat["name"], 0.0) + seat["net"]
+
+    tags = [{"name": name, "net": round(net, 0)} for name, net in aggregated.items()]
+    buys = sorted([x for x in tags if x["net"] > 0], key=lambda x: x["net"], reverse=True)[:4]
+    sells = sorted([x for x in tags if x["net"] < 0], key=lambda x: x["net"])[:4]
+    return buys, sells
+
+
+def build_lhb_item(rank, code, row, hot_rank=None):
+    pct = to_float(row.get("CHANGE_RATE"))
+    net = to_float(row.get("BILLBOARD_NET_AMT")) or 0.0
+    reason = row.get("EXPLANATION") or ""
+    return {
+        "rank": rank,
+        "code": code,
+        "name": row.get("SECURITY_NAME_ABBR") or code,
+        "change_pct": round(pct, 2) if pct is not None else None,
+        "status": limit_status(pct, row.get("SECURITY_NAME_ABBR"), code),
+        "period": "3日" if is_three_day_reason(reason) else "",
+        "net": round(net, 0),
+        "hot_rank": hot_rank,
+        "trade_id": str(row.get("TRADE_ID") or ""),
+        "reason": reason,
+        "buy_seats": [],
+        "sell_seats": [],
+    }
+
+
+def get_dragon_tiger(old_data=None):
+    """采集人气榜 × 龙虎榜 TOP20；整体失败时沿用上一交易日快照。"""
+    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    empty = {"update_time": now, "trade_date": "", "listed_count": 0, "target_count": LHB_TOP_N, "items": []}
+    try:
+        trade_date, rows = get_lhb_latest_rows()
+        if not trade_date or not rows:
+            raise RuntimeError("龙虎榜列表为空")
+
+        chosen_map = choose_lhb_stock_rows(rows)
+        popularity = get_popularity_rank_map()
+
+        candidates = []
+        for code, row in chosen_map.items():
+            hot_rank = popularity.get(code)
+            candidates.append((code, row, hot_rank))
+
+        popular = sorted(
+            [x for x in candidates if x[2]],
+            key=lambda x: (x[2], abs(to_float(x[1].get("BILLBOARD_NET_AMT")) or 0)),
+        )
+        others = sorted(
+            [x for x in candidates if not x[2]],
+            key=lambda x: abs(to_float(x[1].get("BILLBOARD_NET_AMT")) or 0),
+            reverse=True,
+        )
+        selected = (popular + others)[:LHB_TOP_N]
+
+        items = []
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            future_map = {}
+            for rank, (code, row, hot_rank) in enumerate(selected, 1):
+                item = build_lhb_item(rank, code, row, hot_rank)
+                items.append(item)
+                future = pool.submit(fetch_lhb_seats, code, trade_date, item["trade_id"])
+                future_map[future] = item
+
+            for future in as_completed(future_map):
+                item = future_map[future]
+                try:
+                    item["buy_seats"], item["sell_seats"] = future.result()
+                except Exception as e:
+                    print(f"龙虎榜席位 {item['code']} 获取失败: {e}", flush=True)
+
+        all_items = [build_lhb_item(0, code, row, popularity.get(code)) for code, row in chosen_map.items()]
+        net_buy_row = max(all_items, key=lambda x: x["net"], default=None)
+        net_sell_row = min(all_items, key=lambda x: x["net"], default=None)
+        trade_dt = datetime.datetime.strptime(trade_date, "%Y-%m-%d").date()
+
+        result = {
+            "update_time": now,
+            "trade_date": trade_date,
+            "trade_date_md": trade_dt.strftime("%m.%d"),
+            "year": trade_dt.year,
+            "weekday": WEEKDAYS_CN[trade_dt.weekday()],
+            "listed_count": len(chosen_map),
+            "popular_count": len(popular),
+            "target_count": LHB_TOP_N,
+            "net_buy_first": net_buy_row,
+            "net_sell_first": net_sell_row,
+            "items": items,
+        }
+        print(f"龙虎榜采集完成: {trade_date} 上榜 {len(chosen_map)} 只，展示 {len(items)} 只", flush=True)
+        return result
+    except Exception as e:
+        print(f"龙虎榜采集失败: {e}", flush=True)
+        old = (old_data or {}).get("dragon_tiger") if isinstance(old_data, dict) else None
+        if old and old.get("items"):
+            old["stale"] = True
+            return old
+        empty["error"] = str(e)
+        return empty
+
+
 def latest_change_pct(stock):
     """取一只股票最新交易日涨跌幅，用于排序；无数据排最后"""
     k = stock.get("kline") or []
@@ -373,7 +688,7 @@ def main():
         "update_time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "indexes": [],
         "stocks": [],
-        "sectors": {"update_time": "", "list": [], "history": {}},
+        "dragon_tiger": {"update_time": "", "trade_date": "", "listed_count": 0, "target_count": LHB_TOP_N, "items": []},
     }
 
     # 采集大盘指数
@@ -405,19 +720,16 @@ def main():
     # 按最新交易日涨跌幅降序：涨幅最高在前，跌幅最大在最后
     result["stocks"].sort(key=latest_change_pct, reverse=True)
 
-    # 板块资金流改由浏览器 JSONP 实时获取；Actions 仅保留上次快照作为前端失败兜底，
-    # 避免 GitHub 服务器 IP 被东方财富限流导致整个采集任务变慢或失败。
-    old_sectors = old_data.get("sectors") if isinstance(old_data, dict) else None
-    if old_sectors and old_sectors.get("list"):
-        old_sectors["client_fetch"] = True
-        old_sectors.pop("stale", None)
-        result["sectors"] = old_sectors
-    else:
-        result["sectors"] = {"update_time": "", "client_fetch": True, "list": [], "history": {}}
+    # 人气榜 × 龙虎榜 TOP20；接口异常时函数内部沿用上一交易日数据
+    result["dragon_tiger"] = get_dragon_tiger(old_data)
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"数据采集完成: 指数 {len(result['indexes'])} 个, 个股 {len(result['stocks'])} 只, 已保存 data.json")
+    print(
+        f"数据采集完成: 指数 {len(result['indexes'])} 个, "
+        f"个股 {len(result['stocks'])} 只, "
+        f"龙虎榜 {len(result['dragon_tiger'].get('items', []))} 只, 已保存 data.json"
+    )
 
 
 if __name__ == "__main__":
