@@ -54,8 +54,8 @@
         .tab-btn.active { background: #e53935; color: #fff; border-color: #e53935; }
         .range-tip { font-size: 12px; color: #999; text-align: center; margin-top: 8px; }
         .stock-detail-empty {
-            margin-top: 10px; padding: 22px 12px; border: 1px dashed #e0e0e0; border-radius: 10px;
-            background: #fafafa; color: #999; text-align: center; font-size: 13px; line-height: 1.7;
+            margin-top: 8px; padding: 9px 10px; border: 1px dashed #e6e6e6; border-radius: 8px;
+            background: #fafafa; color: #a0a0a0; text-align: center; font-size: 11.5px; line-height: 1.45;
         }
         .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .table-wrap[hidden], .range-tip[hidden] { display: none; }
@@ -122,6 +122,28 @@
         .cal-month-title-row { display: flex; align-items: center; justify-content: center; gap: 7px; margin-bottom: 8px; }
         .cal-month-title { margin-bottom: 0; }
         .cal-stack-badge { padding: 2px 7px; border-radius: 999px; background: #fff1ef; color: #c62828; font-size: 10px; font-weight: 900; }
+        .cal-dot-forecast { background: repeating-linear-gradient(135deg, #fff 0 3px, #e8eaf6 3px 6px); border: 1px dashed #7986cb; }
+        .cal-forecast-banner {
+            margin: 0 0 10px; padding: 9px 11px; border-radius: 9px; border: 1px dashed #7986cb;
+            background: linear-gradient(135deg, #f7f8ff 0%, #eef1ff 100%); color: #3949ab;
+        }
+        .cal-forecast-banner[hidden] { display: none; }
+        .cal-fc-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .cal-fc-title { font-size: 12.5px; line-height: 1.45; font-weight: 950; }
+        .cal-fc-title b { font-size: 14px; }
+        .cal-fc-range { color: #6b7280; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+        .cal-fc-meta { margin-top: 3px; color: #7b8198; font-size: 10.2px; line-height: 1.5; }
+        .cal-forecast-banner.fc-up { border-color: #e57373; background: linear-gradient(135deg, #fff7f6 0%, #ffecea 100%); color: #b71c1c; }
+        .cal-forecast-banner.fc-down { border-color: #81c784; background: linear-gradient(135deg, #f6fff4 0%, #e9f8e4 100%); color: #1b5e20; }
+        .cal-forecast-banner.fc-flat { border-color: #b0a88a; background: linear-gradient(135deg, #fffdf5 0%, #f7f1dd 100%); color: #6d5c2e; }
+        .cal-cell.cal-forecast {
+            border-style: dashed; border-width: 1.2px; background: repeating-linear-gradient(135deg, #fff 0 4px, #f7f8ff 4px 8px);
+        }
+        .cal-cell.cal-forecast .cal-day { color: #666; }
+        .cal-fc-mark { margin-top: 1px; font-size: 8px; line-height: 1.1; font-weight: 950; white-space: nowrap; }
+        .cal-cell.fc-up { border-color: #ef9a9a; color: #c62828; }
+        .cal-cell.fc-down { border-color: #81c784; color: #2e7d32; }
+        .cal-cell.fc-flat { border-color: #c9b978; color: #8a6d1d; }
 
         /* 人气榜 × 龙虎榜 */
         .lhb-card { padding: 11px 10px 9px; }
@@ -224,6 +246,12 @@
             .cal-cell { height: 42px; }
             .cal-cell .cal-day { font-size: 12px; }
             .cal-cell .cal-pct { font-size: 8px; }
+            .cal-fc-mark { font-size: 7.5px; }
+            .cal-forecast-banner { padding: 7px 9px; margin-bottom: 8px; }
+            .cal-fc-title { font-size: 11.5px; }
+            .cal-fc-title b { font-size: 12.8px; }
+            .cal-fc-meta { font-size: 9.5px; }
+            .stock-detail-empty { padding: 7px 9px; font-size: 11px; line-height: 1.4; margin-top: 6px; }
             .lhb-card { padding: 9px 7px 8px; }
             .lhb-head { gap: 7px; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); }
             .lhb-md { font-size: 30px; }
@@ -253,6 +281,47 @@
             .pan-seat-note { font-size: 9.3px; }
             .pan-tags { gap: 5px; }
             .pan-tag { padding: 4px 7px; font-size: 11.4px; gap: 2px; }
+        }
+
+        @media (max-width: 430px) {
+            body { padding: 6px; }
+            .card { padding: 10px 9px; margin-bottom: 7px; }
+            .lhb-deck-card { padding: 8px 6px 10px; }
+            .lhb-toolbar { gap: 6px; margin-bottom: 7px; padding: 0 1px; }
+            .lhb-toolbar-title { font-size: 12px; }
+            .lhb-date-select { min-width: 116px; max-width: 52vw; padding: 6px 25px 6px 10px; font-size: 11px; }
+            .lhb-head, .pan-head { gap: 5px; }
+            .lhb-head { grid-template-columns: minmax(0, 1.22fr) minmax(0, .98fr); }
+            .pan-head { grid-template-columns: minmax(0, 1.16fr) minmax(0, .98fr); }
+            .lhb-md { font-size: 26px; letter-spacing: -1px; }
+            .lhb-week { padding: 1px 5px; font-size: 10px; }
+            .lhb-year { font-size: 10px; }
+            .lhb-title { margin: 5px 0 3px; font-size: clamp(17.5px, 4.9vw, 19.5px); letter-spacing: -.6px; }
+            .lhb-sub { font-size: 9px; line-height: 1.45; }
+            .lhb-stats, .pan-stats { font-size: 9.2px; line-height: 1.5; }
+            .lhb-stats .lhb-pan-badge { margin-bottom: 2px; padding: 1px 6px; }
+            .lhb-cols, .lhb-row { grid-template-columns: 23px minmax(60px, 72px) minmax(0, 1fr); gap: 4px; }
+            .lhb-cols { padding: 5px 2px 4px; font-size: 10px; }
+            .lhb-row { padding: 5px 1px; }
+            .lhb-rank { width: 22px; height: 22px; border-radius: 6px; font-size: 10.5px; }
+            .lhb-stock-name { gap: 3px; font-size: 13.1px; line-height: 1.2; }
+            .lhb-period { padding: 0 3px; font-size: 8.2px; }
+            .lhb-pct { margin-top: 2px; font-size: 9.8px; line-height: 1.25; }
+            .lhb-seats { gap: 3px; }
+            .lhb-seat-line { gap: 3px; }
+            .lhb-seat { padding: 2px 4px; border-radius: 5px; font-size: 9.7px; line-height: 1.2; }
+            .pan-title { margin: 0; font-size: clamp(19.5px, 5.5vw, 22px); letter-spacing: -.7px; }
+            .pan-title-row { gap: 5px; margin: 5px 0 3px; }
+            .pan-market-badge { padding: 1px 6px; font-size: 10px; }
+            .pan-legend { font-size: 9px; line-height: 1.45; }
+            .pan-stats b { font-size: 12.5px; }
+            .pan-cols, .pan-row { grid-template-columns: 74px minmax(0, 1fr); gap: 5px; }
+            .pan-cols { margin-top: 7px; padding: 5px 2px; font-size: 10px; }
+            .pan-row { padding: 6px 1px; }
+            .pan-seat-name { font-size: 12.8px; line-height: 1.25; }
+            .pan-seat-note { margin-top: 2px; font-size: 8.6px; line-height: 1.25; }
+            .pan-tags { gap: 4px; }
+            .pan-tag { padding: 3px 6px; gap: 2px; font-size: 10.6px; line-height: 1.2; }
         }
     </style>
 </head>
@@ -315,7 +384,9 @@
             <span class="cal-legend-item"><i class="cal-dot" style="background:#81c784;"></i>小跌</span>
             <span class="cal-legend-item"><i class="cal-dot" style="background:#ef9a9a;"></i>小涨</span>
             <span class="cal-legend-item"><i class="cal-dot" style="background:#c62828;"></i>涨幅≥0.8%</span>
+            <span class="cal-legend-item"><i class="cal-dot cal-dot-forecast"></i>下周模型预测</span>
         </div>
+        <div class="cal-forecast-banner" id="calendarForecast" hidden></div>
         <div class="cal-grid" id="calendarWrap"></div>
     </div>
 
@@ -605,6 +676,158 @@
             renderCalendar();
         }
 
+        function parseDateOnly(dateStr) {
+            return new Date(dateStr + 'T00:00:00');
+        }
+
+        function formatDateOnly(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function addCalendarDays(date, days) {
+            const next = new Date(date);
+            next.setDate(next.getDate() + days);
+            next.setHours(0, 0, 0, 0);
+            return next;
+        }
+
+        function mondayOfDate(date) {
+            const monday = new Date(date);
+            monday.setHours(0, 0, 0, 0);
+            monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+            return monday;
+        }
+
+        function clampNumber(value, min, max) {
+            return Math.max(min, Math.min(max, value));
+        }
+
+        // 每周最后一个交易日后，用近 60 个交易日的量价结构生成下周趋势预测。
+        // 预测只作用于尚无实际涨跌幅的日期；实际数据写入后会被普通日历单元格自动覆盖。
+        function buildWeeklyForecast(indexItem, data, pctMap) {
+            if (!indexItem || !data || data.length < 60) return null;
+            const lastItem = data[data.length - 1];
+            const lastDate = parseDateOnly(lastItem.day);
+            const nextMonday = addCalendarDays(mondayOfDate(lastDate), 7);
+            const forecastFriday = addCalendarDays(nextMonday, 4);
+            const windowStart = addCalendarDays(nextMonday, -3);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            if (lastDate >= nextMonday || today < windowStart || today > forecastFriday) return null;
+
+            const dates = [];
+            for (let i = 0; i < 5; i++) dates.push(formatDateOnly(addCalendarDays(nextMonday, i)));
+            const pendingDates = dates.filter(d => !Object.prototype.hasOwnProperty.call(pctMap, d));
+            if (!pendingDates.length) return null;
+
+            const recent = data.slice(-60);
+            const closes = recent.map(x => parseFloat(x.close)).filter(v => !isNaN(v));
+            const returns = recent.map(x => {
+                const p = pctMap[x.day];
+                return isNaN(p) ? null : p / 100;
+            }).filter(v => v !== null);
+            if (closes.length < 30 || returns.length < 30) return null;
+
+            const sum = arr => arr.reduce((a, b) => a + b, 0);
+            const mean = arr => arr.length ? sum(arr) / arr.length : 0;
+            const std = arr => {
+                if (arr.length < 2) return 0;
+                const avg = mean(arr);
+                return Math.sqrt(arr.reduce((s, v) => s + (v - avg) * (v - avg), 0) / (arr.length - 1));
+            };
+
+            const ret5 = sum(returns.slice(-5));
+            const ret20 = sum(returns.slice(-20));
+            const ma5 = mean(closes.slice(-5));
+            const ma20 = mean(closes.slice(-20));
+            const close = closes[closes.length - 1];
+            const weeklyVol = std(returns.slice(-20)) * Math.sqrt(5);
+
+            const momentumScore = clampNumber(ret5 / Math.max(weeklyVol, 0.012), -1, 1);
+            const trendScore = clampNumber(
+                (ma5 / ma20 - 1) / 0.018 * 0.55 + (close / ma20 - 1) / 0.028 * 0.45,
+                -1,
+                1
+            );
+
+            let gain = 0;
+            let loss = 0;
+            for (let i = Math.max(0, returns.length - 14); i < returns.length; i++) {
+                const dailyReturn = returns[i];
+                if (dailyReturn > 0) gain += dailyReturn;
+                else loss -= dailyReturn;
+            }
+            const rs = loss > 0 ? gain / loss : 100;
+            const rsi14 = loss > 0 ? 100 - 100 / (1 + rs) : 100;
+            let reversalScore = 0;
+            if (rsi14 >= 72) reversalScore = clampNumber((72 - rsi14) / 18, -1, 0);
+            else if (rsi14 <= 28) reversalScore = clampNumber((28 - rsi14) / 18, 0, 1);
+
+            const score = momentumScore * 0.38 + trendScore * 0.34 + reversalScore * 0.28;
+            const signalValues = [momentumScore, trendScore, reversalScore];
+            const positiveSignals = signalValues.filter(v => v >= 0.08).length;
+            const negativeSignals = signalValues.filter(v => v <= -0.08).length;
+            const agreement = Math.abs(positiveSignals - negativeSignals) / signalValues.length;
+            const confidence = Math.round(clampNumber(0.48 + Math.abs(score) * 0.32 + agreement * 0.12, 0.45, 0.78) * 100);
+
+            let direction = '中性震荡';
+            let cls = 'flat';
+            let arrow = '→';
+            if (score >= 0.26) {
+                direction = '看涨'; cls = 'up'; arrow = '↑';
+            } else if (score >= 0.08) {
+                direction = '偏强震荡'; cls = 'up'; arrow = '↗';
+            } else if (score <= -0.26) {
+                direction = '看跌'; cls = 'down'; arrow = '↓';
+            } else if (score <= -0.08) {
+                direction = '偏弱震荡'; cls = 'down'; arrow = '↘';
+            }
+
+            const indexName = indexItem.code === 'sz399001' ? '深证成指' : '上证指数';
+            const periodLabel = today < nextMonday ? '下周' : '本周剩余';
+            const startLabel = pendingDates[0].slice(5).replace('-', '.');
+            const endLabel = pendingDates[pendingDates.length - 1].slice(5).replace('-', '.');
+            return {
+                indexName,
+                periodLabel,
+                direction,
+                cls,
+                arrow,
+                confidence,
+                startLabel,
+                endLabel,
+                dates: pendingDates,
+                allDates: dates,
+                weeklyVolText: (weeklyVol * 100).toFixed(1),
+                ret5Text: signText(ret5 * 100),
+                rsiText: rsi14.toFixed(0),
+                maText: signText((ma5 / ma20 - 1) * 100)
+            };
+        }
+
+        function renderCalendarForecast(forecast) {
+            const banner = document.getElementById('calendarForecast');
+            if (!banner) return;
+            if (!forecast) {
+                banner.hidden = true;
+                banner.innerHTML = '';
+                return;
+            }
+            banner.hidden = false;
+            banner.className = `cal-forecast-banner fc-${forecast.cls}`;
+            banner.innerHTML = `
+                <div class="cal-fc-line">
+                    <div class="cal-fc-title">${escapeHtml(forecast.indexName)}${escapeHtml(forecast.periodLabel)}模型预测：<b>${forecast.direction} ${forecast.arrow}</b></div>
+                    <div class="cal-fc-range">${forecast.startLabel}–${forecast.endLabel} · 信号强度${forecast.confidence}%</div>
+                </div>
+                <div class="cal-fc-meta">近60个交易日动量 ${forecast.ret5Text}%、MA5/MA20 ${forecast.maText}%、RSI14 ${forecast.rsiText}；近20日周化波动约 ${forecast.weeklyVolText}%。预测格仅在实际数据更新前显示，收盘数据写入后自动覆盖，不构成投资建议。</div>
+            `;
+        }
+
         function renderCalendar() {
             if (!allData || !allData.indexes) return;
             const idxCode = currentIndex === 'sh' ? 'sh000001' : 'sz399001';
@@ -631,12 +854,18 @@
                 pctMap[item.day] = pct;
             }
 
+            const forecast = buildWeeklyForecast(idx, data, pctMap);
+            renderCalendarForecast(forecast);
+            const forecastDateSet = new Set(forecast ? forecast.dates : []);
+
             const calendarStart = '2026-09';
             const monthKeys = [];
-            Object.keys(pctMap).forEach(d => {
+            const addMonthKey = d => {
                 const ym = d.slice(0, 7);
                 if (ym >= calendarStart && monthKeys.indexOf(ym) === -1) monthKeys.push(ym);
-            });
+            };
+            Object.keys(pctMap).forEach(addMonthKey);
+            if (forecast) forecast.allDates.forEach(addMonthKey);
             monthKeys.sort().reverse();
 
             const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
@@ -670,14 +899,20 @@
                             + '<span class="cal-day">' + d + '</span>'
                             + '<span class="cal-pct">' + signText(pct) + '%</span>'
                             + '</div>';
+                    } else if (forecastDateSet.has(key)) {
+                        bodyHtml += '<div class="cal-cell cal-forecast fc-' + forecast.cls + '" title="' + key + '  下周模型预测：' + forecast.direction + '（非实际涨跌）">'
+                            + '<span class="cal-day">' + d + '</span>'
+                            + '<span class="cal-fc-mark">预' + forecast.arrow + '</span>'
+                            + '</div>';
                     } else {
                         bodyHtml += '<div class="cal-cell cal-nodata"><span class="cal-day">' + d + '</span></div>';
                     }
                 }
 
                 const isLatest = ym === monthKeys[0];
+                const monthHasActual = Object.keys(pctMap).some(d => d.slice(0, 7) === ym);
                 const latestBadge = isLatest && monthKeys.length > 1
-                    ? '<span class="cal-stack-badge">最新</span>'
+                    ? '<span class="cal-stack-badge">' + (monthHasActual ? '最新' : '预测') + '</span>'
                     : '';
                 html += '<div class="cal-month' + (isLatest ? ' cal-latest' : '') + '">'
                     + '<div class="cal-month-title-row"><div class="cal-month-title">' + y + '年' + m + '月</div>' + latestBadge + '</div>'
@@ -758,10 +993,18 @@
                     empty.textContent = message || '点击上方股票，或搜索并选择已有股票后，查看近一个月行情';
                 }
             }
+            if (!visible) {
+                currentStock = null;
+                document.querySelectorAll('#stockTabs .tab-btn.active').forEach(btn => btn.classList.remove('active'));
+            }
         }
 
         function showStockDetail(stock) {
             if (!stock) return;
+            if (stockDetailVisible && currentStock && currentStock.code === stock.code) {
+                setStockDetailVisible(false);
+                return;
+            }
             currentStock = stock;
             document.querySelectorAll('#stockTabs .tab-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.code === stock.code);
