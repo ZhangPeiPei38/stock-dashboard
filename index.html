@@ -11,9 +11,9 @@
         .card { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
         .title { font-size: 18px; font-weight: bold; margin-bottom: 12px; border-left: 4px solid #e53935; padding-left: 8px; }
         .title .sub { font-size: 12px; font-weight: normal; color: #999; margin-left: 10px; }
-        .index-container { display: flex; gap: 10px; flex-wrap: wrap; }
+        .index-container { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
         .index-item {
-            flex: 0 1 auto; min-width: 158px; max-width: 100%; padding: 9px 12px; border-radius: 8px; text-align: left;
+            flex: 0 1 auto; min-width: 158px; max-width: 100%; padding: 9px 12px; border-radius: 8px; text-align: center;
             background: #fafafa; border: 1px solid #eee; cursor: pointer; user-select: none;
             transition: box-shadow .15s, border-color .15s, transform .1s;
         }
@@ -23,7 +23,7 @@
         .index-item.index-down { background: #f0f9eb; border-color: #c8e6c9; }
         .index-item.index-flat { background: #fafafa; }
         .index-item.index-down.active { box-shadow: 0 0 0 2px rgba(46,125,50,.18); border-color: #2e7d32; }
-        .index-head-row { display: flex; align-items: baseline; justify-content: flex-start; gap: 10px; min-width: 0; }
+        .index-head-row { display: flex; align-items: baseline; justify-content: center; gap: 10px; min-width: 0; }
         .index-name { font-size: 13.5px; color: #666; margin-bottom: 0; white-space: nowrap; }
         .index-price { font-size: 19px; font-weight: bold; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
         .index-change { font-size: 12px; margin-top: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
