@@ -53,6 +53,7 @@
         }
         .tab-btn.active { background: #e53935; color: #fff; border-color: #e53935; }
         .range-tip { font-size: 12px; color: #999; text-align: center; margin-top: 8px; }
+        .stock-detail-empty { margin-top: 10px; padding: 24px 12px; border: 1px dashed #e0e0e0; border-radius: 10px; background: #fafafa; color: #999; text-align: center; font-size: 13px; line-height: 1.7; }
         .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 12px; align-items: center; flex-wrap: wrap; }
         .page-btn { padding: 4px 12px; border: 1px solid #ddd; border-radius: 4px; background: #fff; cursor: pointer; font-size: 14px; }
@@ -157,7 +158,7 @@
         .lhb-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 0 2px; }
         .lhb-toolbar-title { font-size: 13px; font-weight: 900; color: #222; white-space: nowrap; }
         .lhb-date-select { min-width: 132px; max-width: 48vw; border: 1px solid #e2c7c5; background: #fff8f7; color: #b71c1c; border-radius: 999px; padding: 7px 30px 7px 12px; font-size: 12px; font-weight: 800; outline: none; }
-        .deck-stage { position: relative; display: grid; }
+        .deck-stage { position: relative; display: grid; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; border-radius: 14px; }
         .deck-stage::before, .deck-stage::after { content: ''; grid-area: 1 / 1; border-radius: 14px; background: #fff; border: 1px solid #eee; box-shadow: 0 5px 16px rgba(0,0,0,.06); pointer-events: none; }
         .deck-stage::before { transform: translateY(7px) scale(.988); z-index: 0; }
         .deck-stage::after { transform: translateY(13px) scale(.976); z-index: -1; opacity: .72; }
@@ -175,9 +176,7 @@
             55% { opacity: 1; }
             100% { opacity: 1; transform: perspective(1200px) rotateY(0) translateX(0) scale(1); }
         }
-        .deck-switch { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 8px); margin: 12px auto 0; border: 0; border-radius: 999px; padding: 11px 14px; background: linear-gradient(135deg, #d32f2f, #b71c1c); color: #fff; font-size: 13px; font-weight: 900; box-shadow: 0 7px 16px rgba(198,40,40,.22); cursor: pointer; }
-        .deck-switch:active { transform: translateY(1px); }
-        .archive-img { display: block; width: 100%; border-radius: 10px; }
+        .archive-img { display: block; width: 100%; border-radius: 10px; pointer-events: none; }
 
         /* 游资龙虎榜全景 */
         .pan-head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 10px; align-items: start; }
@@ -239,7 +238,6 @@
             .pan-seat-name { font-size: 12.5px; }
             .pan-seat-note { font-size: 8.5px; }
             .pan-tag { padding: 4px 7px; font-size: 10.3px; gap: 2px; }
-            .deck-switch { font-size: 12.5px; padding: 10px 12px; }
         }
     </style>
 </head>
@@ -274,23 +272,26 @@
         <div class="title">自选股行情 <span class="sub" id="stockSortTip">按最新交易日涨跌幅排序</span></div>
         <input class="stock-search" id="stockSearch" type="search" placeholder="筛选股票名称 / 代码" autocomplete="off">
         <div class="stock-tabs" id="stockTabs"></div>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>日期</th>
-                        <th>收盘价</th>
-                        <th>开盘价</th>
-                        <th>最高价</th>
-                        <th>最低价</th>
-                        <th>涨跌额</th>
-                        <th>涨跌幅</th>
-                    </tr>
-                </thead>
-                <tbody id="stockTable"></tbody>
-            </table>
+        <div class="stock-detail-empty" id="stockDetailEmpty">点击股票名称，或搜索股票后查看行情</div>
+        <div id="stockDetailPanel" hidden>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>日期</th>
+                            <th>收盘价</th>
+                            <th>开盘价</th>
+                            <th>最高价</th>
+                            <th>最低价</th>
+                            <th>涨跌额</th>
+                            <th>涨跌幅</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stockTable"></tbody>
+                </table>
+            </div>
+            <div class="range-tip">仅展示最近一个月行情，最新日期在表格底部</div>
         </div>
-        <div class="range-tip">仅展示最近一个月行情，最新日期在表格底部</div>
     </div>
 
     <!-- 日历热力图板块 -->
@@ -311,7 +312,7 @@
             <span class="lhb-toolbar-title">龙虎榜复盘</span>
             <select class="lhb-date-select" id="lhbDateSelect" aria-label="选择龙虎榜日期"></select>
         </div>
-        <div class="deck-stage">
+        <div class="deck-stage" id="deckStage" role="button" tabindex="0" aria-label="点击切换人气龙虎榜和游资全景">
             <section class="deck-page" id="topDeckPage">
                 <div id="dragonTigerContent">
                     <div class="lhb-empty">龙虎榜数据加载中…（交易日收盘后自动更新）</div>
@@ -323,7 +324,6 @@
                 </div>
             </section>
         </div>
-        <button type="button" class="deck-switch" id="deckSwitchBtn">旋转切换到「游资龙虎榜全景」</button>
     </div>
 
     <script>
@@ -717,20 +717,51 @@
 
             const search = document.getElementById('stockSearch');
             if (search) {
-                search.oninput = () => renderStockTabs(search.value.trim().toLowerCase());
+                search.oninput = () => {
+                    const keyword = search.value.trim().toLowerCase();
+                    const filtered = keyword
+                        ? rankedStocks.filter(s => s.name.toLowerCase().includes(keyword) || s.code.toLowerCase().includes(keyword))
+                        : rankedStocks;
+                    renderStockTabs(keyword, filtered);
+                    if (keyword && filtered.length) {
+                        selectStock(filtered[0]);
+                    } else if (keyword && !filtered.length) {
+                        resetStockDetail('未找到匹配股票，请更换名称或代码');
+                    }
+                };
             }
             renderStockTabs('');
-
-            currentStock = rankedStocks[0] || null;
-            if (currentStock) loadStockData(currentStock);
         }
 
-        function renderStockTabs(keyword) {
+        function resetStockDetail(message) {
+            const empty = document.getElementById('stockDetailEmpty');
+            const panel = document.getElementById('stockDetailPanel');
+            if (empty) {
+                empty.textContent = message || '点击股票名称，或搜索股票后查看行情';
+                empty.hidden = false;
+            }
+            if (panel) panel.hidden = true;
+        }
+
+        function selectStock(stock) {
+            if (!stock) return;
+            currentStock = stock;
+            document.querySelectorAll('#stockTabs .tab-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.code === stock.code);
+            });
+            const activeBtn = document.querySelector('#stockTabs .tab-btn.active');
+            if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+            loadStockData(stock);
+        }
+
+        function renderStockTabs(keyword, filteredStocks) {
             const tabs = document.getElementById('stockTabs');
             const activeCode = currentStock && currentStock.code;
-            const filtered = keyword
-                ? rankedStocks.filter(s => s.name.toLowerCase().includes(keyword) || s.code.toLowerCase().includes(keyword))
-                : rankedStocks;
+            const filtered = Array.isArray(filteredStocks)
+                ? filteredStocks
+                : (keyword
+                    ? rankedStocks.filter(s => s.name.toLowerCase().includes(keyword) || s.code.toLowerCase().includes(keyword))
+                    : rankedStocks);
 
             if (!filtered.length) {
                 tabs.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#999;font-size:13px;padding:12px 0;">未找到匹配股票</div>';
@@ -745,13 +776,7 @@
                 btn.textContent = stock.name;
                 btn.title = stock.name;
                 btn.dataset.code = stock.code;
-                btn.onclick = () => {
-                    currentStock = stock;
-                    document.querySelectorAll('#stockTabs .tab-btn').forEach(b => {
-                        b.classList.toggle('active', b.dataset.code === stock.code);
-                    });
-                    loadStockData(stock);
-                };
+                btn.onclick = () => selectStock(stock);
                 tabs.appendChild(btn);
             });
 
@@ -763,6 +788,10 @@
             if (!allData || !allData.stocks || !stock) return;
             const stockData = allData.stocks.find(s => s.code === stock.code);
             currentStockData = stockData || { code: stock.code, name: stock.name, kline: [] };
+            const empty = document.getElementById('stockDetailEmpty');
+            const panel = document.getElementById('stockDetailPanel');
+            if (empty) empty.hidden = true;
+            if (panel) panel.hidden = false;
             renderStockTable();
         }
 
@@ -951,8 +980,7 @@
             lhbActivePage = page;
             const top = document.getElementById('topDeckPage');
             const pan = document.getElementById('panoramaDeckPage');
-            const btn = document.getElementById('deckSwitchBtn');
-            if (!top || !pan || !btn) return;
+            if (!top || !pan) return;
 
             const showTop = page === 'top';
             top.classList.toggle('is-hidden', !showTop);
@@ -965,10 +993,6 @@
                 void active.offsetWidth;
                 active.classList.add(animClass);
             }
-
-            btn.textContent = showTop
-                ? '旋转切换到「游资龙虎榜全景」'
-                : '旋转切换到「人气榜 × 龙虎榜」';
         }
 
         function toggleLhbPage() {
@@ -1105,7 +1129,7 @@
         async function initLhbDeck(data) {
             lhbCurrentData = data || null;
             const select = document.getElementById('lhbDateSelect');
-            const btn = document.getElementById('deckSwitchBtn');
+            const stage = document.getElementById('deckStage');
             if (!select || select.dataset.ready === '1') return;
 
             try {
@@ -1129,7 +1153,15 @@
             ).join('');
             select.value = dates[0];
             select.addEventListener('change', onLhbDateChange);
-            if (btn) btn.addEventListener('click', toggleLhbPage);
+            if (stage) {
+                stage.addEventListener('click', toggleLhbPage);
+                stage.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        toggleLhbPage();
+                    }
+                });
+            }
             select.dataset.ready = '1';
             onLhbDateChange();
         }
