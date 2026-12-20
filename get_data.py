@@ -335,8 +335,8 @@ def get_sectors(old_sectors=None):
         return {"update_time": now, "list": [], "history": {}}
 
 
-# ============ 人气榜 × 龙虎榜 TOP20 ============
-LHB_TOP_N = 20
+# ============ 人气榜 × 龙虎榜 TOP15 ============
+LHB_TOP_N = 15
 DC_API_URL = "https://datacenter-web.eastmoney.com/api/data/v1/get"
 THS_POPULARITY_URL = "https://dq.10jqka.com.cn/fuyao/hot_list_data/out/hot_list/v1/stock"
 EM_POPULARITY_URL = "https://emappdata.eastmoney.com/stockrank/getAllCurrentList"
@@ -363,6 +363,74 @@ BROKER_ALIAS_RULES = {
     "中国中金财富": "中金",
     "东亚前海": "东亚",
 }
+
+# 全景图按市场熟知的游资/派系名称展示；未命中的普通分公司按券商地区短名兜底。
+PANORAMA_EXCLUDE_KEYWORDS = (
+    "股通专用",
+    "香港中央结算",
+    "机构专用",
+    "证券股份有限公司总部",
+    "证券有限责任公司总部",
+)
+PANORAMA_SPECIAL_RULES = [
+    ("浙江互联网分公司", "国信浙江互联"),
+    ("国新证券股份有限公司北京分公司", "国新北京分"),
+    ("北京安贞门", "北京安贞门"),
+    ("上海超短", "上海超短帮"),
+    ("上海静安区新闸路", "上海超短帮"),
+    ("上海长宁区江苏路", "章盟主"),
+    ("南京太平南路", "作手新一"),
+    ("南京大钟亭", "小鳄鱼"),
+    ("杭州上塘路", "上塘路"),
+    ("湛江", "湛江万豪世家"),
+    ("万豪世家", "湛江万豪世家"),
+    ("国泰海通证券股份有限公司上海分公司", "葛卫东"),
+    ("深圳香蜜湖", "香蜜湖"),
+    ("常熟东南", "东莞常熟东南"),
+    ("知春路", "北京知春路"),
+    ("深南东路", "深南东路"),
+    ("彩田路", "彩田路"),
+    ("玉兰路", "玉兰路"),
+    ("桑田路", "宁波桑田路"),
+    ("湘江中路", "华泰湘江中路"),
+    ("财神殿", "宁波财神殿"),
+    ("五星路", "杭州五星路"),
+    ("解放南", "宁波解放南"),
+    ("影清路", "慈溪影清路"),
+    ("东亚前海证券有限责任公司上海", "东亚前海上海"),
+    ("中国中金财富证券有限公司深圳分公司", "中金分公司"),
+    ("中信证券股份有限公司深圳分公司", "中信分公司"),
+    ("国泰海通证券股份有限公司深圳分公司", "国泰海通深圳"),
+    ("国泰海通证券股份有限公司深圳", "国泰海通深圳"),
+    ("民生证券股份有限公司宁波分公司", "民生宁波分"),
+    ("平安证券股份有限公司浙江分公司", "平安浙江分"),
+    ("兴业证券股份有限公司陕西分公司", "方新侠"),
+    ("佛山", "佛山系"),
+    ("成都", "成都系"),
+    ("山南", "拉萨天团"),
+    ("拉萨", "拉萨天团"),
+    ("西安西大街", "量化打板"),
+]
+PANORAMA_SEAT_NOTES = {
+    "国信浙江互联": "仅列净额≥1000万",
+    "拉萨天团": "仅列当日净额≥1000万",
+}
+PANORAMA_HIGH_FREQ_FILTER = {
+    "国信浙江互联": 10_000_000,
+    "拉萨天团": 10_000_000,
+}
+# 参考图中的席位顺序带有来源账号的关注度编排；已知派系优先，其余按活跃度追加。
+PANORAMA_PRIORITY = [
+    "国信浙江互联", "国新北京分", "章盟主", "上海超短帮", "北京安贞门",
+    "佛山系", "民生宁波分", "北京知春路", "深南东路", "作手新一",
+    "小鳄鱼", "上塘路", "湛江万豪世家", "葛卫东", "成都系",
+    "平安浙江分", "香蜜湖", "东莞常熟东南", "中信分公司", "国泰海通深圳",
+    "拉萨天团", "玉兰路", "彩田路", "方新侠", "宁波桑田路",
+    "华泰湘江中路", "宁波财神殿", "杭州五星路", "慈溪影清路", "东亚前海上海",
+    "宁波解放南", "国泰海通镇江", "东莞聚茂街", "紫阳东路", "流沙河",
+]
+PANORAMA_KNOWN_LABELS = set(PANORAMA_PRIORITY)
+PANORAMA_KNOWN_LABELS.update(alias for _, alias in PANORAMA_SPECIAL_RULES)
 
 # 第三方帖子在交易日当晚采用的人气口径无法通过免费历史接口完整回溯；
 # 对用户提供截图的日期保留人工核对顺序，仅影响该历史快照。
@@ -607,13 +675,27 @@ def seat_alias(name):
     return short[-8:] if len(short) > 8 else short
 
 
-def fetch_lhb_seats(code, trade_date, trade_id):
-    """获取买卖前五席位，按席位净额和派系别名聚合（单位：元）。
+def panorama_seat_alias(name):
+    """游资全景席位名：排除北向/机构/总部，再使用市场常用派系简称。"""
+    name = str(name or "").strip()
+    if not name or any(keyword in name for keyword in PANORAMA_EXCLUDE_KEYWORDS):
+        return None
 
-    买入榜和卖出榜会重复返回同一席位的完整买卖数据，因此先按席位身份去重；
-    机构专用的 OPERATEDEPT_CODE 可能同为 0，需要保留金额不同的独立记录后再合并。
-    """
-    aggregated = {}
+    for keyword, alias in PANORAMA_SPECIAL_RULES:
+        if keyword in name:
+            return alias
+
+    label = seat_alias(name)
+    if not label or label == "未知席位":
+        return None
+    if "分公司" in name and not label.endswith("分") and len(label) <= 7:
+        label += "分"
+    return label
+
+
+def fetch_lhb_raw_seats(code, trade_date, trade_id):
+    """获取买卖前五原始席位记录（单位：元），按金额指纹去除买卖榜重复行。"""
+    records = []
     seen_identities = set()
 
     for report, sort_column in (
@@ -634,24 +716,116 @@ def fetch_lhb_seats(code, trade_date, trade_id):
 
             # 买卖榜会重复返回同一条累计记录；但同一席位也可能分别产生买入侧、
             # 卖出侧两条不同金额记录，因此只能按金额指纹去重，不能按席位代码去重。
-            identity = (
-                "row",
-                name,
-                round(buy_amt, 2),
-                round(sell_amt, 2),
-                round(net, 2),
-            )
+            identity = (name, round(buy_amt, 2), round(sell_amt, 2), round(net, 2))
             if identity in seen_identities:
                 continue
             seen_identities.add(identity)
+            records.append({"name": name, "net": net})
 
-            alias = seat_alias(name)
-            aggregated[alias] = aggregated.get(alias, 0.0) + net
+    return records
 
-    tags = [{"name": name, "net": round(net, 0)} for name, net in aggregated.items()]
+
+def aggregate_seat_records(records, alias_fn):
+    """按指定席位命名/合并口径汇总净额。"""
+    aggregated = {}
+    for record in records or []:
+        alias = alias_fn(record.get("name"))
+        if not alias:
+            continue
+        aggregated[alias] = aggregated.get(alias, 0.0) + (record.get("net") or 0.0)
+    return [{"name": name, "net": round(net, 0)} for name, net in aggregated.items()]
+
+
+def fetch_lhb_seats(code, trade_date, trade_id):
+    records = fetch_lhb_raw_seats(code, trade_date, trade_id)
+    tags = aggregate_seat_records(records, seat_alias)
     buys = sorted([x for x in tags if x["net"] > 0], key=lambda x: x["net"], reverse=True)[:4]
     sells = sorted([x for x in tags if x["net"] < 0], key=lambda x: x["net"])[:4]
     return buys, sells
+
+
+def build_lhb_panorama(stock_seat_records, chosen_rows):
+    """把全市场龙虎榜席位整理成“游资席位 -> 个股净额标签”全景。
+
+    stock_seat_records: [(code, stock_name, period, raw_records)]
+    全景口径排除北向、机构和总部；同一游资在同一股票同一周期的多个分支合并。
+    """
+    up_count = down_count = 0
+    for row in chosen_rows.values():
+        pct = to_float(row.get("CHANGE_RATE"))
+        if pct is None:
+            continue
+        if pct > 0:
+            up_count += 1
+        elif pct < 0:
+            down_count += 1
+
+    seat_map = {}
+    seat_activity = {}
+    for code, stock_name, period, records in stock_seat_records:
+        tags = aggregate_seat_records(records, panorama_seat_alias)
+        for tag in tags:
+            seat_name = tag["name"]
+            if seat_name not in PANORAMA_KNOWN_LABELS:
+                continue
+            net = tag["net"]
+            threshold = PANORAMA_HIGH_FREQ_FILTER.get(seat_name)
+            if threshold is not None and abs(net) < threshold:
+                continue
+
+            stock_key = (code, period)
+            stock_tags = seat_map.setdefault(seat_name, {})
+            if stock_key in stock_tags:
+                stock_tags[stock_key]["net"] += net
+            else:
+                stock_tags[stock_key] = {
+                    "code": code,
+                    "name": stock_name,
+                    "period": period,
+                    "net": net,
+                }
+            seat_activity[seat_name] = seat_activity.get(seat_name, 0.0) + abs(net)
+
+    priority = {name: i for i, name in enumerate(PANORAMA_PRIORITY)}
+    seat_names = sorted(
+        seat_map.keys(),
+        key=lambda name: (
+            0 if name in priority else 1,
+            priority.get(name, 999),
+            -seat_activity.get(name, 0.0),
+        ),
+    )
+
+    seats = []
+    for seat_name in seat_names:
+        tags = list(seat_map[seat_name].values())
+        tags = [
+            {
+                "code": x["code"],
+                "name": x["name"],
+                "period": x["period"],
+                "net": round(x["net"], 0),
+            }
+            for x in tags
+            if abs(x["net"]) >= 10000  # 交易所前五席位的小额尾差不进入手机全景
+        ]
+        if not tags:
+            continue
+        tags.sort(key=lambda x: (x["period"] == "3日", -abs(x["net"])))
+        seats.append({
+            "name": seat_name,
+            "note": PANORAMA_SEAT_NOTES.get(seat_name, ""),
+            "tags": tags,
+        })
+
+    return {
+        "listed_count": len(chosen_rows),
+        "up_count": up_count,
+        "down_count": down_count,
+        "seat_count": len(seats),
+        "exclude_northbound": True,
+        "seats": seats,
+    }
 
 
 def build_lhb_item(rank, code, row, hot_rank=None):
@@ -675,7 +849,7 @@ def build_lhb_item(rank, code, row, hot_rank=None):
 
 
 def get_dragon_tiger(old_data=None):
-    """采集人气榜 × 龙虎榜 TOP20；整体失败时沿用上一交易日快照。"""
+    """采集人气榜 × 龙虎榜 TOP15 与游资全景；整体失败时沿用上一交易日快照。"""
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     empty = {"update_time": now, "trade_date": "", "listed_count": 0, "target_count": LHB_TOP_N, "items": []}
     try:
@@ -716,22 +890,46 @@ def get_dragon_tiger(old_data=None):
         else:
             selected = algorithm_selected
 
-        items = []
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        # TOP 榜和全景共用同一份原始席位；全景需要扫描全部上榜股，而不只是前 15 名。
+        seat_raw_map = {}
+        with ThreadPoolExecutor(max_workers=5) as pool:
             future_map = {}
-            for rank, (code, row, hot_rank, heat_value) in enumerate(selected, 1):
-                item = build_lhb_item(rank, code, row, hot_rank)
-                item["heat_value"] = round(heat_value or 0.0, 0)
-                items.append(item)
-                future = pool.submit(fetch_lhb_seats, code, trade_date, item["trade_id"])
-                future_map[future] = item
+            for code, row in chosen_map.items():
+                trade_id = str(row.get("TRADE_ID") or "")
+                future = pool.submit(fetch_lhb_raw_seats, code, trade_date, trade_id)
+                future_map[future] = code
 
             for future in as_completed(future_map):
-                item = future_map[future]
+                code = future_map[future]
                 try:
-                    item["buy_seats"], item["sell_seats"] = future.result()
+                    seat_raw_map[code] = future.result()
                 except Exception as e:
-                    print(f"龙虎榜席位 {item['code']} 获取失败: {e}", flush=True)
+                    print(f"龙虎榜席位 {code} 获取失败: {e}", flush=True)
+                    seat_raw_map[code] = []
+
+        items = []
+        for rank, (code, row, hot_rank, heat_value) in enumerate(selected, 1):
+            item = build_lhb_item(rank, code, row, hot_rank)
+            item["heat_value"] = round(heat_value or 0.0, 0)
+            tags = aggregate_seat_records(seat_raw_map.get(code, []), seat_alias)
+            item["buy_seats"] = sorted(
+                [x for x in tags if x["net"] > 0], key=lambda x: x["net"], reverse=True
+            )[:4]
+            item["sell_seats"] = sorted(
+                [x for x in tags if x["net"] < 0], key=lambda x: x["net"]
+            )[:4]
+            items.append(item)
+
+        stock_seat_records = []
+        for code, row in chosen_map.items():
+            period = "3日" if is_three_day_reason(row.get("EXPLANATION")) else ""
+            stock_seat_records.append((
+                code,
+                row.get("SECURITY_NAME_ABBR") or code,
+                period,
+                seat_raw_map.get(code, []),
+            ))
+        panorama = build_lhb_panorama(stock_seat_records, chosen_map)
 
         hot_intersection_count = sum(1 for code in chosen_map if code in popularity)
         all_items = [build_lhb_item(0, code, row, popularity.get(code)) for code, row in chosen_map.items()]
@@ -751,6 +949,7 @@ def get_dragon_tiger(old_data=None):
             "target_count": LHB_TOP_N,
             "net_buy_first": net_buy_row,
             "net_sell_first": net_sell_row,
+            "panorama": panorama,
             "items": items,
         }
         manual_meta = LHB_MANUAL_META.get(trade_date)
@@ -788,6 +987,39 @@ def latest_change_pct(stock):
         return (float(last["close"]) - pre) / pre * 100 if pre else 0.0
     except Exception:
         return float("-inf")
+
+
+def archive_dragon_tiger(dragon):
+    """把每个交易日的 TOP15/全景快照写入 lhb-history，供前端日期切换。"""
+    if not isinstance(dragon, dict):
+        return
+    trade_date = dragon.get("trade_date")
+    if not trade_date or not dragon.get("items"):
+        return
+
+    history_dir = "lhb-history"
+    os.makedirs(history_dir, exist_ok=True)
+    snapshot_path = os.path.join(history_dir, f"{trade_date}.json")
+    with open(snapshot_path, "w", encoding="utf-8") as f:
+        json.dump(dragon, f, ensure_ascii=False, separators=(",", ":"))
+
+    dates = []
+    for filename in os.listdir(history_dir):
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", filename):
+            dates.append(filename[:-5])
+    dates.sort(reverse=True)
+    index = {
+        "update_time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "dates": [
+            {
+                "date": date,
+                "file": f"{date}.json",
+            }
+            for date in dates
+        ],
+    }
+    with open(os.path.join(history_dir, "index.json"), "w", encoding="utf-8") as f:
+        json.dump(index, f, ensure_ascii=False, separators=(",", ":"))
 
 
 def main():
@@ -840,8 +1072,9 @@ def main():
     # 按最新交易日涨跌幅降序：涨幅最高在前，跌幅最大在最后
     result["stocks"].sort(key=latest_change_pct, reverse=True)
 
-    # 人气榜 × 龙虎榜 TOP20；接口异常时函数内部沿用上一交易日数据
+    # 人气榜 × 龙虎榜 TOP15 + 游资龙虎榜全景；接口异常时沿用上一交易日数据
     result["dragon_tiger"] = get_dragon_tiger(old_data)
+    archive_dragon_tiger(result["dragon_tiger"])
 
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, separators=(",", ":"))

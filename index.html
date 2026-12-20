@@ -152,6 +152,57 @@
         .lhb-footer strong { color: #c62828; font-weight: 900; }
         .lhb-empty { padding: 28px 10px; text-align: center; color: #999; font-size: 13px; line-height: 1.8; }
 
+        /* 龙虎榜日期切换 + 双榜堆叠旋转 */
+        .lhb-deck-card { padding: 12px 10px 14px; }
+        .lhb-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 0 2px; }
+        .lhb-toolbar-title { font-size: 13px; font-weight: 900; color: #222; white-space: nowrap; }
+        .lhb-date-select { min-width: 132px; max-width: 48vw; border: 1px solid #e2c7c5; background: #fff8f7; color: #b71c1c; border-radius: 999px; padding: 7px 30px 7px 12px; font-size: 12px; font-weight: 800; outline: none; }
+        .deck-stage { position: relative; display: grid; }
+        .deck-stage::before, .deck-stage::after { content: ''; grid-area: 1 / 1; border-radius: 14px; background: #fff; border: 1px solid #eee; box-shadow: 0 5px 16px rgba(0,0,0,.06); pointer-events: none; }
+        .deck-stage::before { transform: translateY(7px) scale(.988); z-index: 0; }
+        .deck-stage::after { transform: translateY(13px) scale(.976); z-index: -1; opacity: .72; }
+        .deck-page { grid-area: 1 / 1; min-width: 0; position: relative; z-index: 1; background: #fff; border-radius: 14px; transform-origin: 50% 18%; }
+        .deck-page.is-hidden { display: none; }
+        .deck-page.deck-enter-top { animation: deckRotateTop .52s cubic-bezier(.2,.8,.2,1); }
+        .deck-page.deck-enter-pan { animation: deckRotatePan .52s cubic-bezier(.2,.8,.2,1); }
+        @keyframes deckRotateTop {
+            0% { opacity: .25; transform: perspective(1200px) rotateY(-18deg) translateX(26px) scale(.965); }
+            55% { opacity: 1; }
+            100% { opacity: 1; transform: perspective(1200px) rotateY(0) translateX(0) scale(1); }
+        }
+        @keyframes deckRotatePan {
+            0% { opacity: .25; transform: perspective(1200px) rotateY(18deg) translateX(-26px) scale(.965); }
+            55% { opacity: 1; }
+            100% { opacity: 1; transform: perspective(1200px) rotateY(0) translateX(0) scale(1); }
+        }
+        .deck-switch { display: flex; align-items: center; justify-content: center; gap: 6px; width: calc(100% - 8px); margin: 12px auto 0; border: 0; border-radius: 999px; padding: 11px 14px; background: linear-gradient(135deg, #d32f2f, #b71c1c); color: #fff; font-size: 13px; font-weight: 900; box-shadow: 0 7px 16px rgba(198,40,40,.22); cursor: pointer; }
+        .deck-switch:active { transform: translateY(1px); }
+        .archive-img { display: block; width: 100%; border-radius: 10px; }
+
+        /* 游资龙虎榜全景 */
+        .pan-head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+        .pan-title-row { display: flex; align-items: center; gap: 8px; margin: 7px 0 5px; }
+        .pan-title { font-size: clamp(23px, 6.8vw, 32px); line-height: 1.08; font-weight: 950; letter-spacing: -1.2px; color: #111; white-space: nowrap; }
+        .pan-market-badge { display: inline-flex; align-items: center; padding: 3px 9px; border: 1.5px solid #d32f2f; border-radius: 999px; color: #d32f2f; font-size: 12px; font-weight: 900; line-height: 1.2; }
+        .pan-legend { color: #9a9a9a; font-size: 10.5px; line-height: 1.55; }
+        .pan-stats { text-align: right; color: #666; font-size: 11px; line-height: 1.75; padding-top: 2px; white-space: nowrap; }
+        .pan-stats b { color: #222; font-size: 14px; font-weight: 950; }
+        .pan-cols, .pan-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px; }
+        .pan-cols { margin-top: 10px; padding: 8px 4px; border-top: 3px solid #222; border-bottom: 1px solid #e5e5e5; background: #f7f7f7; color: #888; font-size: 11px; font-weight: 800; }
+        .pan-row { padding: 11px 4px; border-bottom: 1px solid #f0f0f0; align-items: start; }
+        .pan-seat-name { font-size: 14px; line-height: 1.35; font-weight: 950; color: #222; }
+        .pan-seat-note { margin-top: 3px; color: #aaa; font-size: 9px; line-height: 1.35; font-weight: 600; }
+        .pan-tags { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+        .pan-tag { display: inline-flex; align-items: baseline; gap: 3px; max-width: 100%; padding: 5px 9px; border-radius: 999px; font-size: 11.5px; line-height: 1.25; font-weight: 850; white-space: nowrap; }
+        .pan-tag.buy { color: #c62828; background: #fff1ef; border: 1px solid #ffd4cf; }
+        .pan-tag.sell { color: #2e7d32; background: #eff9ec; border: 1px solid #c9e8c4; }
+        .pan-tag.three-day { border-width: 1.6px; border-style: dashed; font-weight: 950; }
+        .pan-tag.buy.three-day { border-color: #b71c1c; background: #ffe4e0; }
+        .pan-tag.sell.three-day { border-color: #1b5e20; background: #e2f4dc; }
+        .pan-tag-stock { color: inherit; }
+        .pan-tag-period { font-size: .92em; font-weight: 950; }
+        .pan-empty { padding: 28px 10px; text-align: center; color: #999; font-size: 13px; line-height: 1.8; }
+
         /* 手机端适配 */
         @media (max-width: 768px) {
             body { padding: 8px; }
@@ -179,6 +230,16 @@
             .lhb-stock-name { font-size: 14.5px; }
             .lhb-pct { font-size: 10.5px; }
             .lhb-seat { padding: 3px 6px; font-size: 10.5px; border-radius: 6px; }
+            .lhb-deck-card { padding: 10px 7px 12px; }
+            .lhb-date-select { min-width: 124px; font-size: 11.5px; }
+            .pan-head { gap: 6px; }
+            .pan-stats { font-size: 9.8px; }
+            .pan-stats b { font-size: 12.5px; }
+            .pan-cols, .pan-row { grid-template-columns: 82px minmax(0, 1fr); gap: 6px; }
+            .pan-seat-name { font-size: 12.5px; }
+            .pan-seat-note { font-size: 8.5px; }
+            .pan-tag { padding: 4px 7px; font-size: 10.3px; gap: 2px; }
+            .deck-switch { font-size: 12.5px; padding: 10px 12px; }
         }
     </style>
 </head>
@@ -244,11 +305,25 @@
         <div class="cal-grid" id="calendarWrap"></div>
     </div>
 
-    <!-- 人气榜 × 龙虎榜 -->
-    <div class="card lhb-card">
-        <div id="dragonTigerContent">
-            <div class="lhb-empty">龙虎榜数据加载中…（交易日收盘后自动更新）</div>
+    <!-- 人气榜 × 龙虎榜 / 游资龙虎榜全景 -->
+    <div class="card lhb-deck-card">
+        <div class="lhb-toolbar">
+            <span class="lhb-toolbar-title">龙虎榜复盘</span>
+            <select class="lhb-date-select" id="lhbDateSelect" aria-label="选择龙虎榜日期"></select>
         </div>
+        <div class="deck-stage">
+            <section class="deck-page" id="topDeckPage">
+                <div id="dragonTigerContent">
+                    <div class="lhb-empty">龙虎榜数据加载中…（交易日收盘后自动更新）</div>
+                </div>
+            </section>
+            <section class="deck-page is-hidden" id="panoramaDeckPage">
+                <div id="panoramaContent">
+                    <div class="pan-empty">游资龙虎榜全景加载中…</div>
+                </div>
+            </section>
+        </div>
+        <button type="button" class="deck-switch" id="deckSwitchBtn">旋转切换到「游资龙虎榜全景」</button>
     </div>
 
     <script>
@@ -381,7 +456,7 @@
                 renderIndexDisplay();
                 renderCalendar();
                 setupRankedTabs();
-                renderDragonTiger(allData.dragon_tiger);
+                initLhbDeck(allData.dragon_tiger);
             } catch (e) {
                 console.error('加载数据失败:', e);
                 document.getElementById('stockTable').innerHTML =
@@ -789,7 +864,7 @@
                 box.innerHTML = `
                     <div class="lhb-head">
                         <div>
-                            <div class="lhb-title">人气榜 × 龙虎榜TOP20</div>
+                            <div class="lhb-title">人气榜 × 龙虎榜TOP15</div>
                             <div class="lhb-sub">交易所龙虎榜公开信息 · 按股票人气排名 · 红净买 / 绿净卖</div>
                         </div>
                     </div>
@@ -797,8 +872,8 @@
                 return;
             }
 
-            const items = data.items;
-            const targetCount = data.target_count || 20;
+            const targetCount = data.target_count || 15;
+            const items = (data.items || []).slice(0, targetCount);
             const shownCount = items.length;
             const countText = shownCount >= targetCount ? targetCount : shownCount;
             const md = data.trade_date_md || (data.trade_date ? data.trade_date.slice(5).replace('-', '.') : '');
@@ -849,6 +924,214 @@
                     <span>席位动向</span>
                 </div>
                 <div class="lhb-list">${rowsHtml}</div>`;
+        }
+
+        // ============ 游资龙虎榜全景 + 日期归档 + 堆叠旋转 ============
+        const LHB_ARCHIVE_DATES = [
+            '2026-12-18', '2026-12-17', '2026-12-16', '2026-12-15', '2026-12-14'
+        ];
+        const LHB_WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        let lhbCurrentData = null;
+        let lhbActivePage = 'top';
+        let lhbHistoryDates = [];
+        const lhbHistoryCache = {};
+
+        function lhbDateLabel(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr + 'T00:00:00');
+            const md = dateStr.slice(5).replace('-', '.');
+            return `${md} ${LHB_WEEKDAYS[d.getDay()] || ''}`;
+        }
+
+        function archiveImageUrl(date, type) {
+            return `lhb-archive/${date}-${type}.jpg?v=20261220`;
+        }
+
+        function setLhbPage(page, animate = true) {
+            lhbActivePage = page;
+            const top = document.getElementById('topDeckPage');
+            const pan = document.getElementById('panoramaDeckPage');
+            const btn = document.getElementById('deckSwitchBtn');
+            if (!top || !pan || !btn) return;
+
+            const showTop = page === 'top';
+            top.classList.toggle('is-hidden', !showTop);
+            pan.classList.toggle('is-hidden', showTop);
+
+            if (animate) {
+                const active = showTop ? top : pan;
+                const animClass = showTop ? 'deck-enter-top' : 'deck-enter-pan';
+                active.classList.remove('deck-enter-top', 'deck-enter-pan');
+                void active.offsetWidth;
+                active.classList.add(animClass);
+            }
+
+            btn.textContent = showTop
+                ? '旋转切换到「游资龙虎榜全景」'
+                : '旋转切换到「人气榜 × 龙虎榜」';
+        }
+
+        function toggleLhbPage() {
+            setLhbPage(lhbActivePage === 'top' ? 'panorama' : 'top', true);
+        }
+
+        function renderArchiveDate(date) {
+            const topBox = document.getElementById('dragonTigerContent');
+            const panBox = document.getElementById('panoramaContent');
+            if (!topBox || !panBox) return;
+            topBox.innerHTML = `<img class="archive-img" src="${archiveImageUrl(date, 'top')}" alt="${escapeHtml(date)} 人气榜龙虎榜TOP15">`;
+            panBox.innerHTML = `<img class="archive-img" src="${archiveImageUrl(date, 'panorama')}" alt="${escapeHtml(date)} 游资龙虎榜全景">`;
+        }
+
+        function formatPanAmount(value) {
+            const n = Math.abs(Number(value) || 0);
+            if (n >= 1e8) return (n / 1e8).toFixed(2) + '亿';
+            return Math.round(n / 1e4) + 'w';
+        }
+
+        function renderPanorama(data) {
+            const box = document.getElementById('panoramaContent');
+            if (!box) return;
+            const pan = data && data.panorama;
+            if (!pan || !Array.isArray(pan.seats) || !pan.seats.length) {
+                const md = data && data.trade_date_md ? data.trade_date_md : '';
+                box.innerHTML = `
+                    <div class="pan-head">
+                        <div>
+                            <div class="pan-date-line">
+                                <span class="lhb-md">${escapeHtml(md)}</span>
+                                <span class="lhb-week">${escapeHtml(data && data.weekday || '')}</span>
+                            </div>
+                            <div class="pan-title-row"><span class="pan-title">游资龙虎榜全景</span></div>
+                        </div>
+                    </div>
+                    <div class="pan-empty">全景席位数据生成中<br>交易日晚间补跑后自动显示</div>`;
+                return;
+            }
+
+            const md = data.trade_date_md || (data.trade_date ? data.trade_date.slice(5).replace('-', '.') : '');
+            const year = data.year || (data.trade_date ? data.trade_date.slice(0, 4) : '');
+            const seatsHtml = pan.seats.map(seat => {
+                const tags = (seat.tags || []).map(tag => {
+                    const net = Number(tag.net) || 0;
+                    const cls = net >= 0 ? 'buy' : 'sell';
+                    const three = tag.period === '3日' ? ' three-day' : '';
+                    const period = tag.period === '3日' ? '<span class="pan-tag-period">三日</span>' : '';
+                    return `<span class="pan-tag${three} ${cls}">`
+                        + `<span class="pan-tag-stock">${escapeHtml(tag.name)}</span>`
+                        + `${period}<span>${formatPanAmount(net)}</span>`
+                        + `</span>`;
+                }).join('');
+                const note = seat.note ? `<div class="pan-seat-note">${escapeHtml(seat.note)}</div>` : '';
+                return `
+                    <div class="pan-row">
+                        <div>
+                            <div class="pan-seat-name">${escapeHtml(seat.name)}</div>
+                            ${note}
+                        </div>
+                        <div class="pan-tags">${tags}</div>
+                    </div>`;
+            }).join('');
+
+            box.innerHTML = `
+                <div class="pan-head">
+                    <div>
+                        <div class="lhb-date-line">
+                            <span class="lhb-md">${escapeHtml(md)}</span>
+                            <span class="lhb-week">${escapeHtml(data.weekday || '')}</span>
+                            <span class="lhb-year">${escapeHtml(year)}</span>
+                        </div>
+                        <div class="pan-title-row">
+                            <span class="pan-title">游资龙虎榜全景</span>
+                            <span class="pan-market-badge">沪深京</span>
+                        </div>
+                        <div class="pan-legend">红=净买 / 绿=净卖 · 深红/深绿粗虚线=三日净买/净卖 · 不含北向资金</div>
+                    </div>
+                    <div class="pan-stats">
+                        <div>登榜个股 <b>${pan.listed_count || data.listed_count || 0}</b> 只（涨${pan.up_count || 0} / 跌${pan.down_count || 0}）</div>
+                        <div>席位 <b>${pan.seat_count || pan.seats.length}</b> 家游资</div>
+                    </div>
+                </div>
+                <div class="pan-cols">
+                    <span>游资席位</span>
+                    <span>当日买卖个股（净额）</span>
+                </div>
+                <div class="pan-list">${seatsHtml}</div>`;
+        }
+
+        function renderLhbLiveDate(data) {
+            renderDragonTiger(data);
+            renderPanorama(data);
+        }
+
+        async function onLhbDateChange() {
+            const select = document.getElementById('lhbDateSelect');
+            if (!select) return;
+            const date = select.value;
+            setLhbPage('top', false);
+
+            if (LHB_ARCHIVE_DATES.includes(date)) {
+                renderArchiveDate(date);
+                return;
+            }
+
+            if (lhbCurrentData && lhbCurrentData.trade_date === date) {
+                renderLhbLiveDate(lhbCurrentData);
+                return;
+            }
+
+            const topBox = document.getElementById('dragonTigerContent');
+            const panBox = document.getElementById('panoramaContent');
+            if (topBox) topBox.innerHTML = '<div class="lhb-empty">历史榜单加载中…</div>';
+            if (panBox) panBox.innerHTML = '<div class="pan-empty">历史全景加载中…</div>';
+
+            try {
+                let snapshot = lhbHistoryCache[date];
+                if (!snapshot) {
+                    const res = await fetch(`lhb-history/${date}.json?_=${Date.now()}`);
+                    if (!res.ok) throw new Error('history missing');
+                    snapshot = await res.json();
+                    lhbHistoryCache[date] = snapshot;
+                }
+                if (select.value !== date) return;
+                renderLhbLiveDate(snapshot);
+            } catch (e) {
+                if (select.value !== date) return;
+                if (topBox) topBox.innerHTML = '<div class="lhb-empty">该日期暂无归档数据</div>';
+                if (panBox) panBox.innerHTML = '<div class="pan-empty">该日期暂无全景数据</div>';
+            }
+        }
+
+        async function initLhbDeck(data) {
+            lhbCurrentData = data || null;
+            const select = document.getElementById('lhbDateSelect');
+            const btn = document.getElementById('deckSwitchBtn');
+            if (!select || select.dataset.ready === '1') return;
+
+            try {
+                const res = await fetch(`lhb-history/index.json?_=${Date.now()}`);
+                if (res.ok) {
+                    const index = await res.json();
+                    lhbHistoryDates = (index.dates || []).map(x => x.date).filter(Boolean);
+                }
+            } catch (e) {
+                lhbHistoryDates = [];
+            }
+
+            const dates = [...new Set([
+                ...LHB_ARCHIVE_DATES,
+                ...lhbHistoryDates,
+                ...(data && data.trade_date ? [data.trade_date] : []),
+            ])].sort((a, b) => b.localeCompare(a));
+
+            select.innerHTML = dates.map(date =>
+                `<option value="${escapeHtml(date)}">${escapeHtml(lhbDateLabel(date))}</option>`
+            ).join('');
+            select.value = dates[0];
+            select.addEventListener('change', onLhbDateChange);
+            if (btn) btn.addEventListener('click', toggleLhbPage);
+            select.dataset.ready = '1';
+            onLhbDateChange();
         }
 
         window.onload = () => {
