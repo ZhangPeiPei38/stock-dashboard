@@ -180,9 +180,8 @@
         .lhb-empty { padding: 28px 10px; text-align: center; color: #999; font-size: 13px; line-height: 1.8; }
 
         /* 龙虎榜日期切换 + 双榜堆叠旋转 */
-        .lhb-deck-card { padding: 12px 10px 14px; }
-        .lhb-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; padding: 0 2px; }
-        .lhb-toolbar-title { font-size: 13px; font-weight: 900; color: #222; white-space: nowrap; }
+        .lhb-deck-card { padding: 9px 10px 12px; }
+        .lhb-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-bottom: 6px; padding: 0 2px; }
         .lhb-date-select { min-width: 132px; max-width: 48vw; border: 1px solid #e2c7c5; background: #fff8f7; color: #b71c1c; border-radius: 999px; padding: 7px 30px 7px 12px; font-size: 12px; font-weight: 800; outline: none; }
         .deck-stage { position: relative; display: grid; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; border-radius: 14px; }
         .deck-stage::before, .deck-stage::after { content: ''; grid-area: 1 / 1; border-radius: 14px; background: #fff; border: 1px solid #eee; box-shadow: 0 5px 16px rgba(0,0,0,.06); pointer-events: none; }
@@ -268,7 +267,8 @@
             .lhb-seats { gap: 3px; }
             .lhb-seat-line { gap: 3px; }
             .lhb-seat { padding: 2.5px 5px; font-size: 10.2px; border-radius: 6px; }
-            .lhb-deck-card { padding: 10px 7px 12px; }
+            .lhb-deck-card { padding: 8px 7px 10px; }
+            .lhb-toolbar { margin-bottom: 5px; }
             .lhb-date-select { min-width: 124px; font-size: 11.5px; }
             .pan-head { gap: 6px; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); }
             .pan-title { font-size: 23.5px; letter-spacing: -0.8px; }
@@ -288,9 +288,8 @@
         @media (max-width: 430px) {
             body { padding: 6px; }
             .card { padding: 10px 9px; margin-bottom: 7px; }
-            .lhb-deck-card { padding: 8px 6px 10px; }
-            .lhb-toolbar { gap: 6px; margin-bottom: 7px; padding: 0 1px; }
-            .lhb-toolbar-title { font-size: 12px; }
+            .lhb-deck-card { padding: 6px 6px 9px; }
+            .lhb-toolbar { gap: 6px; margin-bottom: 4px; padding: 0 1px; }
             .lhb-date-select { min-width: 116px; max-width: 52vw; padding: 6px 25px 6px 10px; font-size: 11px; }
             .lhb-head, .pan-head { gap: 5px; }
             .lhb-head { grid-template-columns: minmax(0, 1.22fr) minmax(0, .98fr); }
@@ -398,7 +397,6 @@
     <!-- 人气榜 × 龙虎榜 / 游资龙虎榜全景 -->
     <div class="card lhb-deck-card">
         <div class="lhb-toolbar">
-            <span class="lhb-toolbar-title">龙虎榜复盘</span>
             <select class="lhb-date-select" id="lhbDateSelect" aria-label="选择龙虎榜日期"></select>
         </div>
         <div class="deck-stage" id="deckStage" role="button" tabindex="0" aria-label="点击切换人气龙虎榜和游资全景">
