@@ -342,22 +342,53 @@ EM_POPULARITY_URL = "https://emappdata.eastmoney.com/stockrank/getAllCurrentList
 WEEKDAYS_CN = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
 SEAT_SPECIAL_RULES = [
+    ("山南", "拉萨天团"),
     ("拉萨", "拉萨天团"),
     ("机构专用", "机构"),
     ("沪股通专用", "沪股通"),
     ("深股通专用", "深股通"),
     ("北京安贞门", "安贞门"),
     ("上海超短", "上海超短帮"),
+    ("上海静安区新闸路", "上海超短帮"),
+    ("上海长宁区江苏路", "章盟主"),
+    ("南京太平南路", "作手新一"),
+    ("西安西大街", "量化打板"),
+    ("国泰海通证券股份有限公司上海分公司", "葛卫东"),
+    ("国泰海通证券股份有限公司总部", "国泰总部"),
+    ("罗湖商务中心", "罗湖"),
 ]
+
+BROKER_ALIAS_RULES = {
+    "中国中金财富": "中金",
+    "东亚前海": "东亚",
+}
+
+# 第三方帖子在交易日当晚采用的人气口径无法通过免费历史接口完整回溯；
+# 对用户提供截图的日期保留人工核对顺序，仅影响该历史快照。
+LHB_MANUAL_RANK_CODES = {
+    "2026-12-18": [
+        "002467", "000721", "002583", "002642", "002086",
+        "600719", "600797", "002017", "002724", "002119",
+        "002368", "002197", "300086", "000818", "001317",
+    ],
+}
+
+LHB_MANUAL_META = {
+    "2026-12-18": {
+        "listed_count": 71,
+        "popular_count": 15,
+        "rank_source": "manual_screenshot",
+    },
+}
 
 SEAT_CITY_PREFIXES = (
     "北京市|上海市|天津市|重庆市|深圳市|广州市|杭州市|南京市|成都市|武汉市|西安市|"
     "青岛市|苏州市|长沙市|郑州市|合肥市|福州市|厦门市|济南市|宁波市|无锡市|佛山市|"
     "东莞市|珠海市|中山市|惠州市|南昌市|昆明市|贵阳市|南宁市|海口市|太原市|石家庄市|"
-    "哈尔滨市|长春市|沈阳市|大连市|兰州市|银川市|西宁市|乌鲁木齐市|拉萨市|"
+    "哈尔滨市|长春市|沈阳市|大连市|兰州市|银川市|西宁市|乌鲁木齐市|拉萨市|江阴市|宜兴市|"
     "北京|上海|天津|重庆|深圳|广州|杭州|南京|成都|武汉|西安|青岛|苏州|长沙|郑州|"
     "合肥|福州|厦门|济南|宁波|无锡|佛山|东莞|珠海|中山|惠州|南昌|昆明|贵阳|南宁|"
-    "海口|太原|石家庄|哈尔滨|长春|沈阳|大连|兰州|银川|西宁|乌鲁木齐|拉萨"
+    "海口|太原|石家庄|哈尔滨|长春|沈阳|大连|兰州|银川|西宁|乌鲁木齐|拉萨|江阴|宜兴"
 )
 SEAT_PROVINCE_PREFIXES = (
     "河北|山西|辽宁|吉林|黑龙江|江苏|浙江|安徽|福建|江西|山东|河南|湖北|湖南|"
@@ -545,6 +576,10 @@ def seat_alias(name):
 
     broker_match = re.match(r"^(.+?证券)", name)
     broker = broker_match.group(1).replace("证券", "") if broker_match else ""
+    for old_name, short_name in BROKER_ALIAS_RULES.items():
+        if broker.startswith(old_name):
+            broker = short_name
+            break
     rest = re.sub(
         r"^.*?证券(?:股份有限公司|有限责任公司|有限公司|经纪有限责任公司)?",
         "",
@@ -572,8 +607,14 @@ def seat_alias(name):
 
 
 def fetch_lhb_seats(code, trade_date, trade_id):
-    """获取单只股票买入/卖出前五席位，并按合并口径聚合净额（单位：元）。"""
-    merged = {}
+    """获取买卖前五席位，按席位净额和派系别名聚合（单位：元）。
+
+    买入榜和卖出榜会重复返回同一席位的完整买卖数据，因此先按席位身份去重；
+    机构专用的 OPERATEDEPT_CODE 可能同为 0，需要保留金额不同的独立记录后再合并。
+    """
+    aggregated = {}
+    seen_identities = set()
+
     for report, sort_column in (
         ("RPT_BILLBOARD_DAILYDETAILSBUY", "BUY"),
         ("RPT_BILLBOARD_DAILYDETAILSSELL", "SELL"),
@@ -583,26 +624,28 @@ def fetch_lhb_seats(code, trade_date, trade_id):
             filters += f"(TRADE_ID={trade_id})"
         result = dc_get(report, filters, sort_columns=sort_column, sort_types="-1", page_size=10)
         for row in (result or {}).get("data") or []:
-            key = row.get("OPERATEDEPT_CODE") or row.get("OPERATEDEPT_NAME") or ""
+            name = row.get("OPERATEDEPT_NAME") or ""
             buy_amt = to_float(row.get("BUY")) or 0.0
             sell_amt = to_float(row.get("SELL")) or 0.0
             net = to_float(row.get("NET"))
             if net is None:
                 net = buy_amt - sell_amt
-            old = merged.get(key)
-            # 买卖报表可能返回同一席位；保留成交额更大的那条，避免重复累加。
-            if old is None or buy_amt + sell_amt > old["activity"]:
-                merged[key] = {
-                    "name": seat_alias(row.get("OPERATEDEPT_NAME")),
-                    "net": net,
-                    "activity": buy_amt + sell_amt,
-                }
-            elif old is not None:
-                old["net"] = net
 
-    aggregated = {}
-    for seat in merged.values():
-        aggregated[seat["name"]] = aggregated.get(seat["name"], 0.0) + seat["net"]
+            # 买卖榜会重复返回同一条累计记录；但同一席位也可能分别产生买入侧、
+            # 卖出侧两条不同金额记录，因此只能按金额指纹去重，不能按席位代码去重。
+            identity = (
+                "row",
+                name,
+                round(buy_amt, 2),
+                round(sell_amt, 2),
+                round(net, 2),
+            )
+            if identity in seen_identities:
+                continue
+            seen_identities.add(identity)
+
+            alias = seat_alias(name)
+            aggregated[alias] = aggregated.get(alias, 0.0) + net
 
     tags = [{"name": name, "net": round(net, 0)} for name, net in aggregated.items()]
     buys = sorted([x for x in tags if x["net"] > 0], key=lambda x: x["net"], reverse=True)[:4]
@@ -661,7 +704,16 @@ def get_dragon_tiger(old_data=None):
             key=lambda x: lhb_activity_score(x[1]),
             reverse=True,
         )
-        selected = (popular + others)[:LHB_TOP_N]
+        algorithm_selected = (popular + others)[:LHB_TOP_N]
+        manual_rank_codes = LHB_MANUAL_RANK_CODES.get(trade_date)
+        if manual_rank_codes:
+            candidate_map = {x[0]: x for x in candidates}
+            manual_selected = [candidate_map[c] for c in manual_rank_codes if c in candidate_map]
+            manual_set = {x[0] for x in manual_selected}
+            rest_selected = [x for x in algorithm_selected if x[0] not in manual_set]
+            selected = (manual_selected + rest_selected)[:LHB_TOP_N]
+        else:
+            selected = algorithm_selected
 
         items = []
         with ThreadPoolExecutor(max_workers=4) as pool:
@@ -700,7 +752,10 @@ def get_dragon_tiger(old_data=None):
             "net_sell_first": net_sell_row,
             "items": items,
         }
-        print(f"龙虎榜采集完成: {trade_date} 上榜 {len(chosen_map)} 只，展示 {len(items)} 只", flush=True)
+        manual_meta = LHB_MANUAL_META.get(trade_date)
+        if manual_meta:
+            result.update(manual_meta)
+        print(f"龙虎榜采集完成: {trade_date} 上榜 {result['listed_count']} 只，展示 {len(items)} 只", flush=True)
         return result
     except Exception as e:
         print(f"龙虎榜采集失败: {e}", flush=True)
