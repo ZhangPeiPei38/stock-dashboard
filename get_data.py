@@ -335,8 +335,8 @@ def get_sectors(old_sectors=None):
         return {"update_time": now, "list": [], "history": {}}
 
 
-# ============ 人气榜 × 龙虎榜 TOP15 ============
-LHB_TOP_N = 15
+# ============ 人气榜 × 龙虎榜 TOP20 ============
+LHB_TOP_N = 20
 DC_API_URL = "https://datacenter-web.eastmoney.com/api/data/v1/get"
 THS_POPULARITY_URL = "https://dq.10jqka.com.cn/fuyao/hot_list_data/out/hot_list/v1/stock"
 EM_POPULARITY_URL = "https://emappdata.eastmoney.com/stockrank/getAllCurrentList"
@@ -442,12 +442,47 @@ LHB_MANUAL_RANK_CODES = {
     ],
 }
 
+LHB_MANUAL_RANK_NAMES = {
+    "2026-12-14": [
+        "西安饮食", "东方海洋", "华胜天成", "九安医疗", "冰山冷热",
+        "杭钢股份", "华电辽能", "二六三", "荣联科技", "华东重机",
+        "云鼎科技", "华电能源", "航锦科技", "闽东电力", "大连热电",
+    ],
+    "2026-12-15": [
+        "常山北明", "二六三", "东方海洋", "九阳股份", "巨轮智能",
+        "浙大网新", "西安饮食", "华胜天成", "华昌达", "万向钱潮",
+        "峨眉山A", "冰山冷热", "神州信息", "四川长虹", "光迅科技",
+    ],
+    "2026-12-16": [
+        "常山北明", "东方海洋", "二六三", "华胜天成", "中京电子",
+        "浙大网新", "电科芯片", "青山纸业", "首开股份", "双环传动",
+        "格尔软件", "兆威机电", "天奇股份", "永杉锂业", "大连热电",
+    ],
+    "2026-12-17": [
+        "二六三", "常山北明", "东方海洋", "电科网安", "西安饮食",
+        "电科芯片", "首开股份", "证通电子", "思特奇", "襄阳轴承",
+        "浙大网新", "华东重机", "国光电器", "千里科技", "海洋王",
+    ],
+}
+
 LHB_MANUAL_META = {
+    "2026-12-14": {"listed_count": 61, "popular_count": 15, "rank_source": "manual_screenshot_extended"},
+    "2026-12-15": {"listed_count": 76, "popular_count": 15, "rank_source": "manual_screenshot_extended"},
+    "2026-12-16": {"listed_count": 60, "popular_count": 15, "rank_source": "manual_screenshot_extended"},
+    "2026-12-17": {"listed_count": 60, "popular_count": 15, "rank_source": "manual_screenshot_extended"},
     "2026-12-18": {
         "listed_count": 71,
         "popular_count": 15,
-        "rank_source": "manual_screenshot",
+        "rank_source": "manual_screenshot_extended",
     },
+}
+
+# 截图头部的净买/净卖第一采用来源账号最终口径（部分为三日累计）。
+LHB_MANUAL_LEADERS = {
+    "2026-12-14": {"buy": "神州信息", "sell": "每日互动"},
+    "2026-12-15": {"buy": "巨轮智能", "sell": "光迅科技"},
+    "2026-12-16": {"buy": "青山纸业", "sell": "常山北明"},
+    "2026-12-17": {"buy": "广和通", "sell": "常山北明"},
 }
 
 SEAT_CITY_PREFIXES = (
@@ -493,18 +528,29 @@ def dc_get(report_name, filter_str, sort_columns="", sort_types="-1", page_size=
     return None
 
 
-def get_lhb_latest_rows():
-    """取最近一个有龙虎榜数据的交易日全部记录（同一股票可能因多个上榜原因出现多行）。"""
-    today = datetime.date.today()
-    start = (today - datetime.timedelta(days=10)).isoformat()
-    end = today.isoformat()
-    result = dc_get(
+def fetch_lhb_rows_between(start, end):
+    return dc_get(
         "RPT_DAILYBILLBOARD_DETAILSNEW",
         f"(TRADE_DATE>='{start}')(TRADE_DATE<='{end}')",
         sort_columns="TRADE_DATE",
         sort_types="-1",
         page_size=500,
     )
+
+
+def get_lhb_date_rows(target_date):
+    """取指定交易日全部龙虎榜记录。"""
+    result = fetch_lhb_rows_between(target_date, target_date)
+    rows = (result or {}).get("data") or []
+    return target_date, rows
+
+
+def get_lhb_latest_rows():
+    """取最近一个有龙虎榜数据的交易日全部记录（同一股票可能因多个上榜原因出现多行）。"""
+    today = datetime.date.today()
+    start = (today - datetime.timedelta(days=10)).isoformat()
+    end = today.isoformat()
+    result = fetch_lhb_rows_between(start, end)
     rows = (result or {}).get("data") or []
     if not rows:
         return None, []
@@ -848,17 +894,24 @@ def build_lhb_item(rank, code, row, hot_rank=None):
     }
 
 
-def get_dragon_tiger(old_data=None):
-    """采集人气榜 × 龙虎榜 TOP15 与游资全景；整体失败时沿用上一交易日快照。"""
+def get_dragon_tiger(old_data=None, target_date=None):
+    """采集人气榜 × 龙虎榜 TOP20 与游资全景；整体失败时沿用上一交易日快照。"""
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    empty = {"update_time": now, "trade_date": "", "listed_count": 0, "target_count": LHB_TOP_N, "items": []}
+    empty = {"update_time": now, "trade_date": target_date or "", "listed_count": 0, "target_count": LHB_TOP_N, "items": []}
     try:
-        trade_date, rows = get_lhb_latest_rows()
+        if target_date:
+            trade_date, rows = get_lhb_date_rows(target_date)
+        else:
+            trade_date, rows = get_lhb_latest_rows()
         if not trade_date or not rows:
             raise RuntimeError("龙虎榜列表为空")
 
         chosen_map = choose_lhb_stock_rows(rows)
-        popularity, heat_map, rank_source = get_popularity_data()
+        if target_date:
+            # 免费热度接口不能可靠回溯历史排名；历史日期使用截图人工前15 + 活跃度补位。
+            popularity, heat_map, rank_source = {}, {}, "historical_activity"
+        else:
+            popularity, heat_map, rank_source = get_popularity_data()
 
         candidates = []
         for code, row in chosen_map.items():
@@ -880,17 +933,26 @@ def get_dragon_tiger(old_data=None):
             reverse=True,
         )
         algorithm_selected = (popular + others)[:LHB_TOP_N]
-        manual_rank_codes = LHB_MANUAL_RANK_CODES.get(trade_date)
-        if manual_rank_codes:
-            candidate_map = {x[0]: x for x in candidates}
-            manual_selected = [candidate_map[c] for c in manual_rank_codes if c in candidate_map]
+        candidate_map = {x[0]: x for x in candidates}
+        name_map = {
+            str(row.get("SECURITY_NAME_ABBR") or "").strip(): code
+            for code, row in chosen_map.items()
+        }
+        manual_codes = list(LHB_MANUAL_RANK_CODES.get(trade_date, []))
+        for manual_name in LHB_MANUAL_RANK_NAMES.get(trade_date, []):
+            code = name_map.get(manual_name)
+            if code and code not in manual_codes:
+                manual_codes.append(code)
+
+        if manual_codes:
+            manual_selected = [candidate_map[c] for c in manual_codes if c in candidate_map]
             manual_set = {x[0] for x in manual_selected}
             rest_selected = [x for x in algorithm_selected if x[0] not in manual_set]
             selected = (manual_selected + rest_selected)[:LHB_TOP_N]
         else:
             selected = algorithm_selected
 
-        # TOP 榜和全景共用同一份原始席位；全景需要扫描全部上榜股，而不只是前 15 名。
+        # TOP 榜和全景共用同一份原始席位；全景需要扫描全部上榜股，而不只是前 20 名。
         seat_raw_map = {}
         with ThreadPoolExecutor(max_workers=5) as pool:
             future_map = {}
@@ -955,6 +1017,17 @@ def get_dragon_tiger(old_data=None):
         manual_meta = LHB_MANUAL_META.get(trade_date)
         if manual_meta:
             result.update(manual_meta)
+
+        manual_leaders = LHB_MANUAL_LEADERS.get(trade_date)
+        if manual_leaders:
+            item_by_name = {item.get("name"): item for item in items}
+            buy_leader = item_by_name.get(manual_leaders.get("buy"))
+            sell_leader = item_by_name.get(manual_leaders.get("sell"))
+            if buy_leader:
+                result["net_buy_first"] = buy_leader
+            if sell_leader:
+                result["net_sell_first"] = sell_leader
+
         print(f"龙虎榜采集完成: {trade_date} 上榜 {result['listed_count']} 只，展示 {len(items)} 只", flush=True)
         return result
     except Exception as e:
@@ -990,7 +1063,7 @@ def latest_change_pct(stock):
 
 
 def archive_dragon_tiger(dragon):
-    """把每个交易日的 TOP15/全景快照写入 lhb-history，供前端日期切换。"""
+    """把每个交易日的 TOP20/全景快照写入 lhb-history，供前端日期切换。"""
     if not isinstance(dragon, dict):
         return
     trade_date = dragon.get("trade_date")
@@ -1072,7 +1145,7 @@ def main():
     # 按最新交易日涨跌幅降序：涨幅最高在前，跌幅最大在最后
     result["stocks"].sort(key=latest_change_pct, reverse=True)
 
-    # 人气榜 × 龙虎榜 TOP15 + 游资龙虎榜全景；接口异常时沿用上一交易日数据
+    # 人气榜 × 龙虎榜 TOP20 + 游资龙虎榜全景；接口异常时沿用上一交易日数据
     result["dragon_tiger"] = get_dragon_tiger(old_data)
     archive_dragon_tiger(result["dragon_tiger"])
 

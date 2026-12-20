@@ -53,7 +53,6 @@
         }
         .tab-btn.active { background: #e53935; color: #fff; border-color: #e53935; }
         .range-tip { font-size: 12px; color: #999; text-align: center; margin-top: 8px; }
-        .stock-detail-empty { margin-top: 10px; padding: 24px 12px; border: 1px dashed #e0e0e0; border-radius: 10px; background: #fafafa; color: #999; text-align: center; font-size: 13px; line-height: 1.7; }
         .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 12px; align-items: center; flex-wrap: wrap; }
         .page-btn { padding: 4px 12px; border: 1px solid #ddd; border-radius: 4px; background: #fff; cursor: pointer; font-size: 14px; }
@@ -272,26 +271,23 @@
         <div class="title">自选股行情 <span class="sub" id="stockSortTip">按最新交易日涨跌幅排序</span></div>
         <input class="stock-search" id="stockSearch" type="search" placeholder="筛选股票名称 / 代码" autocomplete="off">
         <div class="stock-tabs" id="stockTabs"></div>
-        <div class="stock-detail-empty" id="stockDetailEmpty">点击股票名称，或搜索股票后查看行情</div>
-        <div id="stockDetailPanel" hidden>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>日期</th>
-                            <th>收盘价</th>
-                            <th>开盘价</th>
-                            <th>最高价</th>
-                            <th>最低价</th>
-                            <th>涨跌额</th>
-                            <th>涨跌幅</th>
-                        </tr>
-                    </thead>
-                    <tbody id="stockTable"></tbody>
-                </table>
-            </div>
-            <div class="range-tip">仅展示最近一个月行情，最新日期在表格底部</div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>日期</th>
+                        <th>收盘价</th>
+                        <th>开盘价</th>
+                        <th>最高价</th>
+                        <th>最低价</th>
+                        <th>涨跌额</th>
+                        <th>涨跌幅</th>
+                    </tr>
+                </thead>
+                <tbody id="stockTable"></tbody>
+            </table>
         </div>
+        <div class="range-tip">仅展示最近一个月行情，最新日期在表格底部</div>
     </div>
 
     <!-- 日历热力图板块 -->
@@ -717,51 +713,21 @@
 
             const search = document.getElementById('stockSearch');
             if (search) {
-                search.oninput = () => {
-                    const keyword = search.value.trim().toLowerCase();
-                    const filtered = keyword
-                        ? rankedStocks.filter(s => s.name.toLowerCase().includes(keyword) || s.code.toLowerCase().includes(keyword))
-                        : rankedStocks;
-                    renderStockTabs(keyword, filtered);
-                    if (keyword && filtered.length) {
-                        selectStock(filtered[0]);
-                    } else if (keyword && !filtered.length) {
-                        resetStockDetail('未找到匹配股票，请更换名称或代码');
-                    }
-                };
+                search.value = '';
+                search.oninput = () => renderStockTabs(search.value.trim().toLowerCase());
             }
             renderStockTabs('');
+
+            currentStock = rankedStocks[0] || null;
+            if (currentStock) loadStockData(currentStock);
         }
 
-        function resetStockDetail(message) {
-            const empty = document.getElementById('stockDetailEmpty');
-            const panel = document.getElementById('stockDetailPanel');
-            if (empty) {
-                empty.textContent = message || '点击股票名称，或搜索股票后查看行情';
-                empty.hidden = false;
-            }
-            if (panel) panel.hidden = true;
-        }
-
-        function selectStock(stock) {
-            if (!stock) return;
-            currentStock = stock;
-            document.querySelectorAll('#stockTabs .tab-btn').forEach(b => {
-                b.classList.toggle('active', b.dataset.code === stock.code);
-            });
-            const activeBtn = document.querySelector('#stockTabs .tab-btn.active');
-            if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
-            loadStockData(stock);
-        }
-
-        function renderStockTabs(keyword, filteredStocks) {
+        function renderStockTabs(keyword) {
             const tabs = document.getElementById('stockTabs');
             const activeCode = currentStock && currentStock.code;
-            const filtered = Array.isArray(filteredStocks)
-                ? filteredStocks
-                : (keyword
-                    ? rankedStocks.filter(s => s.name.toLowerCase().includes(keyword) || s.code.toLowerCase().includes(keyword))
-                    : rankedStocks);
+            const filtered = keyword
+                ? rankedStocks.filter(s => s.name.toLowerCase().includes(keyword) || s.code.toLowerCase().includes(keyword))
+                : rankedStocks;
 
             if (!filtered.length) {
                 tabs.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#999;font-size:13px;padding:12px 0;">未找到匹配股票</div>';
@@ -776,7 +742,13 @@
                 btn.textContent = stock.name;
                 btn.title = stock.name;
                 btn.dataset.code = stock.code;
-                btn.onclick = () => selectStock(stock);
+                btn.onclick = () => {
+                    currentStock = stock;
+                    document.querySelectorAll('#stockTabs .tab-btn').forEach(b => {
+                        b.classList.toggle('active', b.dataset.code === stock.code);
+                    });
+                    loadStockData(stock);
+                };
                 tabs.appendChild(btn);
             });
 
@@ -788,10 +760,6 @@
             if (!allData || !allData.stocks || !stock) return;
             const stockData = allData.stocks.find(s => s.code === stock.code);
             currentStockData = stockData || { code: stock.code, name: stock.name, kline: [] };
-            const empty = document.getElementById('stockDetailEmpty');
-            const panel = document.getElementById('stockDetailPanel');
-            if (empty) empty.hidden = true;
-            if (panel) panel.hidden = false;
             renderStockTable();
         }
 
@@ -893,7 +861,7 @@
                 box.innerHTML = `
                     <div class="lhb-head">
                         <div>
-                            <div class="lhb-title">人气榜 × 龙虎榜TOP15</div>
+                            <div class="lhb-title">人气榜 × 龙虎榜TOP20</div>
                             <div class="lhb-sub">交易所龙虎榜公开信息 · 按股票人气排名 · 红净买 / 绿净卖</div>
                         </div>
                     </div>
@@ -901,7 +869,7 @@
                 return;
             }
 
-            const targetCount = data.target_count || 15;
+            const targetCount = data.target_count || 20;
             const items = (data.items || []).slice(0, targetCount);
             const shownCount = items.length;
             const countText = shownCount >= targetCount ? targetCount : shownCount;
@@ -999,11 +967,15 @@
             setLhbPage(lhbActivePage === 'top' ? 'panorama' : 'top', true);
         }
 
-        function renderArchiveDate(date) {
+        function renderArchiveDate(date, topData = null) {
             const topBox = document.getElementById('dragonTigerContent');
             const panBox = document.getElementById('panoramaContent');
             if (!topBox || !panBox) return;
-            topBox.innerHTML = `<img class="archive-img" src="${archiveImageUrl(date, 'top')}" alt="${escapeHtml(date)} 人气榜龙虎榜TOP15">`;
+            if (topData && Array.isArray(topData.items) && topData.items.length) {
+                renderDragonTiger(topData);
+            } else {
+                topBox.innerHTML = `<img class="archive-img" src="${archiveImageUrl(date, 'top')}" alt="${escapeHtml(date)} 人气榜龙虎榜">`;
+            }
             panBox.innerHTML = `<img class="archive-img" src="${archiveImageUrl(date, 'panorama')}" alt="${escapeHtml(date)} 游资龙虎榜全景">`;
         }
 
@@ -1092,14 +1064,10 @@
             const select = document.getElementById('lhbDateSelect');
             if (!select) return;
             const date = select.value;
+            const isArchiveImageDate = LHB_ARCHIVE_DATES.includes(date);
             setLhbPage('top', false);
 
-            if (LHB_ARCHIVE_DATES.includes(date)) {
-                renderArchiveDate(date);
-                return;
-            }
-
-            if (lhbCurrentData && lhbCurrentData.trade_date === date) {
+            if (lhbCurrentData && lhbCurrentData.trade_date === date && !isArchiveImageDate) {
                 renderLhbLiveDate(lhbCurrentData);
                 return;
             }
@@ -1107,20 +1075,28 @@
             const topBox = document.getElementById('dragonTigerContent');
             const panBox = document.getElementById('panoramaContent');
             if (topBox) topBox.innerHTML = '<div class="lhb-empty">历史榜单加载中…</div>';
-            if (panBox) panBox.innerHTML = '<div class="pan-empty">历史全景加载中…</div>';
+            if (panBox && !isArchiveImageDate) panBox.innerHTML = '<div class="pan-empty">历史全景加载中…</div>';
 
-            try {
-                let snapshot = lhbHistoryCache[date];
-                if (!snapshot) {
+            let snapshot = lhbHistoryCache[date] || null;
+            if (!snapshot) {
+                try {
                     const res = await fetch(`lhb-history/${date}.json?_=${Date.now()}`);
-                    if (!res.ok) throw new Error('history missing');
-                    snapshot = await res.json();
-                    lhbHistoryCache[date] = snapshot;
+                    if (res.ok) snapshot = await res.json();
+                } catch (e) {
+                    snapshot = null;
                 }
-                if (select.value !== date) return;
+            }
+            if (snapshot) lhbHistoryCache[date] = snapshot;
+            if (select.value !== date) return;
+
+            if (isArchiveImageDate) {
+                renderArchiveDate(date, snapshot);
+                return;
+            }
+
+            if (snapshot) {
                 renderLhbLiveDate(snapshot);
-            } catch (e) {
-                if (select.value !== date) return;
+            } else {
                 if (topBox) topBox.innerHTML = '<div class="lhb-empty">该日期暂无归档数据</div>';
                 if (panBox) panBox.innerHTML = '<div class="pan-empty">该日期暂无全景数据</div>';
             }
