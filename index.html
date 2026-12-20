@@ -11,9 +11,9 @@
         .card { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
         .title { font-size: 18px; font-weight: bold; margin-bottom: 12px; border-left: 4px solid #e53935; padding-left: 8px; }
         .title .sub { font-size: 12px; font-weight: normal; color: #999; margin-left: 10px; }
-        .index-container { display: flex; gap: 12px; flex-wrap: wrap; }
+        .index-container { display: flex; gap: 10px; flex-wrap: wrap; }
         .index-item {
-            flex: 1; min-width: 140px; padding: 12px; border-radius: 8px; text-align: center;
+            flex: 0 1 auto; min-width: 158px; max-width: 100%; padding: 9px 12px; border-radius: 8px; text-align: left;
             background: #fafafa; border: 1px solid #eee; cursor: pointer; user-select: none;
             transition: box-shadow .15s, border-color .15s, transform .1s;
         }
@@ -23,9 +23,10 @@
         .index-item.index-down { background: #f0f9eb; border-color: #c8e6c9; }
         .index-item.index-flat { background: #fafafa; }
         .index-item.index-down.active { box-shadow: 0 0 0 2px rgba(46,125,50,.18); border-color: #2e7d32; }
-        .index-name { font-size: 14px; color: #666; margin-bottom: 6px; }
-        .index-price { font-size: 20px; font-weight: bold; }
-        .index-change { font-size: 14px; margin-top: 4px; }
+        .index-head-row { display: flex; align-items: baseline; justify-content: flex-start; gap: 10px; min-width: 0; }
+        .index-name { font-size: 13.5px; color: #666; margin-bottom: 0; white-space: nowrap; }
+        .index-price { font-size: 19px; font-weight: bold; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .index-change { font-size: 12px; margin-top: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
         .index-chart-panel { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #e5e5e5; }
         .index-chart-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 14px; font-weight: bold; }
         .index-chart-head #indexChangeDisplay { font-weight: normal; }
@@ -141,9 +142,9 @@
         }
         .cal-cell.cal-forecast .cal-day { color: #666; }
         .cal-fc-mark { margin-top: 1px; font-size: 8px; line-height: 1.1; font-weight: 950; white-space: nowrap; }
-        .cal-cell.fc-up { border-color: #ef9a9a; color: #c62828; }
-        .cal-cell.fc-down { border-color: #81c784; color: #2e7d32; }
-        .cal-cell.fc-flat { border-color: #c9b978; color: #8a6d1d; }
+        .cal-cell.fc-up { border-color: #ef9a9a; color: #c62828; background: repeating-linear-gradient(135deg, #fff 0 4px, #fff1ef 4px 8px); }
+        .cal-cell.fc-down { border-color: #81c784; color: #2e7d32; background: repeating-linear-gradient(135deg, #fff 0 4px, #eff9ec 4px 8px); }
+        .cal-cell.fc-flat { border-color: #c9b978; color: #8a6d1d; background: repeating-linear-gradient(135deg, #fff 0 4px, #fff8df 4px 8px); }
 
         /* 人气榜 × 龙虎榜 */
         .lhb-card { padding: 11px 10px 9px; }
@@ -156,7 +157,6 @@
         .lhb-title em { font-style: normal; color: #111; }
         .lhb-sub { color: #9a9a9a; font-size: 10.5px; line-height: 1.55; }
         .lhb-stats { text-align: right; color: #666; font-size: 11px; line-height: 1.75; padding-top: 2px; }
-        .lhb-stats .lhb-pan-badge { display: inline-block; margin-bottom: 3px; padding: 2px 8px; border: 1px solid #f0b4b0; border-radius: 6px; color: #d32f2f; background: #fff7f6; font-weight: 700; }
         .lhb-stats b { font-weight: 800; }
         .lhb-stats .up, .lhb-stats .down { font-weight: 900; }
         .lhb-period-mini { display: inline-block; margin-left: 3px; padding: 0 4px; border: 1px solid #e6cf86; border-radius: 4px; color: #9a6b00; background: #fff8df; font-size: 9px; line-height: 1.5; vertical-align: 1px; }
@@ -233,10 +233,12 @@
             body { padding: 8px; }
             .card { padding: 12px; margin-bottom: 8px; }
             .title { font-size: 16px; }
-            .index-container { gap: 8px; }
-            .index-item { min-width: 120px; padding: 8px; }
-            .index-price { font-size: 18px; }
-            .index-change { font-size: 12px; }
+            .index-container { gap: 7px; }
+            .index-item { flex: 1 1 0; min-width: 0; padding: 7px 8px; }
+            .index-head-row { gap: 6px; }
+            .index-name { font-size: 12.5px; }
+            .index-price { font-size: 16.5px; }
+            .index-change { font-size: 10.5px; margin-top: 2px; }
             .tab-btn { padding: 4px 10px; font-size: 12px; }
             table { font-size: 12px; }
             th, td { padding: 6px 4px; }
@@ -299,7 +301,6 @@
             .lhb-title { margin: 5px 0 3px; font-size: clamp(17.5px, 4.9vw, 19.5px); letter-spacing: -.6px; }
             .lhb-sub { font-size: 9px; line-height: 1.45; }
             .lhb-stats, .pan-stats { font-size: 9.2px; line-height: 1.5; }
-            .lhb-stats .lhb-pan-badge { margin-bottom: 2px; padding: 1px 6px; }
             .lhb-cols, .lhb-row { grid-template-columns: 23px minmax(60px, 72px) minmax(0, 1fr); gap: 4px; }
             .lhb-cols { padding: 5px 2px 4px; font-size: 10px; }
             .lhb-row { padding: 5px 1px; }
@@ -331,13 +332,17 @@
         <div class="title">沪深大盘</div>
         <div class="index-container">
             <div class="index-item index-flat" data-index="sh" role="button" tabindex="0" aria-expanded="false">
-                <div class="index-name">上证指数</div>
-                <div class="index-price" id="shPrice">--</div>
+                <div class="index-head-row">
+                    <div class="index-name">上证指数</div>
+                    <div class="index-price" id="shPrice">--</div>
+                </div>
                 <div class="index-change" id="shChange">--</div>
             </div>
             <div class="index-item index-flat" data-index="sz" role="button" tabindex="0" aria-expanded="false">
-                <div class="index-name">深证成指</div>
-                <div class="index-price" id="szPrice">--</div>
+                <div class="index-head-row">
+                    <div class="index-name">深证成指</div>
+                    <div class="index-price" id="szPrice">--</div>
+                </div>
                 <div class="index-change" id="szChange">--</div>
             </div>
         </div>
@@ -726,10 +731,12 @@
 
             const recent = data.slice(-60);
             const closes = recent.map(x => parseFloat(x.close)).filter(v => !isNaN(v));
-            const returns = recent.map(x => {
+            const dailySeries = recent.map(x => {
                 const p = pctMap[x.day];
-                return isNaN(p) ? null : p / 100;
-            }).filter(v => v !== null);
+                if (p === undefined || p === null || isNaN(p)) return null;
+                return { date: x.day, ret: p / 100, weekday: parseDateOnly(x.day).getDay() };
+            }).filter(Boolean);
+            const returns = dailySeries.map(x => x.ret);
             if (closes.length < 30 || returns.length < 30) return null;
 
             const sum = arr => arr.reduce((a, b) => a + b, 0);
@@ -746,6 +753,12 @@
             const ma20 = mean(closes.slice(-20));
             const close = closes[closes.length - 1];
             const weeklyVol = std(returns.slice(-20)) * Math.sqrt(5);
+            const dailyVol = std(returns.slice(-20));
+            const weekdayAvg = {};
+            for (let weekday = 1; weekday <= 5; weekday++) {
+                const values = dailySeries.filter(x => x.weekday === weekday).map(x => x.ret);
+                weekdayAvg[weekday] = values.length ? mean(values) : 0;
+            }
 
             const momentumScore = clampNumber(ret5 / Math.max(weeklyVol, 0.012), -1, 1);
             const trendScore = clampNumber(
@@ -787,6 +800,34 @@
                 direction = '偏弱震荡'; cls = 'down'; arrow = '↘';
             }
 
+            // 日方向在周趋势基础上叠加星期效应和短线均值回归；只输出涨/跌两类日历标记。
+            const reversalPath = [0.28, 0.18, 0.10, 0.04, 0];
+            const dayForecastList = pendingDates.map((date, i) => {
+                const weekday = parseDateOnly(date).getDay();
+                const seasonalScore = clampNumber(
+                    (weekdayAvg[weekday] || 0) / Math.max(dailyVol, 0.006),
+                    -1,
+                    1
+                );
+                const pathIndex = Math.min(i, reversalPath.length - 1);
+                let dailyScore = score * 0.42
+                    + seasonalScore * 0.30
+                    + reversalScore * reversalPath[pathIndex];
+                if (Math.abs(dailyScore) < 0.015) {
+                    const lastDirection = returns[returns.length - 1] >= 0 ? 0.02 : -0.02;
+                    dailyScore = score || seasonalScore || lastDirection;
+                }
+                const dayCls = dailyScore >= 0 ? 'up' : 'down';
+                return {
+                    date,
+                    cls: dayCls,
+                    label: dayCls === 'up' ? '预涨' : '预跌',
+                    direction: dayCls === 'up' ? '预测上涨' : '预测下跌'
+                };
+            });
+            const dayMap = {};
+            dayForecastList.forEach(item => { dayMap[item.date] = item; });
+
             const indexName = indexItem.code === 'sz399001' ? '深证成指' : '上证指数';
             const periodLabel = today < nextMonday ? '下周' : '本周剩余';
             const startLabel = pendingDates[0].slice(5).replace('-', '.');
@@ -802,6 +843,8 @@
                 endLabel,
                 dates: pendingDates,
                 allDates: dates,
+                dayList: dayForecastList,
+                dayMap,
                 weeklyVolText: (weeklyVol * 100).toFixed(1),
                 ret5Text: signText(ret5 * 100),
                 rsiText: rsi14.toFixed(0),
@@ -824,7 +867,7 @@
                     <div class="cal-fc-title">${escapeHtml(forecast.indexName)}${escapeHtml(forecast.periodLabel)}模型预测：<b>${forecast.direction} ${forecast.arrow}</b></div>
                     <div class="cal-fc-range">${forecast.startLabel}–${forecast.endLabel} · 信号强度${forecast.confidence}%</div>
                 </div>
-                <div class="cal-fc-meta">近60个交易日动量 ${forecast.ret5Text}%、MA5/MA20 ${forecast.maText}%、RSI14 ${forecast.rsiText}；近20日周化波动约 ${forecast.weeklyVolText}%。预测格仅在实际数据更新前显示，收盘数据写入后自动覆盖，不构成投资建议。</div>
+                <div class="cal-fc-meta">近60个交易日动量 ${forecast.ret5Text}%、MA5/MA20 ${forecast.maText}%、RSI14 ${forecast.rsiText}，并结合星期效应推演每日方向；近20日周化波动约 ${forecast.weeklyVolText}%。预测格仅在实际数据更新前显示，收盘数据写入后自动覆盖，不构成投资建议。</div>
             `;
         }
 
@@ -900,9 +943,13 @@
                             + '<span class="cal-pct">' + signText(pct) + '%</span>'
                             + '</div>';
                     } else if (forecastDateSet.has(key)) {
-                        bodyHtml += '<div class="cal-cell cal-forecast fc-' + forecast.cls + '" title="' + key + '  下周模型预测：' + forecast.direction + '（非实际涨跌）">'
+                        const dayForecast = forecast.dayMap ? forecast.dayMap[key] : null;
+                        const fcCls = dayForecast ? dayForecast.cls : forecast.cls;
+                        const fcText = dayForecast ? dayForecast.label : forecast.arrow;
+                        const fcTitle = dayForecast ? dayForecast.direction : forecast.direction;
+                        bodyHtml += '<div class="cal-cell cal-forecast fc-' + fcCls + '" title="' + key + '  模型预测：' + fcTitle + '（非实际涨跌）">'
                             + '<span class="cal-day">' + d + '</span>'
-                            + '<span class="cal-fc-mark">预' + forecast.arrow + '</span>'
+                            + '<span class="cal-fc-mark">' + fcText + '</span>'
                             + '</div>';
                     } else {
                         bodyHtml += '<div class="cal-cell cal-nodata"><span class="cal-day">' + d + '</span></div>';
@@ -1213,7 +1260,6 @@
                         <div class="lhb-sub">交易所龙虎榜公开信息 · 按股票人气排名 · 红净买 / 绿净卖 · 拉萨天团/机构为合并口径</div>
                     </div>
                     <div class="lhb-stats">
-                        <span class="lhb-pan-badge">盘后有数</span>
                         <div>今日上榜 ${data.listed_count || shownCount} 只 · 人气榜取 ${countText} 只</div>
                         ${lhbLeaderHtml('净买第一', data.net_buy_first)}
                         ${lhbLeaderHtml('净卖第一', data.net_sell_first)}
