@@ -80,6 +80,43 @@
         .cal-cell.down2 { background: #2e7d32; border-color: #2e7d32; color: #fff; }
         .cal-cell.down1 { background: #81c784; border-color: #81c784; color: #1b5e20; }
         .cal-cell.flat { background: #fff; border-color: #e0e0e0; color: #333; }
+        .cal-grid.cal-collapsed { display: flex; flex-direction: column; gap: 0; }
+        .cal-grid.cal-collapsed .cal-month:not(.cal-latest) { display: none; }
+        .cal-grid.cal-collapsed .cal-latest {
+            position: relative;
+            box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+        }
+        .cal-grid.cal-collapsed .cal-latest::after {
+            content: "";
+            display: block;
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: -7px;
+            height: 7px;
+            border-radius: 0 0 10px 10px;
+            background: #f1f1f1;
+            border: 1px solid #eee;
+            border-top: 0;
+            z-index: -1;
+        }
+        .cal-toggle {
+            grid-column: 1 / -1;
+            width: 100%;
+            margin-top: 10px;
+            padding: 9px 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 9px;
+            background: #fafafa;
+            color: #555;
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .cal-toggle:active { background: #f0f0f0; }
+        .cal-month-title-row { display: flex; align-items: center; justify-content: center; gap: 7px; margin-bottom: 8px; }
+        .cal-month-title { margin-bottom: 0; }
+        .cal-stack-badge { padding: 2px 7px; border-radius: 999px; background: #fff1ef; color: #c62828; font-size: 10px; font-weight: 900; }
 
         /* 人气榜 × 龙虎榜 */
         .lhb-card { padding: 14px 12px 12px; }
@@ -314,6 +351,7 @@
         let currentIndex = 'sh';
         let klineChart = null;
         let allData = null;
+        let calendarExpanded = false;
         let currentStockData = null;
         let rankedStocks = [];
         const RECENT_TRADING_DAYS = 22;
@@ -504,17 +542,18 @@
                 pctMap[item.day] = pct;
             }
 
+            const calendarStart = '2026-09';
             const monthKeys = [];
             Object.keys(pctMap).forEach(d => {
                 const ym = d.slice(0, 7);
-                if (monthKeys.indexOf(ym) === -1) monthKeys.push(ym);
+                if (ym >= calendarStart && monthKeys.indexOf(ym) === -1) monthKeys.push(ym);
             });
-            monthKeys.sort();
+            monthKeys.sort().reverse();
 
             const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
             let html = '';
 
-            monthKeys.forEach(ym => {
+            monthKeys.forEach((ym, monthIndex) => {
                 const parts = ym.split('-');
                 const y = parseInt(parts[0], 10);
                 const m = parseInt(parts[1], 10);
@@ -545,14 +584,33 @@
                     }
                 }
 
-                html += '<div class="cal-month">'
-                    + '<div class="cal-month-title">' + y + '年' + m + '月</div>'
+                const latestBadge = monthIndex === 0 && monthKeys.length > 1
+                    ? '<span class="cal-stack-badge">最新</span>'
+                    : '';
+                html += '<div class="cal-month' + (monthIndex === 0 ? ' cal-latest' : '') + '">'
+                    + '<div class="cal-month-title-row"><div class="cal-month-title">' + y + '年' + m + '月</div>' + latestBadge + '</div>'
                     + '<div class="cal-week">' + weekHtml + '</div>'
                     + '<div class="cal-body">' + bodyHtml + '</div>'
                     + '</div>';
             });
 
+            if (monthKeys.length > 1) {
+                const hiddenCount = monthKeys.length - 1;
+                const startMonth = parseInt(monthKeys[monthKeys.length - 1].slice(5, 7), 10);
+                html += '<button type="button" class="cal-toggle" id="calToggle">'
+                    + (calendarExpanded ? '收起为堆叠日历 ▲' : '展开 ' + hiddenCount + ' 个历史月份（' + startMonth + '月起） ▼')
+                    + '</button>';
+            }
+
+            wrap.className = 'cal-grid' + (calendarExpanded ? ' cal-expanded' : ' cal-collapsed');
             wrap.innerHTML = html;
+            const toggle = document.getElementById('calToggle');
+            if (toggle) {
+                toggle.onclick = () => {
+                    calendarExpanded = !calendarExpanded;
+                    renderCalendar();
+                };
+            }
         }
 
         // 计算某只股票最新交易日涨跌幅
@@ -790,8 +848,7 @@
                     <span>股票 / 涨跌</span>
                     <span>席位动向</span>
                 </div>
-                <div class="lhb-list">${rowsHtml}</div>
-                <div class="lhb-footer">公开数据整理，不构成任何投资建议，<strong>股市有风险，入市需谨慎</strong></div>`;
+                <div class="lhb-list">${rowsHtml}</div>`;
         }
 
         window.onload = () => {

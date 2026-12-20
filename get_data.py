@@ -119,7 +119,8 @@ INDEXES = [
     {"code": "sh000001", "name": "上证指数"},
     {"code": "sz399001", "name": "深证成指"}
 ]
-DATA_LEN = 60          # 个股/指数保留的日K条数
+DATA_LEN = 60          # 个股保留的日K条数
+INDEX_DATA_LEN = 180   # 指数需要覆盖更长的日历区间
 SECTOR_LEN = 60        # 板块资金流保留的交易日条数
 
 # 东方财富多域名，避免单域名限流
@@ -158,10 +159,10 @@ def to_float(v):
         return None
 
 
-def get_kline(code):
+def get_kline(code, data_len=DATA_LEN):
     """获取单只股票/指数的日线数据（新浪），并计算涨跌额、涨跌幅"""
     url = "https://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData"
-    params = {"symbol": code, "scale": 240, "ma": "no", "datalen": DATA_LEN}
+    params = {"symbol": code, "scale": 240, "ma": "no", "datalen": data_len}
     for attempt in range(2):
         try:
             res = requests.get(url, params=params, timeout=8)
@@ -812,7 +813,7 @@ def main():
 
     # 采集大盘指数
     for idx in INDEXES:
-        kline = get_kline(idx["code"])
+        kline = get_kline(idx["code"], INDEX_DATA_LEN)
         if kline:
             latest = kline[-1]
             result["indexes"].append({
