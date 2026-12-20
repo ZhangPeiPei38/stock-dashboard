@@ -53,7 +53,12 @@
         }
         .tab-btn.active { background: #e53935; color: #fff; border-color: #e53935; }
         .range-tip { font-size: 12px; color: #999; text-align: center; margin-top: 8px; }
+        .stock-detail-empty {
+            margin-top: 10px; padding: 22px 12px; border: 1px dashed #e0e0e0; border-radius: 10px;
+            background: #fafafa; color: #999; text-align: center; font-size: 13px; line-height: 1.7;
+        }
         .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .table-wrap[hidden], .range-tip[hidden] { display: none; }
         .pagination { display: flex; gap: 8px; justify-content: center; margin-top: 12px; align-items: center; flex-wrap: wrap; }
         .page-btn { padding: 4px 12px; border: 1px solid #ddd; border-radius: 4px; background: #fff; cursor: pointer; font-size: 14px; }
         .page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -119,7 +124,7 @@
         .cal-stack-badge { padding: 2px 7px; border-radius: 999px; background: #fff1ef; color: #c62828; font-size: 10px; font-weight: 900; }
 
         /* 人气榜 × 龙虎榜 */
-        .lhb-card { padding: 14px 12px 12px; }
+        .lhb-card { padding: 11px 10px 9px; }
         .lhb-head { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 10px; align-items: start; }
         .lhb-date-line { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
         .lhb-md { font-size: clamp(28px, 8vw, 38px); line-height: 1; font-weight: 900; color: #d32f2f; letter-spacing: -1.5px; }
@@ -133,18 +138,18 @@
         .lhb-stats b { font-weight: 800; }
         .lhb-stats .up, .lhb-stats .down { font-weight: 900; }
         .lhb-period-mini { display: inline-block; margin-left: 3px; padding: 0 4px; border: 1px solid #e6cf86; border-radius: 4px; color: #9a6b00; background: #fff8df; font-size: 9px; line-height: 1.5; vertical-align: 1px; }
-        .lhb-cols, .lhb-row { display: grid; grid-template-columns: 34px minmax(78px, 96px) minmax(0, 1fr); gap: 7px; align-items: start; }
-        .lhb-cols { padding: 10px 3px 7px; border-bottom: 1.5px solid #e8e8e8; color: #999; font-size: 11px; }
-        .lhb-row { padding: 11px 3px; border-bottom: 1px solid #f0f0f0; }
+        .lhb-cols, .lhb-row { display: grid; grid-template-columns: 34px minmax(78px, 96px) minmax(0, 1fr); gap: 6px; align-items: start; }
+        .lhb-cols { padding: 7px 3px 5px; border-bottom: 1.5px solid #e8e8e8; color: #999; font-size: 11px; }
+        .lhb-row { padding: 7px 3px; border-bottom: 1px solid #f0f0f0; }
         .lhb-rank { width: 29px; height: 29px; border-radius: 8px; background: #e5e5e5; color: #777; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; }
         .lhb-row.rank-1 .lhb-rank, .lhb-row.rank-2 .lhb-rank { background: #d32f2f; color: #fff; }
         .lhb-row.rank-3 .lhb-rank { background: #e67e22; color: #fff; }
         .lhb-stock-name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 16px; line-height: 1.25; font-weight: 900; color: #222; }
         .lhb-period { padding: 0 4px; border: 1px solid #e6cf86; border-radius: 4px; background: #fff8df; color: #9a6b00; font-size: 9px; font-weight: 700; line-height: 1.55; }
-        .lhb-pct { margin-top: 5px; font-size: 11.5px; line-height: 1.35; white-space: nowrap; font-weight: 700; }
-        .lhb-seats { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-        .lhb-seat-line { display: flex; flex-wrap: wrap; gap: 5px; width: 100%; }
-        .lhb-seat { max-width: 100%; padding: 4px 7px; border-radius: 7px; font-size: 11.5px; line-height: 1.25; font-weight: 700; white-space: nowrap; }
+        .lhb-pct { margin-top: 3px; font-size: 11.5px; line-height: 1.3; white-space: nowrap; font-weight: 700; }
+        .lhb-seats { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        .lhb-seat-line { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; }
+        .lhb-seat { max-width: 100%; padding: 3px 6px; border-radius: 7px; font-size: 11.3px; line-height: 1.25; font-weight: 700; white-space: nowrap; }
         .lhb-seat.buy { color: #c62828; background: #fff1ef; border: 1px solid #ffd4cf; }
         .lhb-seat.sell { color: #2e7d32; background: #eff9ec; border: 1px solid #c9e8c4; }
         .lhb-seat-empty { color: #bbb; font-size: 11px; padding: 3px 0; }
@@ -180,18 +185,18 @@
         /* 游资龙虎榜全景 */
         .pan-head { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 10px; align-items: start; }
         .pan-title-row { display: flex; align-items: center; gap: 8px; margin: 7px 0 5px; }
-        .pan-title { font-size: clamp(23px, 6.8vw, 32px); line-height: 1.08; font-weight: 950; letter-spacing: -1.2px; color: #111; white-space: nowrap; }
-        .pan-market-badge { display: inline-flex; align-items: center; padding: 3px 9px; border: 1.5px solid #d32f2f; border-radius: 999px; color: #d32f2f; font-size: 12px; font-weight: 900; line-height: 1.2; }
-        .pan-legend { color: #9a9a9a; font-size: 10.5px; line-height: 1.55; }
-        .pan-stats { text-align: right; color: #666; font-size: 11px; line-height: 1.75; padding-top: 2px; white-space: nowrap; }
-        .pan-stats b { color: #222; font-size: 14px; font-weight: 950; }
-        .pan-cols, .pan-row { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 8px; }
-        .pan-cols { margin-top: 10px; padding: 8px 4px; border-top: 3px solid #222; border-bottom: 1px solid #e5e5e5; background: #f7f7f7; color: #888; font-size: 11px; font-weight: 800; }
-        .pan-row { padding: 11px 4px; border-bottom: 1px solid #f0f0f0; align-items: start; }
-        .pan-seat-name { font-size: 14px; line-height: 1.35; font-weight: 950; color: #222; }
-        .pan-seat-note { margin-top: 3px; color: #aaa; font-size: 9px; line-height: 1.35; font-weight: 600; }
+        .pan-title { font-size: clamp(24px, 7vw, 34px); line-height: 1.08; font-weight: 950; letter-spacing: -1.2px; color: #111; white-space: nowrap; }
+        .pan-market-badge { display: inline-flex; align-items: center; padding: 3px 9px; border: 1.5px solid #d32f2f; border-radius: 999px; color: #d32f2f; font-size: 12.5px; font-weight: 900; line-height: 1.2; }
+        .pan-legend { color: #9a9a9a; font-size: 11px; line-height: 1.55; }
+        .pan-stats { text-align: right; color: #666; font-size: 11.5px; line-height: 1.75; padding-top: 2px; white-space: nowrap; }
+        .pan-stats b { color: #222; font-size: 15px; font-weight: 950; }
+        .pan-cols, .pan-row { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 8px; }
+        .pan-cols { margin-top: 10px; padding: 8px 4px; border-top: 3px solid #222; border-bottom: 1px solid #e5e5e5; background: #f7f7f7; color: #888; font-size: 11.5px; font-weight: 800; }
+        .pan-row { padding: 10px 4px; border-bottom: 1px solid #f0f0f0; align-items: start; }
+        .pan-seat-name { font-size: 15.5px; line-height: 1.35; font-weight: 950; color: #222; }
+        .pan-seat-note { margin-top: 3px; color: #aaa; font-size: 9.5px; line-height: 1.35; font-weight: 600; }
         .pan-tags { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-        .pan-tag { display: inline-flex; align-items: baseline; gap: 3px; max-width: 100%; padding: 5px 9px; border-radius: 999px; font-size: 11.5px; line-height: 1.25; font-weight: 850; white-space: nowrap; }
+        .pan-tag { display: inline-flex; align-items: baseline; gap: 3px; max-width: 100%; padding: 5px 9px; border-radius: 999px; font-size: 12.3px; line-height: 1.25; font-weight: 850; white-space: nowrap; font-variant-numeric: tabular-nums; }
         .pan-tag.buy { color: #c62828; background: #fff1ef; border: 1px solid #ffd4cf; }
         .pan-tag.sell { color: #2e7d32; background: #eff9ec; border: 1px solid #c9e8c4; }
         .pan-tag.three-day { border-width: 1.6px; border-style: dashed; font-weight: 950; }
@@ -219,24 +224,35 @@
             .cal-cell { height: 42px; }
             .cal-cell .cal-day { font-size: 12px; }
             .cal-cell .cal-pct { font-size: 8px; }
-            .lhb-card { padding: 12px 9px 10px; }
-            .lhb-head { gap: 7px; }
+            .lhb-card { padding: 9px 7px 8px; }
+            .lhb-head { gap: 7px; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); }
+            .lhb-md { font-size: 30px; }
+            .lhb-title { margin: 6px 0 4px; font-size: 20px; line-height: 1.1; letter-spacing: -0.7px; white-space: nowrap; }
             .lhb-stats { font-size: 10px; line-height: 1.65; }
             .lhb-sub { font-size: 9.5px; }
-            .lhb-cols, .lhb-row { grid-template-columns: 30px minmax(72px, 84px) minmax(0, 1fr); gap: 6px; }
-            .lhb-rank { width: 26px; height: 26px; border-radius: 7px; font-size: 12px; }
-            .lhb-stock-name { font-size: 14.5px; }
-            .lhb-pct { font-size: 10.5px; }
-            .lhb-seat { padding: 3px 6px; font-size: 10.5px; border-radius: 6px; }
+            .lhb-cols, .lhb-row { grid-template-columns: 28px minmax(68px, 80px) minmax(0, 1fr); gap: 5px; }
+            .lhb-row { padding: 6px 2px; }
+            .lhb-rank { width: 24px; height: 24px; border-radius: 7px; font-size: 11.5px; }
+            .lhb-stock-name { font-size: 14px; }
+            .lhb-pct { font-size: 10.3px; margin-top: 2px; }
+            .lhb-seats { gap: 3px; }
+            .lhb-seat-line { gap: 3px; }
+            .lhb-seat { padding: 2.5px 5px; font-size: 10.2px; border-radius: 6px; }
             .lhb-deck-card { padding: 10px 7px 12px; }
             .lhb-date-select { min-width: 124px; font-size: 11.5px; }
-            .pan-head { gap: 6px; }
-            .pan-stats { font-size: 9.8px; }
-            .pan-stats b { font-size: 12.5px; }
-            .pan-cols, .pan-row { grid-template-columns: 82px minmax(0, 1fr); gap: 6px; }
-            .pan-seat-name { font-size: 12.5px; }
-            .pan-seat-note { font-size: 8.5px; }
-            .pan-tag { padding: 4px 7px; font-size: 10.3px; gap: 2px; }
+            .pan-head { gap: 6px; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); }
+            .pan-title { font-size: 23.5px; letter-spacing: -0.8px; }
+            .pan-market-badge { padding: 2px 7px; font-size: 11px; }
+            .pan-legend { font-size: 10px; }
+            .pan-stats { font-size: 10px; line-height: 1.55; white-space: normal; }
+            .pan-stats b { font-size: 13.5px; }
+            .pan-cols, .pan-row { grid-template-columns: 88px minmax(0, 1fr); gap: 6px; }
+            .pan-cols { font-size: 10.8px; padding: 7px 3px; }
+            .pan-row { padding: 8px 3px; }
+            .pan-seat-name { font-size: 14px; line-height: 1.3; }
+            .pan-seat-note { font-size: 9.3px; }
+            .pan-tags { gap: 5px; }
+            .pan-tag { padding: 4px 7px; font-size: 11.4px; gap: 2px; }
         }
     </style>
 </head>
@@ -271,7 +287,8 @@
         <div class="title">自选股行情 <span class="sub" id="stockSortTip">按最新交易日涨跌幅排序</span></div>
         <input class="stock-search" id="stockSearch" type="search" placeholder="筛选股票名称 / 代码" autocomplete="off">
         <div class="stock-tabs" id="stockTabs"></div>
-        <div class="table-wrap">
+        <div class="stock-detail-empty" id="stockDetailEmpty">点击上方股票，或搜索并选择已有股票后，查看近一个月行情</div>
+        <div class="table-wrap" id="stockTableWrap" hidden>
             <table>
                 <thead>
                     <tr>
@@ -287,7 +304,7 @@
                 <tbody id="stockTable"></tbody>
             </table>
         </div>
-        <div class="range-tip">仅展示最近一个月行情，最新日期在表格底部</div>
+        <div class="range-tip" id="stockRangeTip" hidden>仅展示最近一个月行情，最新日期在表格底部</div>
     </div>
 
     <!-- 日历热力图板块 -->
@@ -424,6 +441,7 @@
         let allData = null;
         let calendarExpanded = false;
         let currentStockData = null;
+        let stockDetailVisible = false;
         let rankedStocks = [];
         const RECENT_TRADING_DAYS = 22;
 
@@ -622,9 +640,11 @@
             monthKeys.sort().reverse();
 
             const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+            // 堆叠时只展示最新月；展开后按时间正序排列，让最近月份落在最下面。
+            const renderMonthKeys = calendarExpanded ? [...monthKeys].reverse() : monthKeys;
             let html = '';
 
-            monthKeys.forEach((ym, monthIndex) => {
+            renderMonthKeys.forEach((ym) => {
                 const parts = ym.split('-');
                 const y = parseInt(parts[0], 10);
                 const m = parseInt(parts[1], 10);
@@ -655,10 +675,11 @@
                     }
                 }
 
-                const latestBadge = monthIndex === 0 && monthKeys.length > 1
+                const isLatest = ym === monthKeys[0];
+                const latestBadge = isLatest && monthKeys.length > 1
                     ? '<span class="cal-stack-badge">最新</span>'
                     : '';
-                html += '<div class="cal-month' + (monthIndex === 0 ? ' cal-latest' : '') + '">'
+                html += '<div class="cal-month' + (isLatest ? ' cal-latest' : '') + '">'
                     + '<div class="cal-month-title-row"><div class="cal-month-title">' + y + '年' + m + '月</div>' + latestBadge + '</div>'
                     + '<div class="cal-week">' + weekHtml + '</div>'
                     + '<div class="cal-body">' + bodyHtml + '</div>'
@@ -714,12 +735,55 @@
             const search = document.getElementById('stockSearch');
             if (search) {
                 search.value = '';
-                search.oninput = () => renderStockTabs(search.value.trim().toLowerCase());
+                search.oninput = handleStockSearch;
             }
             renderStockTabs('');
+            setStockDetailVisible(false);
 
+            // 明细默认隐藏，但仍预先装载第一只股票，数据更新和表格渲染不中断。
             currentStock = rankedStocks[0] || null;
             if (currentStock) loadStockData(currentStock);
+        }
+
+        function setStockDetailVisible(visible, message = '') {
+            stockDetailVisible = visible;
+            const wrap = document.getElementById('stockTableWrap');
+            const tip = document.getElementById('stockRangeTip');
+            const empty = document.getElementById('stockDetailEmpty');
+            if (wrap) wrap.hidden = !visible;
+            if (tip) tip.hidden = !visible;
+            if (empty) {
+                empty.hidden = visible;
+                if (!visible) {
+                    empty.textContent = message || '点击上方股票，或搜索并选择已有股票后，查看近一个月行情';
+                }
+            }
+        }
+
+        function showStockDetail(stock) {
+            if (!stock) return;
+            currentStock = stock;
+            document.querySelectorAll('#stockTabs .tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.code === stock.code);
+            });
+            loadStockData(stock);
+            setStockDetailVisible(true);
+        }
+
+        function handleStockSearch() {
+            const search = document.getElementById('stockSearch');
+            const keyword = (search && search.value || '').trim().toLowerCase();
+            const filtered = renderStockTabs(keyword);
+
+            if (!keyword) {
+                setStockDetailVisible(false);
+                return;
+            }
+            if (filtered.length) {
+                showStockDetail(filtered[0]);
+            } else {
+                setStockDetailVisible(false, '未找到匹配股票，请更换名称或代码');
+            }
         }
 
         function renderStockTabs(keyword) {
@@ -731,7 +795,7 @@
 
             if (!filtered.length) {
                 tabs.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#999;font-size:13px;padding:12px 0;">未找到匹配股票</div>';
-                return;
+                return filtered;
             }
 
             tabs.innerHTML = '';
@@ -742,23 +806,20 @@
                 btn.textContent = stock.name;
                 btn.title = stock.name;
                 btn.dataset.code = stock.code;
-                btn.onclick = () => {
-                    currentStock = stock;
-                    document.querySelectorAll('#stockTabs .tab-btn').forEach(b => {
-                        b.classList.toggle('active', b.dataset.code === stock.code);
-                    });
-                    loadStockData(stock);
-                };
+                btn.onclick = () => showStockDetail(stock);
                 tabs.appendChild(btn);
             });
 
             const activeBtn = tabs.querySelector('.tab-btn.active');
             if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+            return filtered;
         }
 
         function loadStockData(stock) {
-            if (!allData || !allData.stocks || !stock) return;
-            const stockData = allData.stocks.find(s => s.code === stock.code);
+            if (!stock) return;
+            const stockData = allData && Array.isArray(allData.stocks)
+                ? allData.stocks.find(s => s.code === stock.code)
+                : null;
             currentStockData = stockData || { code: stock.code, name: stock.name, kline: [] };
             renderStockTable();
         }
@@ -976,7 +1037,11 @@
             } else {
                 topBox.innerHTML = `<img class="archive-img" src="${archiveImageUrl(date, 'top')}" alt="${escapeHtml(date)} 人气榜龙虎榜">`;
             }
-            panBox.innerHTML = `<img class="archive-img" src="${archiveImageUrl(date, 'panorama')}" alt="${escapeHtml(date)} 游资龙虎榜全景">`;
+            if (topData && topData.panorama && Array.isArray(topData.panorama.seats) && topData.panorama.seats.length) {
+                renderPanorama(topData);
+            } else {
+                panBox.innerHTML = `<img class="archive-img" src="${archiveImageUrl(date, 'panorama')}" alt="${escapeHtml(date)} 游资龙虎榜全景">`;
+            }
         }
 
         function formatPanAmount(value) {
@@ -1008,7 +1073,16 @@
             const md = data.trade_date_md || (data.trade_date ? data.trade_date.slice(5).replace('-', '.') : '');
             const year = data.year || (data.trade_date ? data.trade_date.slice(0, 4) : '');
             const seatsHtml = pan.seats.map(seat => {
-                const tags = (seat.tags || []).map(tag => {
+                const sortedTags = [...(seat.tags || [])].sort((a, b) => {
+                    const av = Number(a.net) || 0;
+                    const bv = Number(b.net) || 0;
+                    if ((av >= 0) !== (bv >= 0)) return av >= 0 ? -1 : 1;
+                    const aThree = a.period === '3日' ? 1 : 0;
+                    const bThree = b.period === '3日' ? 1 : 0;
+                    if (aThree !== bThree) return aThree - bThree;
+                    return Math.abs(bv) - Math.abs(av);
+                });
+                const tags = sortedTags.map(tag => {
                     const net = Number(tag.net) || 0;
                     const cls = net >= 0 ? 'buy' : 'sell';
                     const three = tag.period === '3日' ? ' three-day' : '';
@@ -1044,7 +1118,7 @@
                         <div class="pan-legend">红=净买 / 绿=净卖 · 深红/深绿粗虚线=三日净买/净卖 · 不含北向资金</div>
                     </div>
                     <div class="pan-stats">
-                        <div>登榜个股 <b>${pan.listed_count || data.listed_count || 0}</b> 只（涨${pan.up_count || 0} / 跌${pan.down_count || 0}）</div>
+                        <div>登榜个股 <b>${data.listed_count || pan.listed_count || 0}</b> 只（涨${pan.up_count || 0} / 跌${pan.down_count || 0}）</div>
                         <div>席位 <b>${pan.seat_count || pan.seats.length}</b> 家游资</div>
                     </div>
                 </div>
@@ -1075,7 +1149,7 @@
             const topBox = document.getElementById('dragonTigerContent');
             const panBox = document.getElementById('panoramaContent');
             if (topBox) topBox.innerHTML = '<div class="lhb-empty">历史榜单加载中…</div>';
-            if (panBox && !isArchiveImageDate) panBox.innerHTML = '<div class="pan-empty">历史全景加载中…</div>';
+            if (panBox) panBox.innerHTML = '<div class="pan-empty">历史全景加载中…</div>';
 
             let snapshot = lhbHistoryCache[date] || null;
             if (!snapshot) {
