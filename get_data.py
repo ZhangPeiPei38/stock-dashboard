@@ -340,6 +340,7 @@ LHB_TOP_N = 20
 DC_API_URL = "https://datacenter-web.eastmoney.com/api/data/v1/get"
 THS_POPULARITY_URL = "https://dq.10jqka.com.cn/fuyao/hot_list_data/out/hot_list/v1/stock"
 EM_POPULARITY_URL = "https://emappdata.eastmoney.com/stockrank/getAllCurrentList"
+EM_HIS_POPULARITY_URL = "https://emappdata.eastmoney.com/stockrank/getHisList"
 WEEKDAYS_CN = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
 SEAT_SPECIAL_RULES = [
@@ -432,8 +433,8 @@ PANORAMA_PRIORITY = [
 PANORAMA_KNOWN_LABELS = set(PANORAMA_PRIORITY)
 PANORAMA_KNOWN_LABELS.update(alias for _, alias in PANORAMA_SPECIAL_RULES)
 
-# 第三方帖子在交易日当晚采用的人气口径无法通过免费历史接口完整回溯；
-# 对用户提供截图的日期保留人工核对顺序，仅影响该历史快照。
+# 东财个股历史排名可逐只回溯，但截图采集时点与盘后最终排名可能存在差异；
+# 用户提供截图的日期保留人工核对顺序，仅影响对应历史快照的前 15 名。
 LHB_MANUAL_RANK_CODES = {
     "2026-12-18": [
         "002467", "000721", "002583", "002642", "002086",
@@ -618,8 +619,14 @@ def get_ths_popularity_rank_map():
     raise RuntimeError(last_error or "同花顺人气榜为空")
 
 
+def em_security_code(code):
+    """东财人气接口使用带市场前缀的证券代码。"""
+    code = str(code or "")[-6:]
+    return ("SH" if code.startswith("6") else "SZ") + code
+
+
 def get_em_popularity_rank_map():
-    """东财当前人气榜，仅作为同花顺接口失败时的备用源。"""
+    """东财 A 股当前人气榜 TOP100；收盘后作为龙虎榜人气交集主口径。"""
     body = {
         "appId": "appId01",
         "globalId": "",
@@ -628,23 +635,88 @@ def get_em_popularity_rank_map():
         "pageSize": 100,
     }
     headers = dict(EM_HEADERS)
-    headers["Content-Type"] = "application/json"
-    res = requests.post(EM_POPULARITY_URL, json=body, headers=headers, timeout=10)
-    j = res.json()
-    data = j.get("data") or []
-    rank_map = {str(x.get("sc", ""))[-6:]: int(x.get("rk") or 0) for x in data if x.get("sc")}
-    return rank_map, {}, "em_current"
+    headers.update({
+        "Content-Type": "application/json",
+        "Origin": "https://vipmoney.eastmoney.com",
+        "Referer": "https://vipmoney.eastmoney.com/",
+    })
+    last_error = None
+    for attempt in range(2):
+        try:
+            res = requests.post(EM_POPULARITY_URL, json=body, headers=headers, timeout=10)
+            j = res.json()
+            if j.get("status") != 0 and j.get("code") != 0:
+                raise RuntimeError(j.get("message") or "东财人气榜返回异常")
+            data = j.get("data") or []
+            rank_map = {}
+            for x in data:
+                code = str(x.get("sc") or "")[-6:]
+                rank = to_float(x.get("rk"))
+                if code and rank:
+                    rank_map[code] = int(rank)
+            if rank_map:
+                return rank_map, {}, "em_current"
+            raise RuntimeError("东财人气榜为空")
+        except Exception as e:
+            last_error = e
+            print(f"东财人气榜获取失败(第{attempt + 1}次): {e}", flush=True)
+            time.sleep(0.5 * (attempt + 1))
+    raise RuntimeError(last_error or "东财人气榜获取失败")
+
+
+def get_em_historical_popularity_rank_map(target_date, codes, max_workers=4):
+    """按个股查询东财人气历史排名；该接口不提供历史全量 TOP100 快照。"""
+    headers = dict(EM_HEADERS)
+    headers.update({
+        "Content-Type": "application/json",
+        "Origin": "https://vipmoney.eastmoney.com",
+        "Referer": "https://vipmoney.eastmoney.com/",
+    })
+
+    def fetch_one(code):
+        body = {
+            "appId": "appId01",
+            "globalId": "",
+            "marketType": "",
+            "srcSecurityCode": em_security_code(code),
+        }
+        for attempt in range(2):
+            try:
+                res = requests.post(EM_HIS_POPULARITY_URL, json=body, headers=headers, timeout=10)
+                j = res.json()
+                if j.get("status") != 0 and j.get("code") != 0:
+                    raise RuntimeError(j.get("message") or "东财历史人气返回异常")
+                for item in j.get("data") or []:
+                    if str(item.get("calcTime") or "")[:10] == target_date:
+                        rank = to_float(item.get("rank"))
+                        if rank:
+                            return code, int(rank)
+                return code, None
+            except Exception:
+                if attempt == 1:
+                    return code, None
+                time.sleep(0.4 * (attempt + 1))
+        return code, None
+
+    rank_map = {}
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        for code, rank in pool.map(fetch_one, codes):
+            if rank:
+                rank_map[code] = rank
+    if not rank_map:
+        raise RuntimeError(f"东财 {target_date} 历史人气排名为空")
+    return rank_map, {}, "em_history"
 
 
 def get_popularity_data():
     try:
-        return get_ths_popularity_rank_map()
+        return get_em_popularity_rank_map()
     except Exception as e:
-        print(f"切换东财人气榜兜底: {e}", flush=True)
+        print(f"切换同花顺人气榜兜底: {e}", flush=True)
         try:
-            return get_em_popularity_rank_map()
+            return get_ths_popularity_rank_map()
         except Exception as e2:
-            print(f"东财人气榜兜底也失败，改用成交活跃度排序: {e2}", flush=True)
+            print(f"同花顺人气榜兜底也失败，改用成交活跃度排序: {e2}", flush=True)
             return {}, {}, "activity_fallback"
 
 
@@ -908,8 +980,14 @@ def get_dragon_tiger(old_data=None, target_date=None):
 
         chosen_map = choose_lhb_stock_rows(rows)
         if target_date:
-            # 免费热度接口不能可靠回溯历史排名；历史日期使用截图人工前15 + 活跃度补位。
-            popularity, heat_map, rank_source = {}, {}, "historical_activity"
+            # 东财只提供单股历史排名，可按当日龙虎榜股票逐只回溯；失败时退回活跃度。
+            try:
+                popularity, heat_map, rank_source = get_em_historical_popularity_rank_map(
+                    target_date, chosen_map.keys()
+                )
+            except Exception as e:
+                print(f"东财历史人气获取失败，历史日期改用活跃度: {e}", flush=True)
+                popularity, heat_map, rank_source = {}, {}, "historical_activity"
         else:
             popularity, heat_map, rank_source = get_popularity_data()
 
