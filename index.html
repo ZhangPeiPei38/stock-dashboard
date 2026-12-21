@@ -709,7 +709,7 @@
             return Math.max(min, Math.min(max, value));
         }
 
-        // 只根据已收盘交易日生成预测；每个交易日收盘行情写入后自动覆盖对应预测格。
+        // 一周预测在周初口径上固定：已收盘交易日只覆盖对应日期，不把当日行情滚动进本周剩余预测。
         function buildWeeklyForecast(indexItem, data, pctMap) {
             if (!indexItem || !data || data.length < 60) return null;
             const now = new Date();
@@ -724,32 +724,44 @@
             });
             if (settledData.length < 60) return null;
 
-            const lastItem = settledData[settledData.length - 1];
-            const lastDate = parseDateOnly(lastItem.day);
-            const weekFriday = addCalendarDays(mondayOfDate(lastDate), 4);
+            const currentMonday = mondayOfDate(today);
+            const currentWeekDates = Array.from({ length: 5 }, (_, i) =>
+                formatDateOnly(addCalendarDays(currentMonday, i))
+            );
+            const currentPendingDates = currentWeekDates.filter(d =>
+                d >= todayKey && !Object.prototype.hasOwnProperty.call(pctMap, d)
+            );
 
-            let dates = [];
-            const cursor = addCalendarDays(lastDate, 1);
-            while (cursor <= weekFriday) {
-                const weekday = cursor.getDay();
-                if (weekday >= 1 && weekday <= 5) dates.push(formatDateOnly(cursor));
-                cursor.setDate(cursor.getDate() + 1);
+            let targetMonday;
+            let dates;
+            let modelData;
+            let periodLabel;
+
+            if (currentPendingDates.length) {
+                // 本周仍有未收盘/未写入行情的日期时，始终使用上一周结束前的数据生成整周预测，
+                // 避免周一实际行情写入后把周二至周五的预测路径整体重算。
+                targetMonday = currentMonday;
+                dates = currentWeekDates;
+                modelData = data.filter(item => String(item.day || '').slice(0, 10) < formatDateOnly(currentMonday));
+                periodLabel = '本周剩余';
+            } else {
+                // 本周交易日均已被实际行情覆盖后，再用完整的最新一周数据预测下一周。
+                targetMonday = addCalendarDays(currentMonday, 7);
+                dates = Array.from({ length: 5 }, (_, i) =>
+                    formatDateOnly(addCalendarDays(targetMonday, i))
+                );
+                modelData = settledData;
+                periodLabel = '下周';
             }
 
-            let periodLabel = '本周剩余';
-            if (!dates.length) {
-                const nextMonday = addCalendarDays(mondayOfDate(lastDate), 7);
-                for (let i = 0; i < 5; i++) dates.push(formatDateOnly(addCalendarDays(nextMonday, i)));
-                periodLabel = mondayOfDate(nextMonday).getTime() === mondayOfDate(today).getTime()
-                    ? '本周剩余'
-                    : '下周';
-            }
+            if (modelData.length < 60) return null;
 
-            dates = dates.filter(d => d >= todayKey);
-            const pendingDates = dates.filter(d => !Object.prototype.hasOwnProperty.call(pctMap, d));
+            const pendingDates = dates.filter(d =>
+                d >= todayKey && !Object.prototype.hasOwnProperty.call(pctMap, d)
+            );
             if (!pendingDates.length) return null;
 
-            const recent = settledData.slice(-60);
+            const recent = modelData.slice(-60);
             const closes = recent.map(x => parseFloat(x.close)).filter(v => !isNaN(v));
             const dailySeries = recent.map(x => {
                 const p = pctMap[x.day];
@@ -820,16 +832,17 @@
                 direction = '偏弱震荡'; cls = 'down'; arrow = '↘';
             }
 
-            // 日方向在周趋势基础上叠加星期效应和短线均值回归；只输出涨/跌两类日历标记。
+            // 按周一至周五的固定位置生成日方向；已被实际行情覆盖的日期不影响剩余日期的路径序号。
             const reversalPath = [0.28, 0.18, 0.10, 0.04, 0];
-            const dayForecastList = pendingDates.map((date, i) => {
+            const allDayForecastList = dates.map(date => {
                 const weekday = parseDateOnly(date).getDay();
+                const weekIndex = Math.round((parseDateOnly(date) - targetMonday) / 86400000);
                 const seasonalScore = clampNumber(
                     (weekdayAvg[weekday] || 0) / Math.max(dailyVol, 0.006),
                     -1,
                     1
                 );
-                const pathIndex = Math.min(i, reversalPath.length - 1);
+                const pathIndex = Math.min(Math.max(weekIndex, 0), reversalPath.length - 1);
                 let dailyScore = score * 0.42
                     + seasonalScore * 0.30
                     + reversalScore * reversalPath[pathIndex];
@@ -846,7 +859,8 @@
                 };
             });
             const dayMap = {};
-            dayForecastList.forEach(item => { dayMap[item.date] = item; });
+            allDayForecastList.forEach(item => { dayMap[item.date] = item; });
+            const dayForecastList = allDayForecastList.filter(item => pendingDates.includes(item.date));
 
             const indexName = indexItem.code === 'sz399001' ? '深证成指' : '上证指数';
             const startLabel = pendingDates[0].slice(5).replace('-', '.');
@@ -886,7 +900,7 @@
                     <div class="cal-fc-title">${escapeHtml(forecast.indexName)}${escapeHtml(forecast.periodLabel)}模型预测：<b>${forecast.direction} ${forecast.arrow}</b></div>
                     <div class="cal-fc-range">${forecast.startLabel}–${forecast.endLabel} · 信号强度${forecast.confidence}%</div>
                 </div>
-                <div class="cal-fc-meta">近60个交易日动量 ${forecast.ret5Text}%、MA5/MA20 ${forecast.maText}%、RSI14 ${forecast.rsiText}，并结合星期效应推演每日方向；近20日周化波动约 ${forecast.weeklyVolText}%。预测只覆盖尚未收盘或尚未写入实际行情的交易日，每个交易日收盘数据更新后自动覆盖，不构成投资建议。</div>
+                <div class="cal-fc-meta">近60个交易日动量 ${forecast.ret5Text}%、MA5/MA20 ${forecast.maText}%、RSI14 ${forecast.rsiText}，并结合星期效应推演每日方向；近20日周化波动约 ${forecast.weeklyVolText}%。本周剩余日期沿用周初模型结果，已收盘日期由实际涨跌幅单独覆盖；本周结束后再用完整周数据生成下周预测。模型仅为历史数据推演，不构成投资建议，也不能保证预测准确。</div>
             `;
         }
 
