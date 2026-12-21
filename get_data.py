@@ -352,9 +352,17 @@ SEAT_SPECIAL_RULES = [
     ("北京安贞门", "安贞门"),
     ("上海超短", "上海超短帮"),
     ("上海静安区新闸路", "上海超短帮"),
-    ("上海长宁区江苏路", "章盟主"),
+    ("长宁区江苏路", "章盟主"),
+    ("西安朱雀大街", "方新侠"),
+    ("武定路", "小鳄鱼"),
     ("南京太平南路", "作手新一"),
     ("西安西大街", "量化打板"),
+    ("天津东丽开发区二纬路", "交易猿"),
+    ("上海金山证券营业部", "上海金山"),
+    ("苏州聚茂街", "聚茂街"),
+    ("常熟东南大道", "东南大道"),
+    ("昌都", "拉萨天团"),
+    ("华泰证券股份有限公司总部", "华泰总部"),
     ("国泰海通证券股份有限公司上海分公司", "葛卫东"),
     ("国泰海通证券股份有限公司总部", "国泰总部"),
     ("罗湖商务中心", "罗湖"),
@@ -379,8 +387,13 @@ PANORAMA_SPECIAL_RULES = [
     ("北京安贞门", "北京安贞门"),
     ("上海超短", "上海超短帮"),
     ("上海静安区新闸路", "上海超短帮"),
-    ("上海长宁区江苏路", "章盟主"),
+    ("长宁区江苏路", "章盟主"),
+    ("西安朱雀大街", "方新侠"),
+    ("武定路", "小鳄鱼"),
     ("南京太平南路", "作手新一"),
+    ("天津东丽开发区二纬路", "交易猿"),
+    ("上海金山证券营业部", "华鑫金山"),
+    ("苏州聚茂街", "东莞聚茂街"),
     ("南京大钟亭", "小鳄鱼"),
     ("杭州上塘路", "上塘路"),
     ("湛江", "湛江万豪世家"),
@@ -406,11 +419,14 @@ PANORAMA_SPECIAL_RULES = [
     ("民生证券股份有限公司宁波分公司", "民生宁波分"),
     ("平安证券股份有限公司浙江分公司", "平安浙江分"),
     ("兴业证券股份有限公司陕西分公司", "方新侠"),
-    ("佛山", "佛山系"),
-    ("成都", "成都系"),
+    ("西安朱雀大街", "方新侠"),
+    ("佛山季华六路", "佛山系"),
+    ("三亚迎宾路", "佛山系"),
+    ("成都天府大道", "成都系"),
     ("山南", "拉萨天团"),
     ("拉萨", "拉萨天团"),
-    ("西安西大街", "量化打板"),
+    ("昌都", "拉萨天团"),
+    ("开源证券股份有限公司西安西大街", "开源西大街"),
 ]
 PANORAMA_SEAT_NOTES = {
     "国信浙江互联": "仅列净额≥1000万",
@@ -422,16 +438,13 @@ PANORAMA_HIGH_FREQ_FILTER = {
 }
 # 参考图中的席位顺序带有来源账号的关注度编排；已知派系优先，其余按活跃度追加。
 PANORAMA_PRIORITY = [
-    "国信浙江互联", "国新北京分", "章盟主", "上海超短帮", "北京安贞门",
-    "佛山系", "民生宁波分", "北京知春路", "深南东路", "作手新一",
-    "小鳄鱼", "上塘路", "湛江万豪世家", "葛卫东", "成都系",
-    "平安浙江分", "香蜜湖", "东莞常熟东南", "中信分公司", "国泰海通深圳",
-    "拉萨天团", "玉兰路", "彩田路", "方新侠", "宁波桑田路",
-    "华泰湘江中路", "宁波财神殿", "杭州五星路", "慈溪影清路", "东亚前海上海",
-    "宁波解放南", "国泰海通镇江", "东莞聚茂街", "紫阳东路", "流沙河",
+    "章盟主", "国信浙江互联", "国新北京分", "北京安贞门", "开源西大街",
+    "交易猿", "华泰湘江中路", "彩田路", "方新侠", "湛江万豪世家",
+    "北京知春路", "作手新一", "小鳄鱼", "葛卫东", "深南东路",
+    "成都系", "杭州五星路", "佛山系", "香蜜湖", "华鑫金山",
+    "东莞聚茂街", "拉萨天团",
 ]
 PANORAMA_KNOWN_LABELS = set(PANORAMA_PRIORITY)
-PANORAMA_KNOWN_LABELS.update(alias for _, alias in PANORAMA_SPECIAL_RULES)
 
 # 东财个股历史排名可逐只回溯，但截图采集时点与盘后最终排名可能存在差异；
 # 用户提供截图的日期保留人工核对顺序，仅影响对应历史快照的前 15 名。
@@ -440,6 +453,11 @@ LHB_MANUAL_RANK_CODES = {
         "002467", "000721", "002583", "002642", "002086",
         "600719", "600797", "002017", "002724", "002119",
         "002368", "002197", "300086", "000818", "001317",
+    ],
+    "2026-12-21": [
+        "601360", "002467", "002268", "600797", "000066",
+        "002131", "000721", "002045", "002086", "002432",
+        "000555", "000888", "300229", "300674", "002642",
     ],
 }
 
@@ -475,6 +493,11 @@ LHB_MANUAL_META = {
         "listed_count": 71,
         "popular_count": 15,
         "rank_source": "manual_screenshot_extended",
+    },
+    "2026-12-21": {
+        "listed_count": 67,
+        "popular_count": 15,
+        "rank_source": "em_snapshot_manual_order",
     },
 }
 
@@ -568,7 +591,7 @@ def is_three_day_reason(text):
 
 
 def choose_lhb_stock_rows(rows):
-    """同一股票多个上榜原因时，优先保留 3 日累计口径，其次取净额绝对值最大的记录。"""
+    """同一股票多个上榜原因时，TOP 卡片优先使用单日口径；仅三日榜股票才用累计口径。"""
     grouped = {}
     for row in rows:
         code = row.get("SECURITY_CODE")
@@ -576,11 +599,29 @@ def choose_lhb_stock_rows(rows):
             continue
         net = to_float(row.get("BILLBOARD_NET_AMT")) or 0.0
         three_day = is_three_day_reason(row.get("EXPLANATION"))
-        score = (1 if three_day else 0, abs(net))
+        score = (0 if three_day else 1, abs(net))
         old = grouped.get(code)
         if old is None or score > old[0]:
             grouped[code] = (score, row)
     return {code: item[1] for code, item in grouped.items()}
+
+
+def group_lhb_rows_by_period(rows):
+    """按股票拆分单日/三日代表记录；同一周期多个上榜原因的席位通常重复。"""
+    grouped = {}
+    for row in rows:
+        code = row.get("SECURITY_CODE")
+        if not code:
+            continue
+        period = "3日" if is_three_day_reason(row.get("EXPLANATION")) else ""
+        net = abs(to_float(row.get("BILLBOARD_NET_AMT")) or 0.0)
+        old = grouped.setdefault(code, {}).get(period)
+        if old is None or net > old[0]:
+            grouped.setdefault(code, {})[period] = (net, row)
+    return {
+        code: {period: item[1] for period, item in period_map.items()}
+        for code, period_map in grouped.items()
+    }
 
 
 def get_ths_popularity_rank_map():
@@ -857,8 +898,8 @@ def aggregate_seat_records(records, alias_fn):
 def fetch_lhb_seats(code, trade_date, trade_id):
     records = fetch_lhb_raw_seats(code, trade_date, trade_id)
     tags = aggregate_seat_records(records, seat_alias)
-    buys = sorted([x for x in tags if x["net"] > 0], key=lambda x: x["net"], reverse=True)[:4]
-    sells = sorted([x for x in tags if x["net"] < 0], key=lambda x: x["net"])[:4]
+    buys = sorted([x for x in tags if x["net"] > 0], key=lambda x: x["net"], reverse=True)[:5]
+    sells = sorted([x for x in tags if x["net"] < 0], key=lambda x: x["net"])[:5]
     return buys, sells
 
 
@@ -891,17 +932,15 @@ def build_lhb_panorama(stock_seat_records, chosen_rows):
             if threshold is not None and abs(net) < threshold:
                 continue
 
-            stock_key = (code, period)
-            stock_tags = seat_map.setdefault(seat_name, {})
-            if stock_key in stock_tags:
-                stock_tags[stock_key]["net"] += net
-            else:
-                stock_tags[stock_key] = {
-                    "code": code,
-                    "name": stock_name,
-                    "period": period,
-                    "net": net,
-                }
+            stock_entry = seat_map.setdefault(seat_name, {}).setdefault(code, {
+                "code": code,
+                "name": stock_name,
+                "periods": {},
+            })
+            period_key = period or ""
+            stock_entry["periods"][period_key] = (
+                stock_entry["periods"].get(period_key, 0.0) + net
+            )
             seat_activity[seat_name] = seat_activity.get(seat_name, 0.0) + abs(net)
 
     priority = {name: i for i, name in enumerate(PANORAMA_PRIORITY)}
@@ -916,17 +955,25 @@ def build_lhb_panorama(stock_seat_records, chosen_rows):
 
     seats = []
     for seat_name in seat_names:
-        tags = list(seat_map[seat_name].values())
-        tags = [
-            {
-                "code": x["code"],
-                "name": x["name"],
-                "period": x["period"],
-                "net": round(x["net"], 0),
-            }
-            for x in tags
-            if abs(x["net"]) >= 10000  # 交易所前五席位的小额尾差不进入手机全景
-        ]
+        tags = []
+        for entry in seat_map[seat_name].values():
+            periods = entry["periods"]
+            # 同一席位同一股票已有单日口径时，不再重复展示三日累计；
+            # 只有单日榜未出现该席位时，才保留三日专属标签。
+            if "" in periods:
+                period_key, net = "", periods[""]
+            elif "3日" in periods:
+                period_key, net = "3日", periods["3日"]
+            else:
+                continue
+            if abs(net) < 500000:  # 50万元以下的前五席位尾差不进入手机全景
+                continue
+            tags.append({
+                "code": entry["code"],
+                "name": entry["name"],
+                "period": period_key,
+                "net": round(net, 0),
+            })
         if not tags:
             continue
         tags.sort(key=lambda x: (x["period"] == "3日", -abs(x["net"])))
@@ -1030,22 +1077,39 @@ def get_dragon_tiger(old_data=None, target_date=None):
         else:
             selected = algorithm_selected
 
-        # TOP 榜和全景共用同一份原始席位；全景需要扫描全部上榜股，而不只是前 20 名。
-        seat_raw_map = {}
+        # TOP 卡片使用单日席位；全景同时保留单日和三日累计席位。
+        period_groups = group_lhb_rows_by_period(rows)
+        seat_results = {}
+        seat_jobs = []
+        for code in chosen_map:
+            reps = period_groups.get(code) or {}
+            if not reps:
+                reps = {"": chosen_map[code]}
+            for period_key, period_row in reps.items():
+                seat_jobs.append((
+                    code,
+                    period_key,
+                    str(period_row.get("TRADE_ID") or ""),
+                ))
+
         with ThreadPoolExecutor(max_workers=5) as pool:
             future_map = {}
-            for code, row in chosen_map.items():
-                trade_id = str(row.get("TRADE_ID") or "")
+            for code, period_key, trade_id in seat_jobs:
                 future = pool.submit(fetch_lhb_raw_seats, code, trade_date, trade_id)
-                future_map[future] = code
+                future_map[future] = (code, period_key)
 
             for future in as_completed(future_map):
-                code = future_map[future]
+                code, period_key = future_map[future]
                 try:
-                    seat_raw_map[code] = future.result()
+                    seat_results[(code, period_key)] = future.result()
                 except Exception as e:
-                    print(f"龙虎榜席位 {code} 获取失败: {e}", flush=True)
-                    seat_raw_map[code] = []
+                    print(f"龙虎榜席位 {code}/{period_key or '单日'} 获取失败: {e}", flush=True)
+                    seat_results[(code, period_key)] = []
+
+        seat_raw_map = {}
+        for code, row in chosen_map.items():
+            preferred_period = "3日" if is_three_day_reason(row.get("EXPLANATION")) else ""
+            seat_raw_map[code] = seat_results.get((code, preferred_period), [])
 
         items = []
         for rank, (code, row, hot_rank, heat_value) in enumerate(selected, 1):
@@ -1054,21 +1118,19 @@ def get_dragon_tiger(old_data=None, target_date=None):
             tags = aggregate_seat_records(seat_raw_map.get(code, []), seat_alias)
             item["buy_seats"] = sorted(
                 [x for x in tags if x["net"] > 0], key=lambda x: x["net"], reverse=True
-            )[:4]
+            )[:5]
             item["sell_seats"] = sorted(
                 [x for x in tags if x["net"] < 0], key=lambda x: x["net"]
-            )[:4]
+            )[:5]
             items.append(item)
 
         stock_seat_records = []
         for code, row in chosen_map.items():
-            period = "3日" if is_three_day_reason(row.get("EXPLANATION")) else ""
-            stock_seat_records.append((
-                code,
-                row.get("SECURITY_NAME_ABBR") or code,
-                period,
-                seat_raw_map.get(code, []),
-            ))
+            stock_name = row.get("SECURITY_NAME_ABBR") or code
+            for period_key in ("", "3日"):
+                records = seat_results.get((code, period_key))
+                if records:
+                    stock_seat_records.append((code, stock_name, period_key, records))
         panorama = build_lhb_panorama(stock_seat_records, chosen_map)
 
         hot_intersection_count = sum(1 for code in chosen_map if code in popularity)

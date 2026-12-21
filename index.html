@@ -389,7 +389,7 @@
             <span class="cal-legend-item"><i class="cal-dot" style="background:#81c784;"></i>小跌</span>
             <span class="cal-legend-item"><i class="cal-dot" style="background:#ef9a9a;"></i>小涨</span>
             <span class="cal-legend-item"><i class="cal-dot" style="background:#c62828;"></i>涨幅≥0.8%</span>
-            <span class="cal-legend-item"><i class="cal-dot cal-dot-forecast"></i>下周模型预测</span>
+            <span class="cal-legend-item"><i class="cal-dot cal-dot-forecast"></i>未收盘交易日预测</span>
         </div>
         <div class="cal-forecast-banner" id="calendarForecast" hidden></div>
         <div class="cal-grid" id="calendarWrap"></div>
@@ -709,26 +709,47 @@
             return Math.max(min, Math.min(max, value));
         }
 
-        // 每周最后一个交易日后，用近 60 个交易日的量价结构生成下周趋势预测。
-        // 预测只作用于尚无实际涨跌幅的日期；实际数据写入后会被普通日历单元格自动覆盖。
+        // 只根据已收盘交易日生成预测；每个交易日收盘行情写入后自动覆盖对应预测格。
         function buildWeeklyForecast(indexItem, data, pctMap) {
             if (!indexItem || !data || data.length < 60) return null;
-            const lastItem = data[data.length - 1];
-            const lastDate = parseDateOnly(lastItem.day);
-            const nextMonday = addCalendarDays(mondayOfDate(lastDate), 7);
-            const forecastFriday = addCalendarDays(nextMonday, 4);
-            const windowStart = addCalendarDays(nextMonday, -3);
-            const today = new Date();
+            const now = new Date();
+            const today = new Date(now);
             today.setHours(0, 0, 0, 0);
+            const todayKey = formatDateOnly(today);
+            const marketSettled = now.getHours() > 15 || (now.getHours() === 15 && now.getMinutes() >= 10);
 
-            if (lastDate >= nextMonday || today < windowStart || today > forecastFriday) return null;
+            const settledData = data.filter(item => {
+                const day = String(item.day || '').slice(0, 10);
+                return day < todayKey || (day === todayKey && marketSettled);
+            });
+            if (settledData.length < 60) return null;
 
-            const dates = [];
-            for (let i = 0; i < 5; i++) dates.push(formatDateOnly(addCalendarDays(nextMonday, i)));
+            const lastItem = settledData[settledData.length - 1];
+            const lastDate = parseDateOnly(lastItem.day);
+            const weekFriday = addCalendarDays(mondayOfDate(lastDate), 4);
+
+            let dates = [];
+            const cursor = addCalendarDays(lastDate, 1);
+            while (cursor <= weekFriday) {
+                const weekday = cursor.getDay();
+                if (weekday >= 1 && weekday <= 5) dates.push(formatDateOnly(cursor));
+                cursor.setDate(cursor.getDate() + 1);
+            }
+
+            let periodLabel = '本周剩余';
+            if (!dates.length) {
+                const nextMonday = addCalendarDays(mondayOfDate(lastDate), 7);
+                for (let i = 0; i < 5; i++) dates.push(formatDateOnly(addCalendarDays(nextMonday, i)));
+                periodLabel = mondayOfDate(nextMonday).getTime() === mondayOfDate(today).getTime()
+                    ? '本周剩余'
+                    : '下周';
+            }
+
+            dates = dates.filter(d => d >= todayKey);
             const pendingDates = dates.filter(d => !Object.prototype.hasOwnProperty.call(pctMap, d));
             if (!pendingDates.length) return null;
 
-            const recent = data.slice(-60);
+            const recent = settledData.slice(-60);
             const closes = recent.map(x => parseFloat(x.close)).filter(v => !isNaN(v));
             const dailySeries = recent.map(x => {
                 const p = pctMap[x.day];
@@ -828,7 +849,6 @@
             dayForecastList.forEach(item => { dayMap[item.date] = item; });
 
             const indexName = indexItem.code === 'sz399001' ? '深证成指' : '上证指数';
-            const periodLabel = today < nextMonday ? '下周' : '本周剩余';
             const startLabel = pendingDates[0].slice(5).replace('-', '.');
             const endLabel = pendingDates[pendingDates.length - 1].slice(5).replace('-', '.');
             return {
@@ -866,7 +886,7 @@
                     <div class="cal-fc-title">${escapeHtml(forecast.indexName)}${escapeHtml(forecast.periodLabel)}模型预测：<b>${forecast.direction} ${forecast.arrow}</b></div>
                     <div class="cal-fc-range">${forecast.startLabel}–${forecast.endLabel} · 信号强度${forecast.confidence}%</div>
                 </div>
-                <div class="cal-fc-meta">近60个交易日动量 ${forecast.ret5Text}%、MA5/MA20 ${forecast.maText}%、RSI14 ${forecast.rsiText}，并结合星期效应推演每日方向；近20日周化波动约 ${forecast.weeklyVolText}%。预测格仅在实际数据更新前显示，收盘数据写入后自动覆盖，不构成投资建议。</div>
+                <div class="cal-fc-meta">近60个交易日动量 ${forecast.ret5Text}%、MA5/MA20 ${forecast.maText}%、RSI14 ${forecast.rsiText}，并结合星期效应推演每日方向；近20日周化波动约 ${forecast.weeklyVolText}%。预测只覆盖尚未收盘或尚未写入实际行情的交易日，每个交易日收盘数据更新后自动覆盖，不构成投资建议。</div>
             `;
         }
 
@@ -883,9 +903,18 @@
                 return;
             }
 
+            const calendarNow = new Date();
+            const calendarTodayKey = formatDateOnly(calendarNow);
+            const calendarSettled = calendarNow.getHours() > 15
+                || (calendarNow.getHours() === 15 && calendarNow.getMinutes() >= 10);
+
             const pctMap = {};
             for (let i = 0; i < data.length; i++) {
                 const item = data[i];
+                const dayKey = String(item.day || '').slice(0, 10);
+                // 盘中日K属于未结束交易日，不提前作为真实涨跌覆盖预测格。
+                if (dayKey === calendarTodayKey && !calendarSettled) continue;
+
                 let pct;
                 if (item.change_pct !== undefined && item.change_pct !== null) {
                     pct = parseFloat(item.change_pct);
@@ -893,7 +922,7 @@
                     const prevClose = i > 0 ? parseFloat(data[i - 1].close) : parseFloat(item.open);
                     pct = (parseFloat(item.close) - prevClose) / prevClose * 100;
                 }
-                pctMap[item.day] = pct;
+                pctMap[dayKey] = pct;
             }
 
             const forecast = buildWeeklyForecast(idx, data, pctMap);
@@ -1406,7 +1435,7 @@
                         <div class="pan-legend">红=净买 / 绿=净卖 · 深红/深绿粗虚线=三日净买/净卖 · 不含北向资金</div>
                     </div>
                     <div class="pan-stats">
-                        <div>登榜个股 <b>${data.listed_count || pan.listed_count || 0}</b> 只（涨${pan.up_count || 0} / 跌${pan.down_count || 0}）</div>
+                        <div>登榜个股 <b>${pan.listed_count || data.listed_count || 0}</b> 只（涨${pan.up_count || 0} / 跌${pan.down_count || 0}）</div>
                         <div>席位 <b>${pan.seat_count || pan.seats.length}</b> 家游资</div>
                     </div>
                 </div>
