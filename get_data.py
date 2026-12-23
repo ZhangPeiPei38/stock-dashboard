@@ -341,6 +341,7 @@ DC_API_URL = "https://datacenter-web.eastmoney.com/api/data/v1/get"
 THS_POPULARITY_URL = "https://dq.10jqka.com.cn/fuyao/hot_list_data/out/hot_list/v1/stock"
 EM_POPULARITY_URL = "https://emappdata.eastmoney.com/stockrank/getAllCurrentList"
 EM_HIS_POPULARITY_URL = "https://emappdata.eastmoney.com/stockrank/getHisList"
+EM_INTRADAY_POPULARITY_URL = "https://emappdata.eastmoney.com/stockrank/getCurrentList"
 WEEKDAYS_CN = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
 
 SEAT_SPECIAL_RULES = [
@@ -361,6 +362,13 @@ SEAT_SPECIAL_RULES = [
     ("上海金山证券营业部", "上海金山"),
     ("苏州聚茂街", "聚茂街"),
     ("常熟东南大道", "东南大道"),
+    ("庄河世纪大街", "世纪大街"),
+    ("连云港巨龙南路", "巨龙南路"),
+    ("江阴虹桥南路", "虹桥南路"),
+    ("银城中路", "银城中路"),
+    ("上海自贸试验区", "国泰自贸区"),
+    ("杭州五星路", "杭州帮"),
+    ("中国国际金融股份有限公司上海分公司", "中金上海"),
     ("昌都", "拉萨天团"),
     ("华泰证券股份有限公司总部", "华泰总部"),
     ("国泰海通证券股份有限公司上海分公司", "葛卫东"),
@@ -459,6 +467,11 @@ LHB_MANUAL_RANK_CODES = {
         "002131", "000721", "002045", "002086", "002432",
         "000555", "000888", "300229", "300674", "002642",
     ],
+    "2026-12-22": [
+        "000158", "002583", "002086", "002642", "600410",
+        "600797", "000721", "000678", "002045", "002685",
+        "000525", "002017", "603232", "000573", "600877",
+    ],
 }
 
 LHB_MANUAL_RANK_NAMES = {
@@ -498,6 +511,11 @@ LHB_MANUAL_META = {
         "listed_count": 67,
         "popular_count": 15,
         "rank_source": "em_snapshot_manual_order",
+    },
+    "2026-12-22": {
+        "listed_count": 62,
+        "popular_count": 15,
+        "rank_source": "em_close_snapshot_manual_order",
     },
 }
 
@@ -747,6 +765,56 @@ def get_em_historical_popularity_rank_map(target_date, codes, max_workers=4):
     if not rank_map:
         raise RuntimeError(f"东财 {target_date} 历史人气排名为空")
     return rank_map, {}, "em_history"
+
+
+def get_em_close_snapshot_rank_map(target_date, codes, snapshot_time="16:30:00", max_workers=4):
+    """回放个股当日 10 分钟人气序列，固定取收盘后截图常用的 16:30 排名。"""
+    headers = dict(EM_HEADERS)
+    headers.update({
+        "Content-Type": "application/json",
+        "Origin": "https://vipmoney.eastmoney.com",
+        "Referer": "https://vipmoney.eastmoney.com/",
+    })
+
+    def fetch_one(code):
+        body = {
+            "appId": "appId01",
+            "globalId": "",
+            "marketType": "",
+            "srcSecurityCode": em_security_code(code),
+        }
+        for attempt in range(2):
+            try:
+                res = requests.post(EM_INTRADAY_POPULARITY_URL, json=body, headers=headers, timeout=10)
+                j = res.json()
+                if j.get("status") != 0 and j.get("code") != 0:
+                    raise RuntimeError(j.get("message") or "东财当日分时人气返回异常")
+                candidates = []
+                for item in j.get("data") or []:
+                    calc_time = str(item.get("calcTime") or "")
+                    rank = to_float(item.get("rank"))
+                    if calc_time[:10] != target_date or not rank:
+                        continue
+                    if calc_time[11:19] <= snapshot_time:
+                        candidates.append((calc_time[11:19], int(rank)))
+                if candidates:
+                    candidates.sort(key=lambda x: x[0])
+                    return code, candidates[-1][1]
+                return code, None
+            except Exception:
+                if attempt == 1:
+                    return code, None
+                time.sleep(0.4 * (attempt + 1))
+        return code, None
+
+    rank_map = {}
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        for code, rank in pool.map(fetch_one, codes):
+            if rank:
+                rank_map[code] = rank
+    if not rank_map:
+        raise RuntimeError(f"东财 {target_date} 收盘分时人气排名为空")
+    return rank_map, {}, "em_close_snapshot"
 
 
 def get_popularity_data():
@@ -1037,6 +1105,17 @@ def get_dragon_tiger(old_data=None, target_date=None):
                 popularity, heat_map, rank_source = {}, {}, "historical_activity"
         else:
             popularity, heat_map, rank_source = get_popularity_data()
+            now_dt = datetime.datetime.now()
+            if trade_date == now_dt.date().isoformat() and (now_dt.hour, now_dt.minute) >= (16, 35):
+                try:
+                    close_popularity, _, close_source = get_em_close_snapshot_rank_map(
+                        trade_date, chosen_map.keys()
+                    )
+                    if close_popularity:
+                        popularity.update(close_popularity)
+                        rank_source = close_source
+                except Exception as e:
+                    print(f"东财收盘人气快照获取失败，沿用当前人气榜: {e}", flush=True)
 
         candidates = []
         for code, row in chosen_map.items():

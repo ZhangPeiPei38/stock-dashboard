@@ -324,6 +324,187 @@
             .pan-tags { gap: 4px; }
             .pan-tag { padding: 3px 6px; gap: 2px; font-size: 10.6px; line-height: 1.2; }
         }
+        /* ===== 全站磨砂玻璃卡片皮肤 ===== */
+        body {
+            background:
+                radial-gradient(circle at 8% -8%, rgba(255, 120, 110, .42), transparent 34%),
+                radial-gradient(circle at 96% 4%, rgba(88, 124, 255, .38), transparent 36%),
+                radial-gradient(circle at 50% 108%, rgba(52, 199, 150, .34), transparent 42%),
+                linear-gradient(135deg, #eef3ff 0%, #f8f4ff 48%, #edf9f4 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: -8%;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 14% 12%, rgba(255, 107, 107, .34), transparent 27%),
+                radial-gradient(circle at 88% 8%, rgba(79, 124, 255, .32), transparent 29%),
+                radial-gradient(circle at 78% 72%, rgba(45, 197, 155, .28), transparent 31%),
+                radial-gradient(circle at 18% 82%, rgba(255, 190, 92, .24), transparent 30%);
+            filter: blur(34px) saturate(135%);
+        }
+
+        .card,
+        .lhb-deck-card,
+        .deck-page,
+        .cal-month,
+        .index-item,
+        .stock-detail-empty,
+        .cal-forecast-banner,
+        .lhb-date-select,
+        .stock-search,
+        .tab-btn,
+        .cal-toggle,
+        .page-btn {
+            -webkit-backdrop-filter: blur(20px) saturate(175%);
+            backdrop-filter: blur(20px) saturate(175%);
+        }
+
+        .card,
+        .lhb-deck-card,
+        .deck-page {
+            background: rgba(255, 255, 255, .46) !important;
+            border: 1px solid rgba(255, 255, 255, .68) !important;
+            box-shadow:
+                0 12px 34px rgba(35, 48, 86, .12),
+                inset 0 1px 0 rgba(255, 255, 255, .72) !important;
+        }
+
+        .deck-stage::before,
+        .deck-stage::after {
+            background: rgba(255, 255, 255, .46) !important;
+            border-color: rgba(255, 255, 255, .62) !important;
+            box-shadow: 0 8px 24px rgba(35, 48, 86, .09) !important;
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            backdrop-filter: blur(16px) saturate(160%);
+        }
+
+        .index-item {
+            background: rgba(255, 255, 255, .42) !important;
+            border-color: rgba(255, 255, 255, .62) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+        }
+        .index-item.index-up {
+            background: rgba(255, 235, 232, .52) !important;
+            border-color: rgba(255, 190, 184, .58) !important;
+        }
+        .index-item.index-down {
+            background: rgba(235, 249, 232, .52) !important;
+            border-color: rgba(183, 224, 178, .60) !important;
+        }
+        .index-item.index-flat {
+            background: rgba(255, 255, 255, .42) !important;
+        }
+        .index-item.active {
+            box-shadow: 0 0 0 2px rgba(229,57,53,.16), inset 0 1px 0 rgba(255,255,255,.65) !important;
+        }
+        .index-item.index-down.active {
+            box-shadow: 0 0 0 2px rgba(46,125,50,.16), inset 0 1px 0 rgba(255,255,255,.65) !important;
+        }
+
+        .stock-search,
+        .lhb-date-select,
+        .cal-toggle,
+        .page-btn {
+            background: rgba(255, 255, 255, .50) !important;
+            border-color: rgba(255, 255, 255, .70) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.62);
+        }
+        .tab-btn {
+            background: rgba(255, 255, 255, .46) !important;
+            border-color: rgba(255, 255, 255, .66) !important;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(229,57,53,.92), rgba(198,40,40,.92)) !important;
+            border-color: rgba(255,255,255,.35) !important;
+            box-shadow: 0 7px 16px rgba(198,40,40,.22);
+        }
+
+        .stock-detail-empty {
+            background: rgba(255, 255, 255, .34) !important;
+            border-color: rgba(255, 255, 255, .62) !important;
+        }
+
+        .lhb-deck-card {
+            background: transparent !important;
+            border-color: transparent !important;
+            box-shadow: none !important;
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+        }
+        .cal-month {
+            background: rgba(255, 255, 255, .26) !important;
+        }
+        .cal-grid.cal-collapsed .cal-latest::after {
+            background: rgba(255,255,255,.38) !important;
+            border-color: rgba(255,255,255,.58) !important;
+        }
+        .cal-cell:not(.up1):not(.up2):not(.down1):not(.down2):not(.cal-forecast) {
+            background: rgba(255, 255, 255, .38) !important;
+            border-color: rgba(255, 255, 255, .56) !important;
+        }
+        .cal-forecast-banner {
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.62);
+        }
+        .cal-forecast-banner.fc-up {
+            background: linear-gradient(135deg, rgba(255,247,246,.62), rgba(255,236,234,.48)) !important;
+        }
+        .cal-forecast-banner.fc-down {
+            background: linear-gradient(135deg, rgba(246,255,244,.62), rgba(233,248,228,.48)) !important;
+        }
+        .cal-forecast-banner.fc-flat {
+            background: linear-gradient(135deg, rgba(255,253,245,.62), rgba(247,241,221,.48)) !important;
+        }
+
+        th {
+            background: rgba(255, 255, 255, .34) !important;
+        }
+        th, td, .lhb-row, .pan-row {
+            border-color: rgba(120, 130, 150, .13) !important;
+        }
+        .lhb-cols, .pan-cols {
+            background: rgba(255, 255, 255, .30) !important;
+            border-color: rgba(30, 40, 60, .16) !important;
+        }
+        .lhb-seat.buy,
+        .pan-tag.buy {
+            background: rgba(255, 239, 237, .62) !important;
+            border-color: rgba(255, 196, 190, .72) !important;
+        }
+        .lhb-seat.sell,
+        .pan-tag.sell {
+            background: rgba(239, 249, 236, .62) !important;
+            border-color: rgba(190, 226, 184, .74) !important;
+        }
+        .pan-tag.buy.three-day {
+            background: rgba(255, 226, 224, .70) !important;
+        }
+        .pan-tag.sell.three-day {
+            background: rgba(226, 244, 220, .70) !important;
+        }
+        .lhb-rank {
+            background: rgba(120, 130, 150, .22) !important;
+        }
+        .lhb-period,
+        .pan-market-badge,
+        .cal-stack-badge {
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+
+        @media (max-width: 768px) {
+            .card,
+            .lhb-deck-card,
+            .deck-page,
+            .cal-month {
+                -webkit-backdrop-filter: blur(16px) saturate(170%);
+                backdrop-filter: blur(16px) saturate(170%);
+            }
+        }
     </style>
 </head>
 <body>
@@ -709,7 +890,7 @@
             return Math.max(min, Math.min(max, value));
         }
 
-        // 一周预测在周初口径上固定：已收盘交易日只覆盖对应日期，不把当日行情滚动进本周剩余预测。
+        // 收盘数据写入后滚动更新剩余交易日；日方向仍按目标周内的固定星期位置衰减，避免路径序号重置。
         function buildWeeklyForecast(indexItem, data, pctMap) {
             if (!indexItem || !data || data.length < 60) return null;
             const now = new Date();
@@ -724,44 +905,33 @@
             });
             if (settledData.length < 60) return null;
 
+            const lastItem = settledData[settledData.length - 1];
+            const lastDate = parseDateOnly(lastItem.day);
             const currentMonday = mondayOfDate(today);
-            const currentWeekDates = Array.from({ length: 5 }, (_, i) =>
-                formatDateOnly(addCalendarDays(currentMonday, i))
-            );
-            const currentPendingDates = currentWeekDates.filter(d =>
-                d >= todayKey && !Object.prototype.hasOwnProperty.call(pctMap, d)
-            );
+            let targetMonday = mondayOfDate(lastDate);
+            let weekFriday = addCalendarDays(targetMonday, 4);
 
-            let targetMonday;
-            let dates;
-            let modelData;
-            let periodLabel;
-
-            if (currentPendingDates.length) {
-                // 本周仍有未收盘/未写入行情的日期时，始终使用上一周结束前的数据生成整周预测，
-                // 避免周一实际行情写入后把周二至周五的预测路径整体重算。
-                targetMonday = currentMonday;
-                dates = currentWeekDates;
-                modelData = data.filter(item => String(item.day || '').slice(0, 10) < formatDateOnly(currentMonday));
-                periodLabel = '本周剩余';
-            } else {
-                // 本周交易日均已被实际行情覆盖后，再用完整的最新一周数据预测下一周。
-                targetMonday = addCalendarDays(currentMonday, 7);
-                dates = Array.from({ length: 5 }, (_, i) =>
-                    formatDateOnly(addCalendarDays(targetMonday, i))
-                );
-                modelData = settledData;
-                periodLabel = '下周';
+            let dates = [];
+            const cursor = addCalendarDays(lastDate, 1);
+            while (cursor <= weekFriday) {
+                const weekday = cursor.getDay();
+                if (weekday >= 1 && weekday <= 5) dates.push(formatDateOnly(cursor));
+                cursor.setDate(cursor.getDate() + 1);
             }
 
-            if (modelData.length < 60) return null;
+            let periodLabel = '本周剩余';
+            if (!dates.length) {
+                targetMonday = addCalendarDays(targetMonday, 7);
+                weekFriday = addCalendarDays(targetMonday, 4);
+                for (let i = 0; i < 5; i++) dates.push(formatDateOnly(addCalendarDays(targetMonday, i)));
+                periodLabel = targetMonday.getTime() === currentMonday.getTime() ? '本周剩余' : '下周';
+            }
 
-            const pendingDates = dates.filter(d =>
-                d >= todayKey && !Object.prototype.hasOwnProperty.call(pctMap, d)
-            );
+            dates = dates.filter(d => d >= todayKey);
+            const pendingDates = dates.filter(d => !Object.prototype.hasOwnProperty.call(pctMap, d));
             if (!pendingDates.length) return null;
 
-            const recent = modelData.slice(-60);
+            const recent = settledData.slice(-60);
             const closes = recent.map(x => parseFloat(x.close)).filter(v => !isNaN(v));
             const dailySeries = recent.map(x => {
                 const p = pctMap[x.day];
@@ -900,7 +1070,7 @@
                     <div class="cal-fc-title">${escapeHtml(forecast.indexName)}${escapeHtml(forecast.periodLabel)}模型预测：<b>${forecast.direction} ${forecast.arrow}</b></div>
                     <div class="cal-fc-range">${forecast.startLabel}–${forecast.endLabel} · 信号强度${forecast.confidence}%</div>
                 </div>
-                <div class="cal-fc-meta">近60个交易日动量 ${forecast.ret5Text}%、MA5/MA20 ${forecast.maText}%、RSI14 ${forecast.rsiText}，并结合星期效应推演每日方向；近20日周化波动约 ${forecast.weeklyVolText}%。本周剩余日期沿用周初模型结果，已收盘日期由实际涨跌幅单独覆盖；本周结束后再用完整周数据生成下周预测。模型仅为历史数据推演，不构成投资建议，也不能保证预测准确。</div>
+                <div class="cal-fc-meta">近60个交易日动量 ${forecast.ret5Text}%、MA5/MA20 ${forecast.maText}%、RSI14 ${forecast.rsiText}，再结合星期效应与短线均值回归推演每日方向；近20日周化波动约 ${forecast.weeklyVolText}%。每个交易日收盘数据写入后，会滚动更新本周剩余日期；已收盘日期由实际涨跌幅覆盖，本周结束后再生成下周预测。模型仅为历史数据推演，不构成投资建议，也不能保证预测准确。</div>
             `;
         }
 
