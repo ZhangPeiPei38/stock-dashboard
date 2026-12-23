@@ -350,7 +350,6 @@
 
         .card,
         .lhb-deck-card,
-        .deck-page,
         .cal-month,
         .index-item,
         .stock-detail-empty,
@@ -365,8 +364,7 @@
         }
 
         .card,
-        .lhb-deck-card,
-        .deck-page {
+        .lhb-deck-card {
             background: rgba(255, 255, 255, .46) !important;
             border: 1px solid rgba(255, 255, 255, .68) !important;
             box-shadow:
@@ -374,13 +372,21 @@
                 inset 0 1px 0 rgba(255, 255, 255, .72) !important;
         }
 
+        .deck-page {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
+        }
+
         .deck-stage::before,
         .deck-stage::after {
-            background: rgba(255, 255, 255, .46) !important;
-            border-color: rgba(255, 255, 255, .62) !important;
-            box-shadow: 0 8px 24px rgba(35, 48, 86, .09) !important;
-            -webkit-backdrop-filter: blur(16px) saturate(160%);
-            backdrop-filter: blur(16px) saturate(160%);
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            -webkit-backdrop-filter: none !important;
+            backdrop-filter: none !important;
         }
 
         .index-item {
@@ -429,13 +435,6 @@
             border-color: rgba(255, 255, 255, .62) !important;
         }
 
-        .lhb-deck-card {
-            background: transparent !important;
-            border-color: transparent !important;
-            box-shadow: none !important;
-            -webkit-backdrop-filter: none !important;
-            backdrop-filter: none !important;
-        }
         .cal-month {
             background: rgba(255, 255, 255, .26) !important;
         }
@@ -499,7 +498,6 @@
         @media (max-width: 768px) {
             .card,
             .lhb-deck-card,
-            .deck-page,
             .cal-month {
                 -webkit-backdrop-filter: blur(16px) saturate(170%);
                 backdrop-filter: blur(16px) saturate(170%);
