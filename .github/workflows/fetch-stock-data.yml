@@ -1,6 +1,12 @@
 name: 每日收盘数据采集
 
 on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'data.json'
+      - 'lhb-history/**'
+      - 'market-history/**'
   schedule:
     # 每天北京时间16:35执行（UTC时间 08:35）
     - cron: '35 8 * * 1-5'
@@ -11,6 +17,10 @@ on:
     # 收盘后热度与席位口径进一步稳定，北京时间21:20最终补跑
     - cron: '20 13 * * 1-5'
   workflow_dispatch: # 支持手动触发测试
+
+concurrency:
+  group: fetch-stock-data-main
+  cancel-in-progress: false
 
 jobs:
   fetch-data:
