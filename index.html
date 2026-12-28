@@ -811,6 +811,439 @@
             .ls-name { font-size: 11.5px; }
             .ls-pct { font-size: 10px; }
         }
+
+        /* ===== Apple-style consistency layer ===== */
+        :root {
+            --apple-text: #1d1d1f;
+            --apple-sub: #86868b;
+            --apple-hairline: rgba(60, 60, 67, .12);
+            --apple-red: #d70015;
+            --apple-red-soft: rgba(255, 59, 48, .12);
+            --apple-green: #1f8a3b;
+            --apple-green-soft: rgba(52, 199, 89, .14);
+            --apple-orange: #c93400;
+            --apple-orange-soft: rgba(255, 149, 0, .15);
+            --apple-blue: #0071e3;
+            --glass-card: rgba(255, 255, 255, .60);
+            --glass-control: rgba(255, 255, 255, .68);
+            --shadow-card: 0 12px 34px rgba(15, 23, 42, .09), inset 0 1px 0 rgba(255,255,255,.72);
+            --shadow-float: 0 22px 60px rgba(15, 23, 42, .20), inset 0 1px 0 rgba(255,255,255,.78);
+            --ease-spring: cubic-bezier(.22, 1, .36, 1);
+        }
+
+        * {
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif !important;
+            color: var(--apple-text) !important;
+            background:
+                radial-gradient(circle at 6% -10%, rgba(255, 120, 110, .16), transparent 32%),
+                radial-gradient(circle at 98% 2%, rgba(88, 124, 255, .14), transparent 34%),
+                radial-gradient(circle at 50% 112%, rgba(52, 199, 150, .12), transparent 38%),
+                #f5f5f7 !important;
+        }
+        body::before { opacity: .42; filter: blur(46px) saturate(120%); }
+
+        .pager-page { padding: max(10px, env(safe-area-inset-top)) 10px 0; }
+        .pager-inner { max-width: 1040px; }
+
+        .card,
+        .lhb-deck-card,
+        .market-hero-card,
+        .ladder-tier,
+        .flow-card {
+            background: var(--glass-card) !important;
+            border: 1px solid rgba(255,255,255,.72) !important;
+            border-radius: 20px !important;
+            box-shadow: var(--shadow-card) !important;
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            backdrop-filter: blur(28px) saturate(180%);
+        }
+        .card, .lhb-deck-card { padding: 15px !important; margin-bottom: 10px !important; }
+
+        .title,
+        .market-title,
+        .flow-head h3,
+        .ladder-toolbar-title {
+            color: var(--apple-text) !important;
+            font-weight: 760 !important;
+            letter-spacing: -.035em;
+        }
+        .title {
+            border-left: 0 !important;
+            padding-left: 0 !important;
+            font-size: 19px !important;
+            line-height: 1.22;
+            margin-bottom: 11px !important;
+        }
+        .title .sub {
+            color: var(--apple-sub) !important;
+            font-size: 11px !important;
+            font-weight: 520 !important;
+            letter-spacing: -.01em;
+            margin-left: 7px !important;
+        }
+
+        .index-item {
+            border-radius: 16px !important;
+            padding: 10px 12px !important;
+            background: rgba(255,255,255,.50) !important;
+            border-color: rgba(255,255,255,.70) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.68) !important;
+            transition: transform .24s var(--ease-spring), box-shadow .24s ease, border-color .24s ease;
+        }
+        .index-item:active { transform: scale(.975); }
+        .index-name { color: var(--apple-sub) !important; font-size: 12px !important; font-weight: 600; }
+        .index-price { font-size: 20px !important; font-weight: 760 !important; letter-spacing: -.03em; }
+        .index-change { font-size: 11px !important; font-weight: 650; }
+
+        .stock-search {
+            height: 38px;
+            border-radius: 13px !important;
+            border-color: rgba(255,255,255,.72) !important;
+            background: rgba(255,255,255,.64) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.72) !important;
+            font-size: 13px !important;
+            padding: 0 13px !important;
+            outline: none;
+        }
+        .stock-search:focus { box-shadow: 0 0 0 3px rgba(0,113,227,.14), inset 0 1px 0 rgba(255,255,255,.72) !important; }
+        .stock-tabs { gap: 6px; max-height: 164px; }
+        .tab-btn {
+            border-radius: 12px !important;
+            padding: 8px 4px !important;
+            background: rgba(255,255,255,.52) !important;
+            border-color: rgba(255,255,255,.68) !important;
+            color: #3a3a3c;
+            font-size: 12px !important;
+            font-weight: 620 !important;
+            transition: transform .22s var(--ease-spring), background .22s ease, box-shadow .22s ease;
+        }
+        .tab-btn:active { transform: scale(.95); }
+        .tab-btn.active {
+            background: var(--apple-red) !important;
+            border-color: transparent !important;
+            box-shadow: 0 8px 18px rgba(215,0,21,.20) !important;
+        }
+        .stock-detail-empty,
+        .market-empty {
+            border-radius: 15px !important;
+            background: rgba(255,255,255,.38) !important;
+            border-color: rgba(60,60,67,.10) !important;
+            color: var(--apple-sub) !important;
+            font-size: 11.5px !important;
+        }
+
+        table { font-size: 12.5px !important; }
+        th {
+            background: transparent !important;
+            color: var(--apple-sub) !important;
+            font-size: 10.5px !important;
+            font-weight: 650 !important;
+            letter-spacing: .02em;
+        }
+        th, td { padding: 9px 6px !important; }
+        td { color: #2c2c2e; font-weight: 560; }
+
+        .cal-month {
+            border-radius: 17px !important;
+            background: rgba(255,255,255,.34) !important;
+            border-color: rgba(255,255,255,.66) !important;
+        }
+        .cal-month-title { font-size: 13.5px !important; font-weight: 720 !important; letter-spacing: -.02em; }
+        .cal-cell { border-radius: 8px !important; }
+        .cal-toggle,
+        .page-btn,
+        .market-back {
+            border-radius: 999px !important;
+            background: rgba(255,255,255,.58) !important;
+            border-color: rgba(255,255,255,.72) !important;
+            color: #3a3a3c !important;
+            font-weight: 650 !important;
+        }
+        .cal-forecast-banner { border-radius: 16px !important; }
+
+        .lhb-title, .pan-title { letter-spacing: -.04em !important; font-weight: 780 !important; }
+        .lhb-stock-name, .pan-seat-name { letter-spacing: -.02em; }
+
+        .market-eyebrow {
+            color: var(--apple-sub) !important;
+            font-size: 9.5px !important;
+            font-weight: 700 !important;
+            letter-spacing: .13em !important;
+        }
+        .market-title { font-size: 20px !important; }
+        .market-back { padding: 8px 13px !important; font-size: 11.5px !important; }
+
+        .ladder-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 13px 3px 9px;
+        }
+        .ladder-toolbar-text { min-width: 0; }
+        .ladder-toolbar-title { font-size: 15.5px; line-height: 1.2; }
+        .ladder-toolbar-sub {
+            margin-top: 3px;
+            color: var(--apple-sub);
+            font-size: 10px;
+            font-weight: 520;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .ladder-date-select {
+            flex: 0 0 auto;
+            width: auto !important;
+            min-width: 82px !important;
+            max-width: 104px;
+            height: 30px;
+            margin: 0;
+            padding: 0 27px 0 11px !important;
+            border-radius: 999px !important;
+            border: 1px solid rgba(255,255,255,.76) !important;
+            background-color: rgba(255,255,255,.68) !important;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1.2 1.2 5 4.8l3.8-3.6' stroke='%2386868b' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 10px center !important;
+            color: #3a3a3c !important;
+            font-size: 11px !important;
+            font-weight: 680 !important;
+            box-shadow: 0 5px 14px rgba(15,23,42,.07), inset 0 1px 0 rgba(255,255,255,.76) !important;
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+        }
+
+        .ladder-groups { gap: 9px !important; margin-top: 0 !important; }
+        .ladder-tier { padding: 11px !important; }
+        .tier-head { margin-bottom: 8px !important; }
+        .tier-badge {
+            min-width: 48px !important;
+            border-radius: 10px !important;
+            padding: 5px 8px !important;
+            background: var(--apple-red-soft) !important;
+            color: var(--apple-red) !important;
+            box-shadow: none !important;
+            font-size: 11.5px !important;
+            font-weight: 760 !important;
+        }
+        .tier-badge.first {
+            background: var(--apple-orange-soft) !important;
+            color: var(--apple-orange) !important;
+        }
+        .tier-meta { color: #6e6e73 !important; font-size: 10.5px !important; font-weight: 650; }
+        .tier-count { color: var(--apple-sub) !important; font-size: 10px !important; font-weight: 620; }
+
+        .ladder-stock {
+            border-radius: 13px !important;
+            background: rgba(255,255,255,.56) !important;
+            border-color: rgba(255,255,255,.72) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.70) !important;
+            cursor: pointer;
+            transition: transform .24s var(--ease-spring), box-shadow .24s ease, opacity .24s ease;
+        }
+        .ladder-stock::after { display: none !important; }
+        .ladder-stock:hover { box-shadow: 0 8px 20px rgba(15,23,42,.10), inset 0 1px 0 rgba(255,255,255,.76) !important; }
+        .ladder-stock:active { transform: scale(.955); }
+        .ladder-stock.is-active {
+            box-shadow: 0 0 0 2px rgba(0,113,227,.24), 0 10px 24px rgba(15,23,42,.12), inset 0 1px 0 rgba(255,255,255,.76) !important;
+        }
+        .ls-name { font-weight: 740 !important; letter-spacing: -.015em; }
+        .ls-pct { font-weight: 760 !important; }
+        .ls-sub { color: #7c7c82 !important; font-weight: 520; }
+        .ladder-stock.is-broken { opacity: .56 !important; }
+        .broken-stamp {
+            border-color: rgba(60,60,67,.16) !important;
+            background: rgba(255,255,255,.42) !important;
+            color: #6e6e73 !important;
+            font-weight: 700 !important;
+        }
+
+        .flow-grid { gap: 9px !important; margin-top: 9px !important; }
+        .flow-card { padding: 13px 12px !important; }
+        .flow-head h3 { font-size: 15px !important; }
+        .flow-head small { color: var(--apple-sub) !important; font-weight: 520 !important; }
+        .flow-rank { background: rgba(120,120,128,.14) !important; color: #6e6e73 !important; font-weight: 720; }
+        .flow-row.top3 .flow-rank { background: var(--apple-red) !important; }
+        .flow-out .flow-row.top3 .flow-rank { background: var(--apple-green) !important; }
+        .flow-name b { font-weight: 700 !important; letter-spacing: -.015em; }
+        .flow-name small { color: var(--apple-sub) !important; }
+        .flow-value { font-weight: 780 !important; letter-spacing: -.02em; }
+
+        .pager-dots {
+            padding: 4px !important;
+            border-radius: 999px !important;
+            background: rgba(120,120,128,.16) !important;
+            border: 1px solid rgba(255,255,255,.46) !important;
+            box-shadow: 0 12px 32px rgba(15,23,42,.16), inset 0 1px 0 rgba(255,255,255,.52) !important;
+        }
+        .pager-dot {
+            padding: 7px 18px !important;
+            color: #6e6e73 !important;
+            font-weight: 660 !important;
+            transition: color .24s ease, background .32s var(--ease-spring), box-shadow .32s var(--ease-spring), transform .24s var(--ease-spring);
+        }
+        .pager-dot.active {
+            color: var(--apple-text) !important;
+            background: rgba(255,255,255,.94) !important;
+            box-shadow: 0 4px 12px rgba(15,23,42,.13) !important;
+            transform: scale(1.02);
+        }
+
+        /* Stock detail sheet */
+        .stock-sheet-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 2200;
+            pointer-events: none;
+        }
+        .stock-sheet-layer[hidden] { display: none !important; }
+        .stock-sheet-mask {
+            position: absolute;
+            inset: 0;
+            background: rgba(17,24,39,.24);
+            -webkit-backdrop-filter: blur(5px);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            transition: opacity .28s ease;
+            pointer-events: none;
+        }
+        .stock-sheet {
+            position: absolute;
+            left: 50%;
+            bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+            width: min(520px, calc(100vw - 20px));
+            max-height: min(78vh, 720px);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 10px 16px 18px;
+            border-radius: 24px;
+            background: rgba(255,255,255,.82);
+            border: 1px solid rgba(255,255,255,.82);
+            box-shadow: var(--shadow-float);
+            -webkit-backdrop-filter: blur(34px) saturate(185%);
+            backdrop-filter: blur(34px) saturate(185%);
+            transform: translate(-50%, 34px) scale(.985);
+            opacity: 0;
+            transition: transform .42s var(--ease-spring), opacity .26s ease;
+            pointer-events: auto;
+            scrollbar-width: none;
+        }
+        .stock-sheet::-webkit-scrollbar { display: none; }
+        .stock-sheet-layer.is-open .stock-sheet-mask { opacity: 1; }
+        .stock-sheet-layer.is-open .stock-sheet {
+            transform: translate(-50%, 0) scale(1);
+            opacity: 1;
+        }
+        .sheet-grabber {
+            width: 38px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(60,60,67,.18);
+            margin: 2px auto 10px;
+        }
+        .sheet-close {
+            position: absolute;
+            top: 12px;
+            right: 13px;
+            width: 30px;
+            height: 30px;
+            border: 0;
+            border-radius: 999px;
+            background: rgba(120,120,128,.14);
+            color: #6e6e73;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            transition: transform .22s var(--ease-spring), background .2s;
+        }
+        .sheet-close:active { transform: scale(.9); background: rgba(120,120,128,.22); }
+        .sheet-head { padding-right: 38px; }
+        .sheet-title-row { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+        .sheet-name { font-size: 22px; line-height: 1.15; font-weight: 780; letter-spacing: -.04em; color: var(--apple-text); }
+        .sheet-code { font-size: 11.5px; color: var(--apple-sub); font-weight: 620; font-variant-numeric: tabular-nums; }
+        .sheet-price-row { display: flex; align-items: center; gap: 10px; margin-top: 7px; flex-wrap: wrap; }
+        .sheet-pct { font-size: 24px; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+        .sheet-state {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 720;
+            background: var(--apple-red-soft);
+            color: var(--apple-red);
+        }
+        .sheet-state.broken { background: rgba(120,120,128,.16); color: #6e6e73; }
+        .sheet-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+        .sheet-tag {
+            padding: 5px 9px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.58);
+            border: 1px solid rgba(255,255,255,.76);
+            color: #48484a;
+            font-size: 10.5px;
+            font-weight: 650;
+        }
+        .sheet-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0,1fr));
+            gap: 7px;
+            margin-top: 13px;
+        }
+        .sheet-metric {
+            min-width: 0;
+            padding: 9px 9px 8px;
+            border-radius: 14px;
+            background: rgba(255,255,255,.56);
+            border: 1px solid rgba(255,255,255,.70);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.68);
+        }
+        .sheet-metric span {
+            display: block;
+            color: var(--apple-sub);
+            font-size: 9.5px;
+            font-weight: 620;
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+        .sheet-metric b {
+            display: block;
+            color: #2c2c2e;
+            font-size: 12.5px;
+            font-weight: 740;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-variant-numeric: tabular-nums;
+        }
+        .sheet-note {
+            margin-top: 11px;
+            color: var(--apple-sub);
+            font-size: 9.8px;
+            line-height: 1.55;
+        }
+        @media (min-width: 768px) {
+            .stock-sheet {
+                bottom: auto;
+                top: 50%;
+                transform: translate(-50%, calc(-50% + 24px)) scale(.98);
+            }
+            .stock-sheet-layer.is-open .stock-sheet {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            .sheet-grabber { display: none; }
+        }
+        @media (max-width: 380px) {
+            .sheet-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+            .sheet-name { font-size: 20px; }
+            .sheet-pct { font-size: 21px; }
+        }
     </style>
 </head>
 <body>
@@ -925,8 +1358,15 @@
               <div class="market-eyebrow">A股市场情绪 · 收盘复盘</div>
               <h2 class="market-title">连板天梯与资金流向</h2>
             </div>
-            <select class="ladder-date-select" id="ladderDateSelect" aria-label="选择连板天梯日期"></select>
           </div>
+        </div>
+
+        <div class="ladder-toolbar">
+          <div class="ladder-toolbar-text">
+            <div class="ladder-toolbar-title">连板天梯</div>
+            <div class="ladder-toolbar-sub" id="ladderToolbarSub">按交易日复盘 · 点击卡片看详情</div>
+          </div>
+          <select class="ladder-date-select" id="ladderDateSelect" aria-label="选择连板天梯日期"></select>
         </div>
 
         <div class="ladder-groups" id="ladderGroups">
@@ -959,6 +1399,15 @@
       </div>
     </section>
   </main>
+
+  <div class="stock-sheet-layer" id="stockSheetLayer" hidden>
+    <div class="stock-sheet-mask"></div>
+    <section class="stock-sheet" role="dialog" aria-modal="true" aria-labelledby="stockSheetTitle">
+      <div class="sheet-grabber"></div>
+      <button class="sheet-close" id="stockSheetClose" type="button" aria-label="关闭详情">×</button>
+      <div id="stockSheetContent"></div>
+    </section>
+  </div>
 
   <div class="pager-dots" role="tablist" aria-label="页面切换">
     <button class="pager-dot active" type="button" data-page="0" aria-label="第一页：自选看板">自选</button>
@@ -2149,6 +2598,9 @@
         let marketHistoryCache = {};
         let marketDateReady = false;
         let marketCurrentDate = '';
+        let activeLadder = null;
+        let activeSheetCode = '';
+        let sheetCloseTimer = null;
 
         function formatSealTime(value) {
             const t = String(value || '');
@@ -2175,7 +2627,7 @@
 
             if (state === 'broken') {
                 return `
-                    <article class="ladder-stock is-broken" style="animation-delay:${Math.min(index * 28, 360)}ms">
+                    <article class="ladder-stock is-broken" data-stock-code="${escapeHtml(item.code || '')}" data-stock-state="broken" style="animation-delay:${Math.min(index * 28, 360)}ms">
                         <div class="ls-row1">
                             <span class="ls-name">${escapeHtml(item.name || item.code)}</span>
                             <span class="ls-pct ${pctClass}">${signText(item.change_pct)}%</span>
@@ -2194,7 +2646,7 @@
             const subParts = [category, sealTime ? `封${sealTime}` : '', item.open_count ? `炸${item.open_count}` : '']
                 .filter(Boolean);
             return `
-                <article class="ladder-stock" style="animation-delay:${Math.min(index * 30, 360)}ms">
+                <article class="ladder-stock" data-stock-code="${escapeHtml(item.code || '')}" data-stock-state="active" style="animation-delay:${Math.min(index * 30, 360)}ms">
                     <div class="ls-row1">
                         <span class="ls-name">${escapeHtml(item.name || item.code)}</span>
                         <span class="ls-pct ${pctClass}">${signText(item.change_pct)}%</span>
@@ -2208,8 +2660,16 @@
         function renderLadder(ladder) {
             const groupsBox = document.getElementById('ladderGroups');
             if (!groupsBox) return;
+            activeLadder = ladder || null;
+            closeStockSheet(true);
+            const toolbarSub = document.getElementById('ladderToolbarSub');
             const items = ladder && Array.isArray(ladder.items) ? ladder.items : [];
             const broken = ladder && Array.isArray(ladder.broken) ? ladder.broken : [];
+            if (toolbarSub) {
+                toolbarSub.textContent = ladder && ladder.trade_date
+                    ? `${ladderDateLabel(ladder.trade_date)} 交易日 · 点击卡片查看详情`
+                    : '按交易日复盘 · 点击卡片看详情';
+            }
             if (!ladder || (items.length === 0 && broken.length === 0)) {
                 groupsBox.innerHTML = '<div class="market-empty">该日期暂无涨停天梯数据</div>';
                 return;
@@ -2303,6 +2763,161 @@
                     el.textContent = `A股${scopeLabel} · ${dateLabel}${metricText}`;
                 });
             }
+        }
+
+        function formatSheetAmount(value) {
+            const n = Number(value);
+            if (!isFinite(n) || n === 0) return '--';
+            if (n >= 1e8) return `${(n / 1e8).toFixed(2)}亿`;
+            if (n >= 1e4) return `${(n / 1e4).toFixed(1)}万`;
+            return n.toFixed(0);
+        }
+
+        function sheetMetric(label, value, valueClass = '') {
+            return `
+                <div class="sheet-metric">
+                    <span>${escapeHtml(label)}</span>
+                    <b class="${valueClass}">${escapeHtml(value)}</b>
+                </div>
+            `;
+        }
+
+        function ladderDetailState(item, state) {
+            if (state === 'broken' || item.broken) {
+                const prev = Number(item.prev_boards || 0);
+                return { text: prev >= 2 ? `今日退出 · 前高${prev}板` : '今日退出连板', broken: true };
+            }
+            const boards = Number(item.consecutive_boards || 1);
+            const spanText = item.span_days && item.span_boards &&
+                (Number(item.span_days) !== Number(item.span_boards) || Number(item.span_boards) !== boards)
+                ? `${item.span_days}天${item.span_boards}板`
+                : '';
+            return {
+                text: boards <= 1 ? '今日首板' : `${boards}连板${spanText ? ` · ${spanText}` : ''}`,
+                broken: false
+            };
+        }
+
+        function findLadderStock(code, state) {
+            if (!activeLadder || !code) return null;
+            if (state === 'broken') {
+                return (activeLadder.broken || []).find(x => String(x.code) === String(code)) || null;
+            }
+            const grouped = activeLadder.groups && typeof activeLadder.groups === 'object'
+                ? Object.values(activeLadder.groups).flat()
+                : [];
+            const pool = [...(activeLadder.items || []), ...grouped];
+            return pool.find(x => String(x.code) === String(code)) || null;
+        }
+
+        function renderStockSheet(item, state) {
+            const content = document.getElementById('stockSheetContent');
+            if (!content || !item) return;
+            const pct = item.change_pct;
+            const pctClass = signClass(pct);
+            const stateInfo = ladderDetailState(item, state);
+            const concepts = Array.isArray(item.concepts) && item.concepts.length
+                ? item.concepts.slice(0, 6)
+                : (item.concept_text ? String(item.concept_text).split(/\s*\/\s*/) : []);
+            const sealFirst = formatSealTime(item.first_seal_time);
+            const sealLast = formatSealTime(item.last_seal_time);
+            const metrics = stateInfo.broken
+                ? [
+                    sheetMetric('收盘价', (item.price ?? item.close) === null || (item.price ?? item.close) === undefined ? '--' : Number(item.price ?? item.close).toFixed(2)),
+                    sheetMetric('涨跌幅', pct === null || pct === undefined ? '--' : `${signText(pct)}%`, pctClass),
+                    sheetMetric('前高连板', item.prev_boards ? `${item.prev_boards}板` : '--'),
+                    sheetMetric('所属题材', stockCategoryText(item) || '--')
+                ]
+                : [
+                    sheetMetric('最新价', item.price === null || item.price === undefined ? '--' : Number(item.price).toFixed(2)),
+                    sheetMetric('涨跌幅', pct === null || pct === undefined ? '--' : `${signText(pct)}%`, pctClass),
+                    sheetMetric('成交额', formatSheetAmount(item.amount)),
+                    sheetMetric('换手率', item.turnover_rate === null || item.turnover_rate === undefined ? '--' : `${Number(item.turnover_rate).toFixed(2)}%`),
+                    sheetMetric('首次封板', sealFirst || '--'),
+                    sheetMetric('最后封板', sealLast || '--'),
+                    sheetMetric('炸板次数', item.open_count === null || item.open_count === undefined ? '--' : `${item.open_count}次`),
+                    sheetMetric('连板高度', item.consecutive_boards ? `${item.consecutive_boards}板` : '--'),
+                    sheetMetric('区间统计', item.span_days && item.span_boards ? `${item.span_days}天${item.span_boards}板` : '--')
+                ];
+
+            content.innerHTML = `
+                <div class="sheet-head">
+                    <div class="sheet-title-row">
+                        <div class="sheet-name" id="stockSheetTitle">${escapeHtml(item.name || item.code || '--')}</div>
+                        <div class="sheet-code">${escapeHtml(item.code || '')}</div>
+                    </div>
+                    <div class="sheet-price-row">
+                        <div class="sheet-pct ${pctClass}">${pct === null || pct === undefined ? '--' : `${signText(pct)}%`}</div>
+                        <span class="sheet-state ${stateInfo.broken ? 'broken' : ''}">${escapeHtml(stateInfo.text)}</span>
+                    </div>
+                    ${concepts.length ? `<div class="sheet-tags">${concepts.map(x => `<span class="sheet-tag">${escapeHtml(x)}</span>`).join('')}</div>` : ''}
+                </div>
+                <div class="sheet-grid">${metrics.join('')}</div>
+                <div class="sheet-note">数据来自公开行情与涨停池接口；封板、换手和成交额以交易所及数据商返回为准，仅用于复盘，不构成投资建议。</div>
+            `;
+        }
+
+        function openStockSheet(code, state = 'active') {
+            const layer = document.getElementById('stockSheetLayer');
+            if (!layer) return;
+            const item = findLadderStock(code, state);
+            if (!item) return;
+            clearTimeout(sheetCloseTimer);
+            activeSheetCode = String(code);
+            document.querySelectorAll('.ladder-stock.is-active').forEach(card => card.classList.remove('is-active'));
+            document.querySelectorAll('.ladder-stock').forEach(card => {
+                card.classList.toggle('is-active',
+                    String(card.dataset.stockCode || '') === String(code) &&
+                    (card.dataset.stockState || 'active') === state);
+            });
+            renderStockSheet(item, state);
+            layer.hidden = false;
+            requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('is-open')));
+        }
+
+        function closeStockSheet(immediate = false) {
+            const layer = document.getElementById('stockSheetLayer');
+            activeSheetCode = '';
+            document.querySelectorAll('.ladder-stock.is-active').forEach(card => card.classList.remove('is-active'));
+            if (!layer || layer.hidden) return;
+            clearTimeout(sheetCloseTimer);
+            layer.classList.remove('is-open');
+            if (immediate) {
+                layer.hidden = true;
+            } else {
+                sheetCloseTimer = setTimeout(() => { layer.hidden = true; }, 320);
+            }
+        }
+
+        function initStockSheet() {
+            const groups = document.getElementById('ladderGroups');
+            const layer = document.getElementById('stockSheetLayer');
+            const closeBtn = document.getElementById('stockSheetClose');
+            if (!groups || !layer || groups.dataset.sheetReady === '1') return;
+            groups.dataset.sheetReady = '1';
+
+            groups.addEventListener('click', event => {
+                const card = event.target.closest('.ladder-stock[data-stock-code]');
+                if (!card || !groups.contains(card)) return;
+                const code = card.dataset.stockCode;
+                if (activeSheetCode === code && layer.classList.contains('is-open')) {
+                    closeStockSheet();
+                } else {
+                    openStockSheet(code, card.dataset.stockState || 'active');
+                }
+            });
+
+            if (closeBtn) closeBtn.addEventListener('click', () => closeStockSheet());
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && !layer.hidden) closeStockSheet();
+            });
+            document.addEventListener('click', event => {
+                if (layer.hidden || !layer.classList.contains('is-open')) return;
+                if (event.target.closest('.stock-sheet') || event.target.closest('.ladder-stock')) return;
+                event.preventDefault();
+                event.stopPropagation();
+                closeStockSheet();
+            }, true);
         }
 
         async function onLadderDateChange() {
@@ -2487,6 +3102,7 @@
             loadAllData();
             initIndexCards();
             initMarketPage(null);
+            initStockSheet();
             initAppPager();
 
             window.addEventListener('resize', () => {
