@@ -282,9 +282,10 @@ def _parse_sector_rows(diff):
     return boards
 
 
-def get_sector_fund_rank(top_n=12):
-    """直接按主力净额请求东财行业流入榜和流出榜，避免全量翻页漏尾部。"""
+def get_sector_fund_rank(top_n=12, scope="concept"):
+    """直接按主力净额请求东财概念/行业流入榜和流出榜，避免全量翻页漏尾部。"""
     fields = "f12,f14,f3,f62,f184,f66,f72,f78,f84,f124"
+    fs = "m:90 t:3" if scope == "concept" else "m:90 t:2"
 
     def fetch(desc):
         params = {
@@ -295,27 +296,32 @@ def get_sector_fund_rank(top_n=12):
             "fltt": 2,
             "invt": 2,
             "fid": "f62",
-            "fs": "m:90 t:2",
+            "fs": fs,
             "fields": fields,
         }
         j = em_get("/api/qt/clist/get", params, EM_HOSTS)
         data = (j or {}).get("data") or {}
-        return _parse_sector_rows(data.get("diff"))
+        rows = _parse_sector_rows(data.get("diff"))
+        if scope == "concept":
+            rows = [row for row in rows if not CONCEPT_NOISE_RE.search(row.get("name") or "")]
+        for row in rows:
+            row["scope"] = scope
+        return rows
 
     inflow = fetch(True)[:top_n]
     outflow = fetch(False)[:top_n]
     return inflow, outflow
 
 
-def get_sina_sector_flow():
-    """东财限流时的新浪行业资金净额备用源（仅 A 股行业板块）。"""
+def get_sina_sector_flow(scope="concept"):
+    """东财限流时的新浪概念/行业资金净额备用源（仅 A 股板块）。"""
     url = "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_bkzj_bk"
     params = {
         "page": 1,
         "num": 200,
         "sort": "netamount",
         "asc": 0,
-        "fenlei": 0,
+        "fenlei": 1 if scope == "concept" else 0,
     }
     headers = {
         "User-Agent": EM_HEADERS["User-Agent"],
@@ -329,16 +335,20 @@ def get_sina_sector_flow():
     boards = []
     for x in rows:
         net = to_float(x.get("netamount"))
+        name = x.get("name") or ""
         if net is None:
             continue
+        if scope == "concept" and CONCEPT_NOISE_RE.search(name):
+            continue
         boards.append({
-            "code": x.get("category") or x.get("name"),
-            "name": x.get("name") or "",
+            "code": x.get("category") or name,
+            "name": name,
             "pct": round((to_float(x.get("avg_changeratio")) or 0) * 100, 2),
             "main": net,
             "main_pct": round((to_float(x.get("ratioamount")) or 0) * 100, 2),
             "lead_stock": x.get("ts_name") or "",
             "source": "sina",
+            "scope": scope,
         })
     return boards
 
@@ -511,6 +521,125 @@ def _get_stock_day_change(code, target_date):
     return None
 
 
+CONCEPT_NOISE_RE = re.compile(
+    r"昨日|涨停|连板|龙虎榜|融资融券|沪股通|深股通|标准普尔|富时|MSCI|"
+    r"新高|股东户数|股权分散|题材股|趋势股|热股|高换手|打板|多板|含一字|"
+    r"预盈|预增|预减|预亏|中报|年报|季报|机构重仓|证金|汇金|社保重仓|QFII"
+)
+CONCEPT_PRIORITY = (
+    "人形机器人", "机器人", "网络安全", "数据安全", "软件开发", "量子科技",
+    "AI应用", "人工智能", "算力", "信创", "芯片", "半导体", "消费电子",
+    "通信设备", "数据要素", "低空经济", "新能源", "锂电池", "光伏", "储能",
+    "汽车零部件", "无人驾驶", "智能驾驶", "医疗器械", "创新药", "数字货币",
+    "区块链", "华为概念", "华为鲲鹏", "华为昇腾", "物联网", "工业互联网",
+)
+CONCEPT_GENERIC_RE = re.compile(
+    r"贬值受益|升值受益|IPO受益|参股|创投|新三板|央国企改革|国企改革|国资改革|"
+    r"长江三角|珠江三角|京津冀|海西|振兴|上证|深证|中证|沪深300|上证380|"
+    r"小盘|中盘|大盘|成长股|价值股|预增|预盈|预亏|高送转|股权激励|回购|"
+    r"股权激励|QFII|社保|养老金"
+)
+
+
+def _stock_secucode(code):
+    if code.startswith("6"):
+        return f"{code}.SH"
+    if code.startswith(("0", "3")):
+        return f"{code}.SZ"
+    if code.startswith(("4", "8")):
+        return f"{code}.BJ"
+    return ""
+
+
+def get_stock_concepts(code):
+    """从东财 F10 核心题材提取可展示概念，过滤指数/交易状态/股东类标签。"""
+    secucode = _stock_secucode(code)
+    if not secucode:
+        return []
+    result = dc_get(
+        "RPT_F10_CORETHEME_BOARDTYPE",
+        f'(SECUCODE="{secucode}")',
+        page_size=100,
+    )
+    rows = (result or {}).get("data") or []
+    candidates = []
+    seen = set()
+    for index, row in enumerate(rows):
+        name = str(row.get("BOARD_NAME") or "").strip()
+        if not name or name in seen or CONCEPT_NOISE_RE.search(name):
+            continue
+        board_type = str(row.get("BOARD_TYPE") or "").strip()
+        if board_type == "板块" and (name.endswith("板块") or len(name) <= 3):
+            continue
+        seen.add(name)
+        priority_hit = next((i for i, key in enumerate(CONCEPT_PRIORITY) if key in name), 999)
+        precise = 0 if str(row.get("IS_PRECISE") or "") == "1" else 1
+        generic = 1 if priority_hit == 999 and CONCEPT_GENERIC_RE.search(name) else 0
+        candidates.append({
+            "name": name,
+            "type": board_type,
+            "priority": priority_hit,
+            "precise": precise,
+            "generic": generic,
+            "index": index,
+        })
+
+    def sort_key(x):
+        return (x["priority"], x["generic"], x["precise"], x["index"])
+
+    industries = sorted([x for x in candidates if x["type"] == "行业"], key=sort_key)
+    themes = sorted(
+        [x for x in candidates if x["type"] != "行业" and not x["generic"]],
+        key=sort_key,
+    )
+    others = sorted([x for x in candidates if x not in industries and x not in themes], key=sort_key)
+
+    primary_pool = themes or industries or others
+    primary = primary_pool[0] if primary_pool else None
+    secondary = None
+    if primary:
+        if primary["type"] != "行业" and industries:
+            secondary = next((x for x in industries if x["name"] != primary["name"]), None)
+        elif primary["type"] == "行业":
+            secondary = next((x for x in themes if x["name"] != primary["name"]), None)
+        if secondary is None:
+            for pool in (themes, industries, others):
+                secondary = next((x for x in pool if x["name"] != primary["name"]), None)
+                if secondary:
+                    break
+
+    ordered = []
+    for item in (primary, secondary, *themes, *industries, *others):
+        if item and item["name"] not in ordered:
+            ordered.append(item["name"])
+    return ordered[:8]
+
+
+def enrich_stock_concepts(rows):
+    """并发为天梯/断板股票补充概念标签；失败时保留行业字段。"""
+    valid = [x for x in rows if x.get("code")]
+    codes = list(dict.fromkeys(x["code"] for x in valid))
+    if not codes:
+        return
+    concept_map = {}
+
+    def fetch(code):
+        try:
+            return code, get_stock_concepts(code)
+        except Exception as e:
+            print(f"概念题材获取失败 {code}: {e}", flush=True)
+            return code, []
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for code, concepts in pool.map(fetch, codes):
+            concept_map[code] = concepts
+    for row in valid:
+        concepts = concept_map.get(row["code"]) or []
+        if concepts:
+            row["concepts"] = concepts
+            row["concept_text"] = " / ".join(concepts[:2])
+
+
 def build_limit_ladder(target_date, prev_date=None):
     """构造连板天梯；前一交易日两连板以上、当日未再涨停的股票进入断板观察。"""
     items = get_limit_up_pool(target_date)
@@ -545,6 +674,8 @@ def build_limit_ladder(target_date, prev_date=None):
             broken = [x for x in pool.map(fill_broken, candidates) if x]
         broken.sort(key=lambda x: (-(x.get("prev_boards") or 0), x.get("change_pct") or 0))
 
+    enrich_stock_concepts(items + broken)
+
     first_board_count = sum(1 for x in items if x["consecutive_boards"] <= 1)
     consecutive_count = sum(1 for x in items if x["consecutive_boards"] >= 2)
     max_boards = max((x["consecutive_boards"] for x in items), default=0)
@@ -565,41 +696,55 @@ def build_limit_ladder(target_date, prev_date=None):
 
 
 def build_fund_flow(top_n=12, target_date=None):
-    """行业板块资金流入/流出榜；主源东财主力净额，限流时使用新浪净额备用。"""
+    """概念板块资金流入/流出榜；概念不可用时降级行业，东财限流时使用新浪备用。"""
     source = "eastmoney"
+    scope = "concept"
     inflow = []
     outflow = []
     all_rows = []
 
     try:
-        inflow, outflow = get_sector_fund_rank(top_n)
+        inflow, outflow = get_sector_fund_rank(top_n, scope="concept")
         all_rows = inflow + outflow
         if not inflow or not outflow:
-            raise RuntimeError("东财流入/流出榜单不完整")
+            raise RuntimeError("东财概念流入/流出榜单不完整")
     except Exception as e:
-        print(f"东财直接资金榜失败，尝试全量行业列表: {e}", flush=True)
+        print(f"东财概念资金榜失败，尝试行业板块: {e}", flush=True)
+        scope = "industry"
         try:
-            boards = get_sector_list()
-            valid = [b for b in boards if b.get("main") is not None]
-            if valid:
-                inflow = sorted(valid, key=lambda x: x["main"], reverse=True)[:top_n]
-                outflow = sorted(valid, key=lambda x: x["main"])[:top_n]
-                all_rows = valid
+            inflow, outflow = get_sector_fund_rank(top_n, scope="industry")
+            all_rows = inflow + outflow
+            if not inflow or not outflow:
+                raise RuntimeError("东财行业流入/流出榜单不完整")
         except Exception as e2:
-            print(f"东财行业资金流全量列表异常: {e2}", flush=True)
+            print(f"东财直接行业资金榜失败，尝试全量行业列表: {e2}", flush=True)
+            try:
+                boards = get_sector_list()
+                valid = [b for b in boards if b.get("main") is not None]
+                if valid:
+                    inflow = sorted(valid, key=lambda x: x["main"], reverse=True)[:top_n]
+                    outflow = sorted(valid, key=lambda x: x["main"])[:top_n]
+                    all_rows = valid
+                    for row in all_rows:
+                        row["scope"] = "industry"
+            except Exception as e3:
+                print(f"东财行业资金流全量列表异常: {e3}", flush=True)
 
     if not inflow or not outflow:
-        try:
-            boards = get_sina_sector_flow()
-            valid = [b for b in boards if b.get("main") is not None]
-            if valid:
-                source = "sina"
-                inflow = sorted(valid, key=lambda x: x["main"], reverse=True)[:top_n]
-                outflow = sorted(valid, key=lambda x: x["main"])[:top_n]
-                all_rows = valid
-                print(f"东财行业资金流为空，已切换新浪备用源: {len(valid)} 个板块", flush=True)
-        except Exception as e:
-            print(f"新浪行业资金流备用源失败: {e}", flush=True)
+        for sina_scope in ("concept", "industry"):
+            try:
+                boards = get_sina_sector_flow(scope=sina_scope)
+                valid = [b for b in boards if b.get("main") is not None]
+                if valid:
+                    source = "sina"
+                    scope = sina_scope
+                    inflow = sorted(valid, key=lambda x: x["main"], reverse=True)[:top_n]
+                    outflow = sorted(valid, key=lambda x: x["main"])[:top_n]
+                    all_rows = valid
+                    print(f"东财资金流为空，已切换新浪{sina_scope}备用源: {len(valid)} 个板块", flush=True)
+                    break
+            except Exception as e:
+                print(f"新浪{sina_scope}资金流备用源失败: {e}", flush=True)
 
     max_abs = max([abs(x["main"]) for x in inflow + outflow] + [1])
     for seq in (inflow, outflow):
@@ -610,10 +755,16 @@ def build_fund_flow(top_n=12, target_date=None):
     latest_date = target_date or ""
     if latest_ts:
         latest_date = datetime.datetime.fromtimestamp(latest_ts).date().isoformat()
+    scope_label = "概念板块" if scope == "concept" else "行业板块"
+    metric_label = (
+        f"{scope_label}主力净额" if source == "eastmoney" else f"{scope_label}资金净额"
+    )
     return {
         "trade_date": latest_date,
         "source": source,
-        "metric_label": "行业主力净额" if source == "eastmoney" else "行业资金净额",
+        "scope": scope,
+        "scope_label": scope_label,
+        "metric_label": metric_label,
         "update_time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "inflow": inflow,
         "outflow": outflow,

@@ -81,6 +81,10 @@
         .cal-cell .cal-pct { font-size: 9px; line-height: 1.2; margin-top: 1px; opacity: 0.95; white-space: nowrap; }
         .cal-cell.cal-empty { background: transparent; border-color: transparent; }
         .cal-cell.cal-nodata .cal-day { color: #ccc; font-size: 12px; }
+        .cal-cell.cal-adjacent { opacity: .34; }
+        .cal-cell.cal-adjacent .cal-day { color: #aab2c0; font-size: 12px; }
+        .cal-cell.cal-holiday .cal-fc-mark { color: #98a2b3; font-weight: 800; }
+        .cal-cell.cal-holiday { background: repeating-linear-gradient(135deg, rgba(245,246,248,.55) 0 4px, rgba(255,255,255,.28) 4px 8px); }
         .cal-cell.up2 { background: #c62828; border-color: #c62828; color: #fff; }
         .cal-cell.up1 { background: #ef9a9a; border-color: #ef9a9a; color: #7f0000; }
         .cal-cell.down2 { background: #2e7d32; border-color: #2e7d32; color: #fff; }
@@ -646,24 +650,6 @@
             font-weight: 800;
             color: #344054;
         }
-        .ladder-summary { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 7px; margin-top: 13px; }
-        .summary-chip {
-            min-width: 0;
-            border-radius: 13px;
-            padding: 9px 7px;
-            text-align: center;
-            background: rgba(255,255,255,.38);
-            border: 1px solid rgba(255,255,255,.62);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.58);
-        }
-        .summary-chip b { display: block; font-size: clamp(16px,4.5vw,21px); line-height: 1.1; font-variant-numeric: tabular-nums; }
-        .summary-chip span { display: block; margin-top: 3px; color: #667085; font-size: 10px; white-space: nowrap; }
-        .summary-chip.chip-hot b { color: #d92d20; }
-        .summary-chip.chip-first b { color: #b54708; }
-        .summary-chip.chip-cont b { color: #c11574; }
-        .summary-chip.chip-max b { color: #7a271a; }
-        .summary-chip.chip-broken b { color: #667085; }
-
         .ladder-groups { display: flex; flex-direction: column; gap: 10px; margin-top: 11px; }
         .ladder-tier {
             border-radius: 16px;
@@ -686,12 +672,12 @@
         .tier-badge.first { background: linear-gradient(135deg, #fdb022, #dc6803); box-shadow: 0 7px 15px rgba(220,104,3,.20); }
         .tier-meta { color: #667085; font-size: 11px; font-weight: 700; }
         .tier-count { margin-left: auto; color: #98a2b3; font-size: 11px; font-weight: 800; }
-        .ladder-stocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 7px; }
+        .ladder-stocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(126px, 1fr)); gap: 7px; }
         .ladder-stock {
             position: relative;
             overflow: hidden;
-            border-radius: 13px;
-            padding: 9px 10px 8px;
+            border-radius: 12px;
+            padding: 8px 9px 7px;
             background: rgba(255,255,255,.48);
             border: 1px solid rgba(255,205,201,.58);
             box-shadow: inset 0 1px 0 rgba(255,255,255,.70);
@@ -707,10 +693,20 @@
             pointer-events: none;
         }
         .ls-row1 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-        .ls-name { font-size: 14px; font-weight: 900; color: #202939; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .ls-pct { font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
-        .ls-board { margin-top: 3px; font-size: 11px; font-weight: 900; color: #b42318; }
-        .ls-sub { margin-top: 2px; color: #7a8497; font-size: 9.8px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ls-name { font-size: 13px; font-weight: 900; color: #202939; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ls-pct { font-size: 11.5px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .ls-board { margin-top: 2px; font-size: 10.5px; font-weight: 900; color: #b42318; }
+        .ls-sub { margin-top: 2px; color: #7a8497; font-size: 9.3px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ladder-stock.is-broken {
+            border-style: dashed;
+            border-color: rgba(102,112,133,.30);
+            background: rgba(255,255,255,.30);
+            filter: grayscale(.72);
+            opacity: .58;
+        }
+        .ladder-stock.is-broken .ls-name,
+        .ladder-stock.is-broken .ls-pct { filter: blur(.12px); }
+        .ladder-stock .broken-meta { margin-top: 2px; }
 
         .broken-panel {
             margin-top: 11px;
@@ -794,19 +790,26 @@
             .pager-page { padding: 8px; }
             .pager-inner { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
             .pager-dots { margin-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
-            .ladder-summary { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; }
-            .summary-chip { padding: 7px 3px; border-radius: 10px; }
-            .summary-chip span { font-size: 8.8px; }
-            .ladder-stocks, .broken-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
-            .ladder-tier { padding: 10px 9px; border-radius: 14px; }
+            .ladder-stocks { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 5px; }
+            .ladder-tier { padding: 9px 8px; border-radius: 14px; }
+            .tier-head { gap: 6px; margin-bottom: 7px; }
+            .tier-badge { min-width: 46px; padding: 4px 7px; font-size: 12px; }
+            .tier-meta { font-size: 10px; }
+            .tier-count { font-size: 9.5px; }
+            .ladder-stock { padding: 7px 7px 6px; border-radius: 10px; }
+            .ls-name { font-size: 12px; }
+            .ls-pct { font-size: 10.5px; }
+            .ls-sub { font-size: 8.8px; }
             .flow-grid { grid-template-columns: 1fr; }
             .market-hero-row { flex-direction: column; }
             .ladder-date-select { width: 100%; }
             .pager-dot { padding: 6px 13px; font-size: 11.5px; }
         }
-        @media (max-width: 380px) {
-            .ladder-stocks, .broken-grid { grid-template-columns: 1fr; }
-            .summary-chip b { font-size: 15px; }
+        @media (max-width: 360px) {
+            .ladder-stocks { gap: 4px; }
+            .ladder-stock { padding: 6px 5px; }
+            .ls-name { font-size: 11.5px; }
+            .ls-pct { font-size: 10px; }
         }
     </style>
 </head>
@@ -924,27 +927,18 @@
             </div>
             <select class="ladder-date-select" id="ladderDateSelect" aria-label="选择连板天梯日期"></select>
           </div>
-          <div class="ladder-summary" id="ladderSummary"></div>
         </div>
 
         <div class="ladder-groups" id="ladderGroups">
           <div class="market-empty">连板天梯加载中…</div>
         </div>
 
-        <section class="broken-panel" id="brokenPanel" hidden>
-          <div class="broken-head">
-            <span class="broken-title">断板观察</span>
-            <small>两连板及以上退出天梯，当日虚化留痕</small>
-          </div>
-          <div class="broken-grid" id="brokenGrid"></div>
-        </section>
-
         <div class="flow-grid">
           <section class="card flow-card flow-in">
             <div class="flow-head">
               <div>
-                <h3>主力流入板块</h3>
-                <small>A股行业板块 · 主力净流入</small>
+                <h3>主力流入题材</h3>
+                <small>A股概念板块 · 主力净流入</small>
               </div>
               <span class="flow-unit">亿元</span>
             </div>
@@ -954,8 +948,8 @@
           <section class="card flow-card flow-out">
             <div class="flow-head">
               <div>
-                <h3>主力流出板块</h3>
-                <small>A股行业板块 · 主力净流出</small>
+                <h3>主力流出题材</h3>
+                <small>A股概念板块 · 主力净流出</small>
               </div>
               <span class="flow-unit">亿元</span>
             </div>
@@ -1263,6 +1257,38 @@
             return monday;
         }
 
+        // 沪深北交易所 2027 年休市安排；周末调休上班日 A 股仍按交易所安排休市。
+        const MARKET_HOLIDAY_RANGES = [
+            ['2027-01-01', '2027-01-03'],
+            ['2027-02-05', '2027-02-13'],
+            ['2027-04-03', '2027-04-05'],
+            ['2027-05-01', '2027-05-05'],
+            ['2027-06-09', '2027-06-09'],
+            ['2027-09-15', '2027-09-15'],
+            ['2027-10-01', '2027-10-07']
+        ];
+        const MARKET_HOLIDAYS = (() => {
+            const set = new Set();
+            MARKET_HOLIDAY_RANGES.forEach(([start, end]) => {
+                let cursor = parseDateOnly(start);
+                const last = parseDateOnly(end);
+                while (cursor <= last) {
+                    set.add(formatDateOnly(cursor));
+                    cursor = addCalendarDays(cursor, 1);
+                }
+            });
+            return set;
+        })();
+
+        function isMarketHoliday(dateKey) {
+            return MARKET_HOLIDAYS.has(dateKey);
+        }
+
+        function isTradingCalendarDay(date) {
+            const day = date.getDay();
+            return day >= 1 && day <= 5 && !isMarketHoliday(formatDateOnly(date));
+        }
+
         function clampNumber(value, min, max) {
             return Math.max(min, Math.min(max, value));
         }
@@ -1291,8 +1317,7 @@
             let dates = [];
             const cursor = addCalendarDays(lastDate, 1);
             while (cursor <= weekFriday) {
-                const weekday = cursor.getDay();
-                if (weekday >= 1 && weekday <= 5) dates.push(formatDateOnly(cursor));
+                if (isTradingCalendarDay(cursor)) dates.push(formatDateOnly(cursor));
                 cursor.setDate(cursor.getDate() + 1);
             }
 
@@ -1300,7 +1325,11 @@
             if (!dates.length) {
                 targetMonday = addCalendarDays(targetMonday, 7);
                 weekFriday = addCalendarDays(targetMonday, 4);
-                for (let i = 0; i < 5; i++) dates.push(formatDateOnly(addCalendarDays(targetMonday, i)));
+                const nextCursor = new Date(targetMonday);
+                while (dates.length < 5 && nextCursor <= addCalendarDays(weekFriday, 3)) {
+                    if (isTradingCalendarDay(nextCursor)) dates.push(formatDateOnly(nextCursor));
+                    nextCursor.setDate(nextCursor.getDate() + 1);
+                }
                 periodLabel = targetMonday.getTime() === currentMonday.getTime() ? '本周剩余' : '下周';
             }
 
@@ -1540,9 +1569,31 @@
                             + '<span class="cal-day">' + d + '</span>'
                             + '<span class="cal-fc-mark">' + fcText + '</span>'
                             + '</div>';
+                    } else if (isMarketHoliday(key)) {
+                        bodyHtml += '<div class="cal-cell cal-holiday" title="' + key + ' A股休市">'
+                            + '<span class="cal-day">' + d + '</span>'
+                            + '<span class="cal-fc-mark">休市</span>'
+                            + '</div>';
                     } else {
                         bodyHtml += '<div class="cal-cell cal-nodata"><span class="cal-day">' + d + '</span></div>';
                     }
+                }
+
+                // 月末只补齐到本周末尾；相邻月份日期弱化显示，不单独生成月份卡片或预测。
+                const leadingCount = firstDow;
+                const trailingCount = (7 - (leadingCount + daysInMonth) % 7) % 7;
+                for (let i = 1; i <= trailingCount; i++) {
+                    const adjacentDate = new Date(y, m - 1, daysInMonth + i);
+                    const adjacentKey = formatDateOnly(adjacentDate);
+                    const adjacentDay = adjacentDate.getDate();
+                    const holidayMark = isMarketHoliday(adjacentKey)
+                        ? '<span class="cal-fc-mark">休市</span>'
+                        : '';
+                    bodyHtml += '<div class="cal-cell cal-adjacent' + (holidayMark ? ' cal-holiday' : '')
+                        + '" title="' + adjacentKey + (holidayMark ? ' A股休市' : ' 相邻月份日期') + '">'
+                        + '<span class="cal-day">' + adjacentDay + '</span>'
+                        + holidayMark
+                        + '</div>';
                 }
 
                 const isLatest = ym === monthKeys[0];
@@ -2110,107 +2161,97 @@
             return parts.length === 3 ? `${Number(parts[1])}.${Number(parts[2])}` : dateStr;
         }
 
-        function renderLadderSummary(summary) {
-            const box = document.getElementById('ladderSummary');
-            if (!box) return;
-            const s = summary || {};
-            const chips = [
-                ['', s.limit_up_count ?? '--', '涨停'],
-                ['chip-first', s.first_board_count ?? '--', '首板'],
-                ['chip-cont', s.consecutive_count ?? '--', '连板'],
-                ['chip-max', s.max_boards ? `${s.max_boards}板` : '--', '最高'],
-                ['chip-broken', s.broken_count ?? '--', '断板']
-            ];
-            box.innerHTML = chips.map(([cls, value, label]) => `
-                <div class="summary-chip ${cls}">
-                    <b>${escapeHtml(String(value))}</b>
-                    <span>${escapeHtml(label)}</span>
-                </div>
-            `).join('');
+        function stockCategoryText(item) {
+            if (!item) return '';
+            if (item.concept_text) return item.concept_text;
+            if (Array.isArray(item.concepts) && item.concepts.length) return item.concepts.slice(0, 2).join(' / ');
+            return item.industry || '';
         }
 
-        function ladderStockCard(item, index) {
+        function ladderStockCard(item, index, state = 'active') {
             const pctClass = signClass(item.change_pct);
-            const boardText = item.consecutive_boards > 1
-                ? `${item.consecutive_boards}连板`
-                : '首板';
-            const spanText = item.span_days && item.span_boards &&
-                (item.span_days !== item.span_boards || item.consecutive_boards !== item.span_boards)
-                ? `${item.span_days}天${item.span_boards}板`
-                : boardText;
+            const category = stockCategoryText(item);
             const sealTime = formatSealTime(item.last_seal_time || item.first_seal_time);
-            const subParts = [item.industry, sealTime ? `封板 ${sealTime}` : '', item.open_count ? `炸板${item.open_count}次` : '']
+
+            if (state === 'broken') {
+                return `
+                    <article class="ladder-stock is-broken" style="animation-delay:${Math.min(index * 28, 360)}ms">
+                        <div class="ls-row1">
+                            <span class="ls-name">${escapeHtml(item.name || item.code)}</span>
+                            <span class="ls-pct ${pctClass}">${signText(item.change_pct)}%</span>
+                        </div>
+                        <div class="broken-meta"><span class="broken-stamp">今日退出</span></div>
+                        <div class="ls-sub">${escapeHtml(category || item.code || '')}</div>
+                    </article>
+                `;
+            }
+
+            const consecutive = Number(item.consecutive_boards || 1);
+            const spanText = item.span_days && item.span_boards &&
+                (Number(item.span_days) !== Number(item.span_boards) || Number(item.span_boards) !== consecutive)
+                ? `${item.span_days}天${item.span_boards}板`
+                : '';
+            const subParts = [category, sealTime ? `封${sealTime}` : '', item.open_count ? `炸${item.open_count}` : '']
                 .filter(Boolean);
             return `
-                <article class="ladder-stock" style="animation-delay:${Math.min(index * 35, 420)}ms">
+                <article class="ladder-stock" style="animation-delay:${Math.min(index * 30, 360)}ms">
                     <div class="ls-row1">
                         <span class="ls-name">${escapeHtml(item.name || item.code)}</span>
                         <span class="ls-pct ${pctClass}">${signText(item.change_pct)}%</span>
                     </div>
-                    <div class="ls-board">${escapeHtml(spanText)}</div>
+                    ${spanText ? `<div class="ls-board">${escapeHtml(spanText)}</div>` : ''}
                     <div class="ls-sub">${escapeHtml(subParts.join(' · ') || item.code)}</div>
                 </article>
             `;
         }
 
-        function renderBrokenLadder(broken) {
-            const panel = document.getElementById('brokenPanel');
-            const grid = document.getElementById('brokenGrid');
-            if (!panel || !grid) return;
-            const list = Array.isArray(broken) ? broken : [];
-            panel.hidden = list.length === 0;
-            grid.innerHTML = list.map((item, index) => `
-                <article class="broken-stock" style="animation-delay:${Math.min(index * 30, 360)}ms">
-                    <div class="ls-row1">
-                        <span class="ls-name">${escapeHtml(item.name || item.code)}</span>
-                        <span class="ls-pct ${signClass(item.change_pct)}">${signText(item.change_pct)}%</span>
-                    </div>
-                    <div class="broken-meta">
-                        <span class="broken-prev">前高 ${Number(item.prev_boards || 0)} 连板</span>
-                        <span class="broken-stamp">退出天梯</span>
-                    </div>
-                    <div class="ls-sub">${escapeHtml(item.industry || item.code || '')}</div>
-                </article>
-            `).join('');
-        }
-
         function renderLadder(ladder) {
             const groupsBox = document.getElementById('ladderGroups');
             if (!groupsBox) return;
-            if (!ladder || !Array.isArray(ladder.items) || ladder.items.length === 0) {
-                renderLadderSummary(ladder && ladder.summary);
-                renderBrokenLadder([]);
+            const items = ladder && Array.isArray(ladder.items) ? ladder.items : [];
+            const broken = ladder && Array.isArray(ladder.broken) ? ladder.broken : [];
+            if (!ladder || (items.length === 0 && broken.length === 0)) {
                 groupsBox.innerHTML = '<div class="market-empty">该日期暂无涨停天梯数据</div>';
                 return;
             }
 
-            renderLadderSummary(ladder.summary);
             const groups = ladder.groups || {};
-            const boardKeys = Object.keys(groups)
-                .map(Number)
-                .filter(n => !Number.isNaN(n))
-                .sort((a, b) => b - a);
+            const brokenByBoard = {};
+            broken.forEach(item => {
+                const board = Number(item.prev_boards || 0);
+                if (board >= 2) {
+                    (brokenByBoard[String(board)] = brokenByBoard[String(board)] || []).push(item);
+                }
+            });
 
-            groupsBox.innerHTML = boardKeys.map(board => {
+            const boardKeys = new Set([
+                ...Object.keys(groups).map(Number).filter(n => !Number.isNaN(n)),
+                ...Object.keys(brokenByBoard).map(Number).filter(n => !Number.isNaN(n))
+            ]);
+            const sortedBoards = [...boardKeys].sort((a, b) => b - a);
+
+            groupsBox.innerHTML = sortedBoards.map(board => {
                 const rows = groups[String(board)] || [];
+                const brokenRows = brokenByBoard[String(board)] || [];
                 const isFirst = board <= 1;
-                const meta = isFirst
-                    ? `今日首板 · ${rows.length}只`
-                    : `${board}连板梯队 · ${rows.length}只`;
+                const meta = isFirst ? '今日首板' : `${board}连板梯队`;
+                const countText = brokenRows.length
+                    ? `${rows.length}在板 · ${brokenRows.length}退出`
+                    : `${rows.length}只`;
                 return `
                     <section class="ladder-tier">
                         <div class="tier-head">
                             <span class="tier-badge ${isFirst ? 'first' : ''}">${isFirst ? '首板' : `${board}板`}</span>
                             <span class="tier-meta">${escapeHtml(meta)}</span>
-                            <span class="tier-count">${rows.length}只</span>
+                            <span class="tier-count">${escapeHtml(countText)}</span>
                         </div>
                         <div class="ladder-stocks">
-                            ${rows.map((item, i) => ladderStockCard(item, i)).join('')}
+                            ${rows.map((item, i) => ladderStockCard(item, i, 'active')).join('')}
+                            ${brokenRows.map((item, i) => ladderStockCard(item, rows.length + i, 'broken')).join('')}
                         </div>
                     </section>
                 `;
             }).join('');
-            renderBrokenLadder(ladder.broken);
         }
 
         function flowRow(item, index, type) {
@@ -2252,10 +2293,14 @@
             outBox.innerHTML = outflow.length
                 ? outflow.map((x, i) => flowRow(x, i, 'out')).join('')
                 : '<div class="market-empty">暂无流出数据</div>';
-            if (flow && flow.trade_date) {
-                const metric = flow.metric_label || '行业主力净额';
+            if (flow) {
+                const metric = flow.metric_label || '';
+                const scopeLabel = flow.scope_label
+                    || (metric.includes('行业') ? '行业板块' : '概念板块');
+                const metricText = metric || `${scopeLabel}主力净额`;
+                const dateLabel = flow.trade_date ? `${ladderDateLabel(flow.trade_date)} ` : '';
                 document.querySelectorAll('.flow-head small').forEach(el => {
-                    el.textContent = `A股行业板块 · ${ladderDateLabel(flow.trade_date)} ${metric}`;
+                    el.textContent = `A股${scopeLabel} · ${dateLabel}${metricText}`;
                 });
             }
         }
