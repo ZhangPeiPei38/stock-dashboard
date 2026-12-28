@@ -503,9 +503,302 @@
                 backdrop-filter: blur(16px) saturate(170%);
             }
         }
+        /* ===== 双页弹性滑动框架 ===== */
+        html, body { height: 100%; }
+        body {
+            padding: 0 !important;
+            overflow: hidden;
+        }
+        .app-pager {
+            display: flex;
+            width: 200%;
+            height: 100dvh;
+            transform: translate3d(0, 0, 0);
+            transition: transform .62s cubic-bezier(.34, 1.48, .52, 1);
+            will-change: transform;
+        }
+        .app-pager.is-dragging { transition: none; }
+        .pager-page {
+            width: 50%;
+            height: 100dvh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            padding: 12px;
+            scrollbar-width: none;
+        }
+        .pager-page::-webkit-scrollbar { display: none; }
+        .pager-inner {
+            max-width: 1080px;
+            margin: 0 auto;
+            padding-bottom: 82px;
+        }
+        .pager-dots {
+            position: fixed;
+            left: 50%;
+            bottom: max(12px, env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            z-index: 80;
+            display: flex;
+            gap: 4px;
+            padding: 5px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.52);
+            border: 1px solid rgba(255,255,255,.72);
+            box-shadow: 0 10px 28px rgba(35,48,86,.16), inset 0 1px 0 rgba(255,255,255,.75);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            backdrop-filter: blur(20px) saturate(180%);
+        }
+        .pager-dot {
+            border: 0;
+            border-radius: 999px;
+            padding: 7px 15px;
+            background: transparent;
+            color: #667085;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: color .25s, background .35s cubic-bezier(.34,1.56,.64,1), transform .25s;
+        }
+        .pager-dot.active {
+            color: #fff;
+            background: linear-gradient(135deg, rgba(229,57,53,.94), rgba(198,40,40,.94));
+            box-shadow: 0 6px 14px rgba(198,40,40,.24);
+            transform: scale(1.04);
+        }
+        .page-entry-card {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            border-radius: 16px;
+            padding: 15px 16px;
+            margin-bottom: 12px;
+            color: #263044;
+            cursor: pointer;
+            background: rgba(255,255,255,.48);
+            border: 1px solid rgba(255,255,255,.70);
+            box-shadow: 0 12px 34px rgba(35,48,86,.12), inset 0 1px 0 rgba(255,255,255,.72);
+            -webkit-backdrop-filter: blur(20px) saturate(175%);
+            backdrop-filter: blur(20px) saturate(175%);
+            transition: transform .28s cubic-bezier(.34,1.56,.64,1), box-shadow .28s;
+        }
+        .page-entry-card:active { transform: scale(.985); }
+        .page-entry-icon {
+            width: 42px; height: 42px; flex: 0 0 42px;
+            display: grid; place-items: center;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(255,138,128,.82), rgba(229,57,53,.88));
+            box-shadow: 0 8px 18px rgba(229,57,53,.24);
+            font-size: 21px;
+        }
+        .page-entry-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+        .page-entry-text b { font-size: 15px; }
+        .page-entry-text small { color: #667085; font-size: 11.5px; }
+        .page-entry-arrow {
+            font-size: 22px; font-weight: 900; color: #e53935;
+            transition: transform .28s cubic-bezier(.34,1.56,.64,1);
+        }
+        .page-entry-card:hover .page-entry-arrow { transform: translateX(5px); }
+
+        /* ===== 第二页：市场情绪 ===== */
+        .market-back {
+            border: 1px solid rgba(255,255,255,.70);
+            background: rgba(255,255,255,.46);
+            color: #475467;
+            border-radius: 999px;
+            padding: 8px 13px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            -webkit-backdrop-filter: blur(16px) saturate(170%);
+            backdrop-filter: blur(16px) saturate(170%);
+            transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+        }
+        .market-back:active { transform: scale(.96); }
+        .market-hero-card { padding: 15px 15px 13px; }
+        .market-hero-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .market-eyebrow { font-size: 10.5px; letter-spacing: .08em; color: #8a94a6; font-weight: 800; margin-bottom: 4px; }
+        .market-title { font-size: clamp(19px, 5vw, 24px); line-height: 1.15; letter-spacing: -.5px; color: #202939; }
+        .ladder-date-select {
+            flex: 0 0 auto;
+            min-width: 118px;
+            border-radius: 11px;
+            padding: 8px 28px 8px 11px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #344054;
+        }
+        .ladder-summary { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 7px; margin-top: 13px; }
+        .summary-chip {
+            min-width: 0;
+            border-radius: 13px;
+            padding: 9px 7px;
+            text-align: center;
+            background: rgba(255,255,255,.38);
+            border: 1px solid rgba(255,255,255,.62);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.58);
+        }
+        .summary-chip b { display: block; font-size: clamp(16px,4.5vw,21px); line-height: 1.1; font-variant-numeric: tabular-nums; }
+        .summary-chip span { display: block; margin-top: 3px; color: #667085; font-size: 10px; white-space: nowrap; }
+        .summary-chip.chip-hot b { color: #d92d20; }
+        .summary-chip.chip-first b { color: #b54708; }
+        .summary-chip.chip-cont b { color: #c11574; }
+        .summary-chip.chip-max b { color: #7a271a; }
+        .summary-chip.chip-broken b { color: #667085; }
+
+        .ladder-groups { display: flex; flex-direction: column; gap: 10px; margin-top: 11px; }
+        .ladder-tier {
+            border-radius: 16px;
+            padding: 12px;
+            background: rgba(255,255,255,.43);
+            border: 1px solid rgba(255,255,255,.68);
+            box-shadow: 0 10px 28px rgba(35,48,86,.10), inset 0 1px 0 rgba(255,255,255,.68);
+            -webkit-backdrop-filter: blur(18px) saturate(175%);
+            backdrop-filter: blur(18px) saturate(175%);
+            animation: springIn .56s cubic-bezier(.34,1.56,.64,1) both;
+        }
+        .tier-head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+        .tier-badge {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 58px; padding: 5px 9px; border-radius: 10px;
+            color: #fff; font-size: 13px; font-weight: 900;
+            background: linear-gradient(135deg, #f97066, #d92d20);
+            box-shadow: 0 7px 15px rgba(217,45,32,.22);
+        }
+        .tier-badge.first { background: linear-gradient(135deg, #fdb022, #dc6803); box-shadow: 0 7px 15px rgba(220,104,3,.20); }
+        .tier-meta { color: #667085; font-size: 11px; font-weight: 700; }
+        .tier-count { margin-left: auto; color: #98a2b3; font-size: 11px; font-weight: 800; }
+        .ladder-stocks { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 7px; }
+        .ladder-stock {
+            position: relative;
+            overflow: hidden;
+            border-radius: 13px;
+            padding: 9px 10px 8px;
+            background: rgba(255,255,255,.48);
+            border: 1px solid rgba(255,205,201,.58);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.70);
+            transition: transform .22s cubic-bezier(.34,1.56,.64,1);
+        }
+        .ladder-stock:active { transform: scale(.97); }
+        .ladder-stock::after {
+            content: "";
+            position: absolute; inset: 0;
+            background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.34) 45%, transparent 70%);
+            transform: translateX(-120%);
+            animation: cardShine 3.8s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .ls-row1 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+        .ls-name { font-size: 14px; font-weight: 900; color: #202939; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ls-pct { font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
+        .ls-board { margin-top: 3px; font-size: 11px; font-weight: 900; color: #b42318; }
+        .ls-sub { margin-top: 2px; color: #7a8497; font-size: 9.8px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .broken-panel {
+            margin-top: 11px;
+            border-radius: 16px;
+            padding: 12px;
+            background: rgba(244,246,248,.42);
+            border: 1px dashed rgba(102,112,133,.34);
+            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            backdrop-filter: blur(16px) saturate(150%);
+        }
+        .broken-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
+        .broken-title { font-size: 14px; font-weight: 900; color: #475467; }
+        .broken-head small { color: #98a2b3; font-size: 10.5px; }
+        .broken-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px,1fr)); gap: 7px; }
+        .broken-stock {
+            position: relative;
+            border-radius: 13px;
+            padding: 9px 10px;
+            background: rgba(255,255,255,.34);
+            border: 1px solid rgba(152,162,179,.28);
+            filter: grayscale(.78) blur(.28px);
+            opacity: .62;
+        }
+        .broken-stock .ls-name, .broken-stock .ls-pct { filter: blur(.15px); }
+        .broken-meta { display: flex; align-items: center; gap: 6px; margin-top: 3px; }
+        .broken-stamp {
+            display: inline-flex; align-items: center;
+            font-size: 8.5px; font-weight: 900; letter-spacing: .04em;
+            color: #667085; border: 1px solid rgba(102,112,133,.35);
+            border-radius: 999px; padding: 1px 5px;
+            background: rgba(255,255,255,.28);
+        }
+        .broken-prev { font-size: 11px; font-weight: 900; color: #667085; }
+
+        .flow-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 11px; }
+        .flow-card { padding: 13px 12px; margin-bottom: 0; }
+        .flow-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .flow-head h3 { font-size: 15px; font-weight: 900; color: #202939; }
+        .flow-head small { display: block; margin-top: 3px; color: #7a8497; font-size: 10px; }
+        .flow-unit { color: #98a2b3; font-size: 10px; font-weight: 800; padding-top: 3px; }
+        .flow-list { display: flex; flex-direction: column; gap: 9px; }
+        .flow-row { animation: springIn .52s cubic-bezier(.34,1.56,.64,1) both; }
+        .flow-main { display: grid; grid-template-columns: 20px minmax(0,1fr) auto; align-items: center; gap: 7px; margin-bottom: 5px; }
+        .flow-rank {
+            width: 19px; height: 19px; border-radius: 7px; display: grid; place-items: center;
+            font-size: 10px; font-weight: 900; color: #667085; background: rgba(255,255,255,.52);
+        }
+        .flow-row.top3 .flow-rank { color: #fff; background: linear-gradient(135deg,#f97066,#d92d20); }
+        .flow-out .flow-row.top3 .flow-rank { background: linear-gradient(135deg,#66c285,#2e7d32); }
+        .flow-name { min-width: 0; }
+        .flow-name b { display: block; font-size: 12.5px; color: #202939; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .flow-name small { display: block; margin-top: 1px; color: #8a94a6; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .flow-value { font-size: 12.5px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .flow-track { height: 7px; border-radius: 999px; overflow: hidden; background: rgba(120,130,150,.12); }
+        .flow-bar {
+            position: relative; height: 100%; border-radius: inherit; width: 0;
+            animation: barGrow .72s cubic-bezier(.22,1,.36,1) forwards;
+            overflow: hidden;
+        }
+        .flow-in .flow-bar { background: linear-gradient(90deg, rgba(249,112,102,.72), #d92d20); }
+        .flow-out .flow-bar { background: linear-gradient(90deg, rgba(102,194,133,.72), #2e7d32); }
+        .flow-bar::after {
+            content: ""; position: absolute; inset: 0;
+            background: linear-gradient(100deg, transparent, rgba(255,255,255,.42), transparent);
+            transform: translateX(-100%);
+            animation: barShimmer 2.8s ease-in-out infinite;
+        }
+        .market-empty {
+            padding: 24px 14px; text-align: center; color: #8a94a6; font-size: 12.5px;
+            border-radius: 16px; background: rgba(255,255,255,.34); border: 1px dashed rgba(152,162,179,.32);
+        }
+        @keyframes springIn {
+            from { opacity: 0; transform: translateY(14px) scale(.965); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes barGrow { from { width: 0; } }
+        @keyframes barShimmer { 0%,55% { transform: translateX(-110%); } 100% { transform: translateX(110%); } }
+        @keyframes cardShine { 0%,62% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+        @media (max-width: 768px) {
+            .pager-page { padding: 8px; }
+            .pager-inner { padding-bottom: 76px; }
+            .ladder-summary { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; }
+            .summary-chip { padding: 7px 3px; border-radius: 10px; }
+            .summary-chip span { font-size: 8.8px; }
+            .ladder-stocks, .broken-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
+            .ladder-tier { padding: 10px 9px; border-radius: 14px; }
+            .flow-grid { grid-template-columns: 1fr; }
+            .market-hero-row { flex-direction: column; }
+            .ladder-date-select { width: 100%; }
+            .pager-dot { padding: 6px 13px; font-size: 11.5px; }
+        }
+        @media (max-width: 380px) {
+            .ladder-stocks, .broken-grid { grid-template-columns: 1fr; }
+            .summary-chip b { font-size: 15px; }
+        }
     </style>
 </head>
 <body>
+  <main class="app-pager" id="appPager">
+    <section class="pager-page pager-home" id="homePage">
+      <div class="pager-inner">
     <!-- 大盘指数板块 -->
     <div class="card">
         <div class="title">沪深大盘</div>
@@ -592,6 +885,76 @@
             </section>
         </div>
     </div>
+
+    <button class="page-entry-card" id="goMarketBtn" type="button" aria-label="进入市场情绪第二页">
+        <span class="page-entry-icon">🔥</span>
+        <span class="page-entry-text">
+            <b>市场情绪第二页</b>
+            <small>连板天梯 · 断板观察 · 板块资金流向</small>
+        </span>
+        <span class="page-entry-arrow">→</span>
+    </button>
+      </div>
+    </section>
+
+    <section class="pager-page pager-market" id="marketPage">
+      <div class="pager-inner">
+        <button class="market-back" id="backHomeBtn" type="button">← 返回自选看板</button>
+
+        <div class="card market-hero-card">
+          <div class="market-hero-row">
+            <div>
+              <div class="market-eyebrow">A股市场情绪 · 收盘复盘</div>
+              <h2 class="market-title">连板天梯与资金流向</h2>
+            </div>
+            <select class="ladder-date-select" id="ladderDateSelect" aria-label="选择连板天梯日期"></select>
+          </div>
+          <div class="ladder-summary" id="ladderSummary"></div>
+        </div>
+
+        <div class="ladder-groups" id="ladderGroups">
+          <div class="market-empty">连板天梯加载中…</div>
+        </div>
+
+        <section class="broken-panel" id="brokenPanel" hidden>
+          <div class="broken-head">
+            <span class="broken-title">断板观察</span>
+            <small>两连板及以上退出天梯，当日虚化留痕</small>
+          </div>
+          <div class="broken-grid" id="brokenGrid"></div>
+        </section>
+
+        <div class="flow-grid">
+          <section class="card flow-card flow-in">
+            <div class="flow-head">
+              <div>
+                <h3>主力流入板块</h3>
+                <small>A股行业板块 · 主力净流入</small>
+              </div>
+              <span class="flow-unit">亿元</span>
+            </div>
+            <div class="flow-list" id="inflowList"></div>
+          </section>
+
+          <section class="card flow-card flow-out">
+            <div class="flow-head">
+              <div>
+                <h3>主力流出板块</h3>
+                <small>A股行业板块 · 主力净流出</small>
+              </div>
+              <span class="flow-unit">亿元</span>
+            </div>
+            <div class="flow-list" id="outflowList"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="pager-dots" role="tablist" aria-label="页面切换">
+    <button class="pager-dot active" type="button" data-page="0" aria-label="第一页：自选看板">自选</button>
+    <button class="pager-dot" type="button" data-page="1" aria-label="第二页：市场情绪">市场</button>
+  </div>
 
     <script>
         // 自选股配置（与 get_data.py 保持一致，已删除高乐股份并按代码去重）
@@ -725,6 +1088,7 @@
                 renderCalendar();
                 setupRankedTabs();
                 initLhbDeck(allData.dragon_tiger);
+                initMarketPage(allData.market || null);
             } catch (e) {
                 console.error('加载数据失败:', e);
                 document.getElementById('stockTable').innerHTML =
@@ -1715,9 +2079,346 @@
             onLhbDateChange();
         }
 
+        // ============ 第二页：连板天梯 + 资金流向 ============
+        let marketHistoryCache = {};
+        let marketDateReady = false;
+        let marketCurrentDate = '';
+
+        function formatSealTime(value) {
+            const t = String(value || '');
+            return /^\d{6}$/.test(t) ? `${t.slice(0, 2)}:${t.slice(2, 4)}` : '';
+        }
+
+        function ladderDateLabel(dateStr) {
+            if (!dateStr) return '';
+            const parts = String(dateStr).split('-');
+            return parts.length === 3 ? `${Number(parts[1])}.${Number(parts[2])}` : dateStr;
+        }
+
+        function renderLadderSummary(summary) {
+            const box = document.getElementById('ladderSummary');
+            if (!box) return;
+            const s = summary || {};
+            const chips = [
+                ['', s.limit_up_count ?? '--', '涨停'],
+                ['chip-first', s.first_board_count ?? '--', '首板'],
+                ['chip-cont', s.consecutive_count ?? '--', '连板'],
+                ['chip-max', s.max_boards ? `${s.max_boards}板` : '--', '最高'],
+                ['chip-broken', s.broken_count ?? '--', '断板']
+            ];
+            box.innerHTML = chips.map(([cls, value, label]) => `
+                <div class="summary-chip ${cls}">
+                    <b>${escapeHtml(String(value))}</b>
+                    <span>${escapeHtml(label)}</span>
+                </div>
+            `).join('');
+        }
+
+        function ladderStockCard(item, index) {
+            const pctClass = signClass(item.change_pct);
+            const boardText = item.consecutive_boards > 1
+                ? `${item.consecutive_boards}连板`
+                : '首板';
+            const spanText = item.span_days && item.span_boards &&
+                (item.span_days !== item.span_boards || item.consecutive_boards !== item.span_boards)
+                ? `${item.span_days}天${item.span_boards}板`
+                : boardText;
+            const sealTime = formatSealTime(item.last_seal_time || item.first_seal_time);
+            const subParts = [item.industry, sealTime ? `封板 ${sealTime}` : '', item.open_count ? `炸板${item.open_count}次` : '']
+                .filter(Boolean);
+            return `
+                <article class="ladder-stock" style="animation-delay:${Math.min(index * 35, 420)}ms">
+                    <div class="ls-row1">
+                        <span class="ls-name">${escapeHtml(item.name || item.code)}</span>
+                        <span class="ls-pct ${pctClass}">${signText(item.change_pct)}%</span>
+                    </div>
+                    <div class="ls-board">${escapeHtml(spanText)}</div>
+                    <div class="ls-sub">${escapeHtml(subParts.join(' · ') || item.code)}</div>
+                </article>
+            `;
+        }
+
+        function renderBrokenLadder(broken) {
+            const panel = document.getElementById('brokenPanel');
+            const grid = document.getElementById('brokenGrid');
+            if (!panel || !grid) return;
+            const list = Array.isArray(broken) ? broken : [];
+            panel.hidden = list.length === 0;
+            grid.innerHTML = list.map((item, index) => `
+                <article class="broken-stock" style="animation-delay:${Math.min(index * 30, 360)}ms">
+                    <div class="ls-row1">
+                        <span class="ls-name">${escapeHtml(item.name || item.code)}</span>
+                        <span class="ls-pct ${signClass(item.change_pct)}">${signText(item.change_pct)}%</span>
+                    </div>
+                    <div class="broken-meta">
+                        <span class="broken-prev">前高 ${Number(item.prev_boards || 0)} 连板</span>
+                        <span class="broken-stamp">退出天梯</span>
+                    </div>
+                    <div class="ls-sub">${escapeHtml(item.industry || item.code || '')}</div>
+                </article>
+            `).join('');
+        }
+
+        function renderLadder(ladder) {
+            const groupsBox = document.getElementById('ladderGroups');
+            if (!groupsBox) return;
+            if (!ladder || !Array.isArray(ladder.items) || ladder.items.length === 0) {
+                renderLadderSummary(ladder && ladder.summary);
+                renderBrokenLadder([]);
+                groupsBox.innerHTML = '<div class="market-empty">该日期暂无涨停天梯数据</div>';
+                return;
+            }
+
+            renderLadderSummary(ladder.summary);
+            const groups = ladder.groups || {};
+            const boardKeys = Object.keys(groups)
+                .map(Number)
+                .filter(n => !Number.isNaN(n))
+                .sort((a, b) => b - a);
+
+            groupsBox.innerHTML = boardKeys.map(board => {
+                const rows = groups[String(board)] || [];
+                const isFirst = board <= 1;
+                const meta = isFirst
+                    ? `今日首板 · ${rows.length}只`
+                    : `${board}连板梯队 · ${rows.length}只`;
+                return `
+                    <section class="ladder-tier">
+                        <div class="tier-head">
+                            <span class="tier-badge ${isFirst ? 'first' : ''}">${isFirst ? '首板' : `${board}板`}</span>
+                            <span class="tier-meta">${escapeHtml(meta)}</span>
+                            <span class="tier-count">${rows.length}只</span>
+                        </div>
+                        <div class="ladder-stocks">
+                            ${rows.map((item, i) => ladderStockCard(item, i)).join('')}
+                        </div>
+                    </section>
+                `;
+            }).join('');
+            renderBrokenLadder(ladder.broken);
+        }
+
+        function flowRow(item, index, type) {
+            const value = Number(item.main || 0);
+            const pct = item.pct;
+            const mainPct = item.main_pct;
+            const sub = [
+                pct === null || pct === undefined || Number.isNaN(pct) ? '' : `${signText(pct)}%`,
+                mainPct === null || mainPct === undefined || Number.isNaN(mainPct) ? '' : `净占比${signText(mainPct)}%`
+            ].filter(Boolean).join(' · ');
+            return `
+                <div class="flow-row ${index < 3 ? 'top3' : ''}" style="animation-delay:${Math.min(index * 42, 420)}ms">
+                    <div class="flow-main">
+                        <span class="flow-rank">${index + 1}</span>
+                        <span class="flow-name">
+                            <b>${escapeHtml(item.name || item.code)}</b>
+                            <small>${escapeHtml(sub || item.code || '')}</small>
+                        </span>
+                        <strong class="flow-value ${type === 'in' ? 'up' : 'down'}">
+                            ${type === 'in' ? '+' : ''}${yi(value)}亿
+                        </strong>
+                    </div>
+                    <div class="flow-track">
+                        <i class="flow-bar" style="width:${Number(item.bar_width || 12)}%"></i>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderFundFlow(flow) {
+            const inBox = document.getElementById('inflowList');
+            const outBox = document.getElementById('outflowList');
+            if (!inBox || !outBox) return;
+            const inflow = (flow && flow.inflow) || [];
+            const outflow = (flow && flow.outflow) || [];
+            inBox.innerHTML = inflow.length
+                ? inflow.map((x, i) => flowRow(x, i, 'in')).join('')
+                : '<div class="market-empty">暂无流入数据</div>';
+            outBox.innerHTML = outflow.length
+                ? outflow.map((x, i) => flowRow(x, i, 'out')).join('')
+                : '<div class="market-empty">暂无流出数据</div>';
+            if (flow && flow.trade_date) {
+                const metric = flow.metric_label || '行业主力净额';
+                document.querySelectorAll('.flow-head small').forEach(el => {
+                    el.textContent = `A股行业板块 · ${ladderDateLabel(flow.trade_date)} ${metric}`;
+                });
+            }
+        }
+
+        async function onLadderDateChange() {
+            const select = document.getElementById('ladderDateSelect');
+            if (!select) return;
+            const date = select.value;
+            marketCurrentDate = date;
+            if (marketHistoryCache[date]) {
+                renderLadder(marketHistoryCache[date].ladder || marketHistoryCache[date]);
+                return;
+            }
+            const groupsBox = document.getElementById('ladderGroups');
+            if (groupsBox) groupsBox.innerHTML = '<div class="market-empty">历史天梯加载中…</div>';
+            try {
+                const res = await fetch(`market-history/${date}.json?_=${Date.now()}`);
+                if (!res.ok) throw new Error('history missing');
+                const snapshot = await res.json();
+                marketHistoryCache[date] = snapshot;
+                if (select.value === date) renderLadder(snapshot.ladder || snapshot);
+            } catch (e) {
+                if (select.value === date) {
+                    renderLadder(null);
+                }
+            }
+        }
+
+        async function initMarketPage(market) {
+            if (market && market.fund_flow) renderFundFlow(market.fund_flow);
+            if (market && market.ladder && market.ladder.trade_date) {
+                const date = market.ladder.trade_date;
+                marketHistoryCache[date] = { ladder: market.ladder };
+                marketCurrentDate = date;
+            }
+
+            const select = document.getElementById('ladderDateSelect');
+            if (!select || marketDateReady) {
+                if (marketCurrentDate && select && select.value !== marketCurrentDate) {
+                    select.value = marketCurrentDate;
+                    renderLadder(marketHistoryCache[marketCurrentDate].ladder);
+                }
+                return;
+            }
+
+            let dates = [];
+            try {
+                const res = await fetch(`market-history/index.json?_=${Date.now()}`);
+                if (res.ok) {
+                    const index = await res.json();
+                    dates = Array.isArray(index.dates) ? index.dates : [];
+                }
+            } catch (e) {
+                dates = [];
+            }
+            if (marketCurrentDate && !dates.includes(marketCurrentDate)) dates.unshift(marketCurrentDate);
+            dates = [...new Set(dates)].sort((a, b) => b.localeCompare(a)).slice(0, 7);
+
+            select.innerHTML = dates.map(date =>
+                `<option value="${escapeHtml(date)}">${ladderDateLabel(date)}</option>`
+            ).join('');
+            if (marketCurrentDate && dates.includes(marketCurrentDate)) select.value = marketCurrentDate;
+            select.addEventListener('change', onLadderDateChange);
+            marketDateReady = true;
+
+            if (select.value) {
+                if (marketHistoryCache[select.value]) {
+                    renderLadder(marketHistoryCache[select.value].ladder);
+                } else {
+                    onLadderDateChange();
+                }
+            } else {
+                renderLadder(null);
+            }
+        }
+
+        function initAppPager() {
+            const pager = document.getElementById('appPager');
+            const dots = Array.from(document.querySelectorAll('.pager-dot'));
+            const goBtn = document.getElementById('goMarketBtn');
+            const backBtn = document.getElementById('backHomeBtn');
+            if (!pager || pager.dataset.ready === '1') return;
+
+            let pageIndex = 0;
+            let startX = 0;
+            let startY = 0;
+            let deltaX = 0;
+            let axisLock = null;
+            let dragging = false;
+            let startTime = 0;
+            let suppressClick = false;
+
+            function applyTransform(offset = 0, animate = true) {
+                pager.classList.toggle('is-dragging', !animate);
+                const width = window.innerWidth;
+                pager.style.transform = `translate3d(${-pageIndex * width + offset}px,0,0)`;
+            }
+
+            function setPage(next, animate = true) {
+                pageIndex = Math.max(0, Math.min(1, next));
+                applyTransform(0, animate);
+                dots.forEach((dot, i) => dot.classList.toggle('active', i === pageIndex));
+                if (pageIndex === 0 && klineChart) {
+                    setTimeout(() => klineChart.resize(), 80);
+                }
+            }
+
+            dots.forEach(dot => dot.addEventListener('click', () => setPage(Number(dot.dataset.page || 0))));
+            if (goBtn) goBtn.addEventListener('click', () => setPage(1));
+            if (backBtn) backBtn.addEventListener('click', () => setPage(0));
+
+            pager.addEventListener('touchstart', event => {
+                if (event.touches.length !== 1) return;
+                const touch = event.touches[0];
+                startX = touch.clientX;
+                startY = touch.clientY;
+                deltaX = 0;
+                axisLock = null;
+                dragging = false;
+                startTime = Date.now();
+            }, { passive: true });
+
+            pager.addEventListener('touchmove', event => {
+                const touch = event.touches[0];
+                const dx = touch.clientX - startX;
+                const dy = touch.clientY - startY;
+                if (!axisLock) {
+                    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+                    axisLock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+                }
+                if (axisLock !== 'x') return;
+
+                const scroller = event.target.closest && event.target.closest('.table-wrap,.stock-tabs,.pager-page');
+                if (scroller && scroller.classList.contains('table-wrap') && scroller.scrollWidth > scroller.clientWidth) {
+                    const atLeft = scroller.scrollLeft <= 1;
+                    const atRight = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 1;
+                    if ((dx > 0 && !atLeft) || (dx < 0 && !atRight)) return;
+                }
+
+                event.preventDefault();
+                dragging = true;
+                let resisted = dx;
+                if ((pageIndex === 0 && dx > 0) || (pageIndex === 1 && dx < 0)) resisted = dx * 0.32;
+                deltaX = resisted;
+                applyTransform(resisted, false);
+            }, { passive: false });
+
+            pager.addEventListener('touchend', () => {
+                if (!dragging) return;
+                const elapsed = Math.max(1, Date.now() - startTime);
+                const velocity = deltaX / elapsed;
+                const threshold = Math.min(72, window.innerWidth * 0.16);
+                let next = pageIndex;
+                if (deltaX < -threshold || velocity < -0.42) next = 1;
+                if (deltaX > threshold || velocity > 0.42) next = 0;
+                suppressClick = Math.abs(deltaX) > 12;
+                setPage(next, true);
+                setTimeout(() => { suppressClick = false; }, 80);
+            }, { passive: true });
+
+            pager.addEventListener('click', event => {
+                if (suppressClick) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    suppressClick = false;
+                }
+            }, true);
+
+            window.addEventListener('resize', () => applyTransform(0, false));
+            pager.dataset.ready = '1';
+            setPage(0, false);
+        }
+
         window.onload = () => {
             loadAllData();
             initIndexCards();
+            initMarketPage(null);
+            initAppPager();
 
             window.addEventListener('resize', () => {
                 if (klineChart && document.getElementById('indexChartPanel').style.display !== 'none') klineChart.resize();

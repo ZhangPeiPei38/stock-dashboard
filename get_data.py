@@ -216,7 +216,7 @@ def get_sector_list():
             "pn": pn, "pz": 100, "po": 1, "np": 1,
             "fltt": 2, "invt": 2, "fid": "f62",
             "fs": "m:90 t:2",  # 行业板块
-            "fields": "f12,f14,f3,f62,f184,f66,f72,f78,f84",
+            "fields": "f12,f14,f3,f62,f184,f66,f72,f78,f84,f124",
         }
         j = em_get("/api/qt/clist/get", params, EM_HOSTS)
         data = (j or {}).get("data") or {}
@@ -244,6 +244,7 @@ def get_sector_list():
             "l": to_float(x.get("f72")),           # 大单净流入
             "m": to_float(x.get("f78")),           # 中单净流入
             "s": to_float(x.get("f84")),           # 小单净流入
+            "ts": to_float(x.get("f124")),         # 东财行情时间戳
         })
     boards = [b for b in boards if b["code"] and b["name"]]
     # 翻页/去重（同一板块代码只保留一条）
@@ -252,6 +253,42 @@ def get_sector_list():
         uniq[b["code"]] = b
     boards = list(uniq.values())
     boards.sort(key=lambda b: b["main"] if b["main"] is not None else float("-inf"), reverse=True)
+    return boards
+
+
+def get_sina_sector_flow():
+    """东财限流时的新浪行业资金净额备用源（仅 A 股行业板块）。"""
+    url = "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_bkzj_bk"
+    params = {
+        "page": 1,
+        "num": 200,
+        "sort": "netamount",
+        "asc": 0,
+        "fenlei": 0,
+    }
+    headers = {
+        "User-Agent": EM_HEADERS["User-Agent"],
+        "Referer": "https://finance.sina.com.cn/",
+        "Accept": "application/json,text/plain,*/*",
+    }
+    res = requests.get(url, params=params, headers=headers, timeout=12)
+    rows = res.json()
+    if not isinstance(rows, list):
+        return []
+    boards = []
+    for x in rows:
+        net = to_float(x.get("netamount"))
+        if net is None:
+            continue
+        boards.append({
+            "code": x.get("category") or x.get("name"),
+            "name": x.get("name") or "",
+            "pct": round((to_float(x.get("avg_changeratio")) or 0) * 100, 2),
+            "main": net,
+            "main_pct": round((to_float(x.get("ratioamount")) or 0) * 100, 2),
+            "lead_stock": x.get("ts_name") or "",
+            "source": "sina",
+        })
     return boards
 
 
@@ -333,6 +370,237 @@ def get_sectors(old_sectors=None):
             old_sectors["stale"] = True
             return old_sectors
         return {"update_time": now, "list": [], "history": {}}
+
+
+# ============ 连板天梯 + 板块资金流 ============
+ZT_POOL_URL = "https://push2ex.eastmoney.com/getTopicZTPool"
+ZT_UT = "7eea3edcaed734bea9cbfc24409ed989"
+
+
+def _sina_code(code):
+    code = str(code or "")[-6:]
+    if code.startswith("6"):
+        return "sh" + code
+    if code.startswith(("0", "3")):
+        return "sz" + code
+    return None
+
+
+def get_recent_trade_dates(count=7, end_date=None):
+    """以上证指数日K为准返回最近交易日（YYYY-MM-DD）。"""
+    end_date = end_date or datetime.date.today().isoformat()
+    kline = get_kline(INDEXES[0]["code"], max(20, count * 3 + 8))
+    dates = [str(x.get("day"))[:10] for x in kline if str(x.get("day"))[:10] <= end_date]
+    dates = sorted(set(d for d in dates if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)))
+    return dates[-count:]
+
+
+def get_limit_up_pool(target_date):
+    """获取指定交易日东财涨停池；历史日期由 date=YYYYMMDD 指定。"""
+    compact = target_date.replace("-", "")
+    params = {
+        "ut": ZT_UT,
+        "dpt": "wz.ztzt",
+        "Pageindex": 0,
+        "pagesize": 1000,
+        "sort": "fbt:asc",
+        "date": compact,
+    }
+    headers = dict(EM_HEADERS)
+    headers.update({"Referer": "https://quote.eastmoney.com/ztb/"})
+    last_error = None
+    for attempt in range(3):
+        try:
+            res = requests.get(ZT_POOL_URL, params=params, headers=headers, timeout=12)
+            j = res.json()
+            data = j.get("data") or {}
+            pool = data.get("pool") or []
+            items = []
+            for x in pool:
+                code = str(x.get("c") or "").zfill(6)
+                # 看板只维护沪深 A 股口径，排除指数/港股/美股等非 A 股代码。
+                if not _sina_code(code):
+                    continue
+                zttj = x.get("zttj") or {}
+                items.append({
+                    "code": code,
+                    "name": x.get("n") or "",
+                    "price": round(to_float(x.get("p")) / 1000, 3) if to_float(x.get("p")) else None,
+                    "change_pct": round(to_float(x.get("zdp")) or 0.0, 2),
+                    "amount": to_float(x.get("amount")),
+                    "turnover_rate": round(to_float(x.get("hs")) or 0.0, 2),
+                    "consecutive_boards": int(to_float(x.get("lbc")) or 1),
+                    "span_days": int(to_float(zttj.get("days")) or 1),
+                    "span_boards": int(to_float(zttj.get("ct")) or to_float(x.get("lbc")) or 1),
+                    "first_seal_time": str(x.get("fbt") or "").zfill(6),
+                    "last_seal_time": str(x.get("lbt") or "").zfill(6),
+                    "open_count": int(to_float(x.get("zbc")) or 0),
+                    "industry": x.get("hybk") or "",
+                })
+            items.sort(key=lambda x: (-x["consecutive_boards"], x["first_seal_time"], x["code"]))
+            return items
+        except Exception as e:
+            last_error = e
+            time.sleep(0.5 * (attempt + 1))
+    print(f"涨停池获取失败 {target_date}: {last_error}", flush=True)
+    return []
+
+
+def _get_stock_day_change(code, target_date):
+    sina_code = _sina_code(code)
+    if not sina_code:
+        return None
+    kline = get_kline(sina_code, 20)
+    for row in reversed(kline):
+        if str(row.get("day"))[:10] == target_date:
+            return {
+                "close": to_float(row.get("close")),
+                "change_pct": round(to_float(row.get("change_pct")) or 0.0, 2),
+            }
+    return None
+
+
+def build_limit_ladder(target_date, prev_date=None):
+    """构造连板天梯；前一交易日两连板以上、当日未再涨停的股票进入断板观察。"""
+    items = get_limit_up_pool(target_date)
+    current_codes = {x["code"] for x in items}
+    groups = {}
+    for item in items:
+        groups.setdefault(str(item["consecutive_boards"]), []).append(item)
+
+    broken = []
+    if prev_date:
+        prev_items = get_limit_up_pool(prev_date)
+        candidates = [
+            x for x in prev_items
+            if x["consecutive_boards"] >= 2 and x["code"] not in current_codes
+        ]
+
+        def fill_broken(prev):
+            quote = _get_stock_day_change(prev["code"], target_date) or {}
+            return {
+                "code": prev["code"],
+                "name": prev["name"],
+                "industry": prev.get("industry") or "",
+                "prev_boards": prev["consecutive_boards"],
+                "span_days": prev.get("span_days"),
+                "span_boards": prev.get("span_boards"),
+                "change_pct": quote.get("change_pct"),
+                "close": quote.get("close"),
+                "broken": True,
+            }
+
+        with ThreadPoolExecutor(max_workers=5) as pool:
+            broken = [x for x in pool.map(fill_broken, candidates) if x]
+        broken.sort(key=lambda x: (-(x.get("prev_boards") or 0), x.get("change_pct") or 0))
+
+    first_board_count = sum(1 for x in items if x["consecutive_boards"] <= 1)
+    consecutive_count = sum(1 for x in items if x["consecutive_boards"] >= 2)
+    max_boards = max((x["consecutive_boards"] for x in items), default=0)
+    return {
+        "trade_date": target_date,
+        "prev_trade_date": prev_date,
+        "summary": {
+            "limit_up_count": len(items),
+            "first_board_count": first_board_count,
+            "consecutive_count": consecutive_count,
+            "max_boards": max_boards,
+            "broken_count": len(broken),
+        },
+        "groups": groups,
+        "broken": broken,
+        "items": items,
+    }
+
+
+def build_fund_flow(top_n=12, target_date=None):
+    """行业板块资金流入/流出榜；主源东财主力净额，限流时使用新浪净额备用。"""
+    source = "eastmoney"
+    boards = []
+    try:
+        boards = get_sector_list()
+    except Exception as e:
+        print(f"东财行业资金流请求异常: {e}", flush=True)
+    valid = [b for b in boards if b.get("main") is not None]
+    if not valid:
+        try:
+            boards = get_sina_sector_flow()
+            valid = [b for b in boards if b.get("main") is not None]
+            source = "sina"
+            print(f"东财行业资金流为空，已切换新浪备用源: {len(valid)} 个板块", flush=True)
+        except Exception as e:
+            print(f"新浪行业资金流备用源失败: {e}", flush=True)
+            valid = []
+
+    inflow = sorted(valid, key=lambda x: x["main"], reverse=True)[:top_n]
+    outflow = sorted(valid, key=lambda x: x["main"])[:top_n]
+    max_abs = max([abs(x["main"]) for x in inflow + outflow] + [1])
+    for seq in (inflow, outflow):
+        for i, x in enumerate(seq, 1):
+            x["rank"] = i
+            x["bar_width"] = max(6, round(abs(x["main"]) / max_abs * 100, 1))
+    latest_ts = max([x.get("ts") or 0 for x in valid] + [0])
+    latest_date = target_date or ""
+    if latest_ts:
+        latest_date = datetime.datetime.fromtimestamp(latest_ts).date().isoformat()
+    return {
+        "trade_date": latest_date,
+        "source": source,
+        "metric_label": "行业主力净额" if source == "eastmoney" else "行业资金净额",
+        "update_time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "inflow": inflow,
+        "outflow": outflow,
+    }
+
+
+def build_market_snapshot(target_date, prev_date=None, include_flow=True):
+    ladder = build_limit_ladder(target_date, prev_date)
+    flow = None
+    if include_flow:
+        try:
+            flow = build_fund_flow(target_date=target_date)
+            # 板块实时接口日期与目标交易日一致时才标记为当日资金流；否则保留接口自身日期。
+            if not flow.get("trade_date"):
+                flow["trade_date"] = target_date
+        except Exception as e:
+            print(f"板块资金流采集失败: {e}", flush=True)
+            flow = {"trade_date": target_date, "inflow": [], "outflow": []}
+    return {
+        "trade_date": target_date,
+        "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "ladder": ladder,
+        "fund_flow": flow,
+    }
+
+
+def archive_market_snapshot(market):
+    """归档每日连板天梯；资金流为实时板块榜，不随历史天梯日期回写。"""
+    if not isinstance(market, dict):
+        return
+    ladder = market.get("ladder") or {}
+    date = ladder.get("trade_date") or market.get("trade_date")
+    if not date or not ladder.get("items"):
+        return
+    history_dir = "market-history"
+    os.makedirs(history_dir, exist_ok=True)
+    snapshot = {
+        "trade_date": date,
+        "generated_at": market.get("generated_at"),
+        "ladder": ladder,
+    }
+    with open(os.path.join(history_dir, f"{date}.json"), "w", encoding="utf-8") as f:
+        json.dump(snapshot, f, ensure_ascii=False, separators=(",", ":"))
+
+    dates = []
+    for filename in os.listdir(history_dir):
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", filename):
+            dates.append(filename[:-5])
+    dates.sort(reverse=True)
+    with open(os.path.join(history_dir, "index.json"), "w", encoding="utf-8") as f:
+        json.dump({
+            "update_time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "dates": dates,
+        }, f, ensure_ascii=False, separators=(",", ":"))
 
 
 # ============ 人气榜 × 龙虎榜 TOP20 ============
@@ -1364,6 +1632,23 @@ def main():
     # 按最新交易日涨跌幅降序：涨幅最高在前，跌幅最大在最后
     result["stocks"].sort(key=latest_change_pct, reverse=True)
 
+    # 连板天梯 + A股行业资金流
+    latest_trade_date = datetime.date.today().isoformat()
+    if result["indexes"] and result["indexes"][0].get("kline"):
+        latest_trade_date = str(result["indexes"][0]["kline"][-1].get("day"))[:10]
+    trade_dates = get_recent_trade_dates(8, latest_trade_date)
+    prev_trade_date = trade_dates[-2] if len(trade_dates) >= 2 else None
+    try:
+        result["market"] = build_market_snapshot(latest_trade_date, prev_trade_date, True)
+        archive_market_snapshot(result["market"])
+    except Exception as e:
+        print(f"连板天梯/资金流采集失败: {e}", flush=True)
+        result["market"] = {
+            "trade_date": latest_trade_date,
+            "ladder": {"trade_date": latest_trade_date, "groups": {}, "broken": [], "summary": {}},
+            "fund_flow": {"inflow": [], "outflow": []},
+        }
+
     # 人气榜 × 龙虎榜 TOP20 + 游资龙虎榜全景；接口异常时沿用上一交易日数据
     result["dragon_tiger"] = get_dragon_tiger(old_data)
     archive_dragon_tiger(result["dragon_tiger"])
@@ -1373,7 +1658,8 @@ def main():
     print(
         f"数据采集完成: 指数 {len(result['indexes'])} 个, "
         f"个股 {len(result['stocks'])} 只, "
-        f"龙虎榜 {len(result['dragon_tiger'].get('items', []))} 只, 已保存 data.json"
+        f"龙虎榜 {len(result['dragon_tiger'].get('items', []))} 只, "
+        f"涨停 {len((result.get('market', {}).get('ladder') or {}).get('items', []))} 只, 已保存 data.json"
     )
 
 
