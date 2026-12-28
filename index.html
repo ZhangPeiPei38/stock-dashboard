@@ -504,14 +504,18 @@
             }
         }
         /* ===== 双页弹性滑动框架 ===== */
-        html, body { height: 100%; }
+        html, body { width: 100%; height: 100%; }
         body {
             padding: 0 !important;
             overflow: hidden;
+            position: fixed;
+            inset: 0;
+            overscroll-behavior: none;
         }
         .app-pager {
             display: flex;
-            width: 200%;
+            width: 100%;
+            height: 100vh;
             height: 100dvh;
             transform: translate3d(0, 0, 0);
             transition: transform .62s cubic-bezier(.34, 1.48, .52, 1);
@@ -519,7 +523,11 @@
         }
         .app-pager.is-dragging { transition: none; }
         .pager-page {
-            width: 50%;
+            flex: 0 0 100%;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            height: 100vh;
             height: 100dvh;
             overflow-y: auto;
             overflow-x: hidden;
@@ -531,22 +539,28 @@
         .pager-page::-webkit-scrollbar { display: none; }
         .pager-inner {
             max-width: 1080px;
+            min-width: 0;
             margin: 0 auto;
-            padding-bottom: 82px;
+            padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
         }
         .pager-dots {
             position: fixed;
-            left: 50%;
-            bottom: max(12px, env(safe-area-inset-bottom));
-            transform: translateX(-50%);
-            z-index: 80;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: max-content;
+            max-width: calc(100vw - 24px);
+            margin: 0 auto calc(10px + env(safe-area-inset-bottom, 0px));
+            transform: none;
+            z-index: 1000;
             display: flex;
+            justify-content: center;
             gap: 4px;
             padding: 5px;
             border-radius: 999px;
-            background: rgba(255,255,255,.52);
-            border: 1px solid rgba(255,255,255,.72);
-            box-shadow: 0 10px 28px rgba(35,48,86,.16), inset 0 1px 0 rgba(255,255,255,.75);
+            background: rgba(255,255,255,.62);
+            border: 1px solid rgba(255,255,255,.78);
+            box-shadow: 0 10px 28px rgba(35,48,86,.18), inset 0 1px 0 rgba(255,255,255,.75);
             -webkit-backdrop-filter: blur(20px) saturate(180%);
             backdrop-filter: blur(20px) saturate(180%);
         }
@@ -778,7 +792,8 @@
 
         @media (max-width: 768px) {
             .pager-page { padding: 8px; }
-            .pager-inner { padding-bottom: 76px; }
+            .pager-inner { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+            .pager-dots { margin-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
             .ladder-summary { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; }
             .summary-chip { padding: 7px 3px; border-radius: 10px; }
             .summary-chip span { font-size: 8.8px; }
@@ -2333,9 +2348,13 @@
             let startTime = 0;
             let suppressClick = false;
 
+            function getPageWidth() {
+                return pager.clientWidth || document.documentElement.clientWidth || window.innerWidth;
+            }
+
             function applyTransform(offset = 0, animate = true) {
                 pager.classList.toggle('is-dragging', !animate);
-                const width = window.innerWidth;
+                const width = getPageWidth();
                 pager.style.transform = `translate3d(${-pageIndex * width + offset}px,0,0)`;
             }
 
@@ -2392,7 +2411,7 @@
                 if (!dragging) return;
                 const elapsed = Math.max(1, Date.now() - startTime);
                 const velocity = deltaX / elapsed;
-                const threshold = Math.min(72, window.innerWidth * 0.16);
+                const threshold = Math.min(72, getPageWidth() * 0.16);
                 let next = pageIndex;
                 if (deltaX < -threshold || velocity < -0.42) next = 1;
                 if (deltaX > threshold || velocity > 0.42) next = 0;
@@ -2409,7 +2428,12 @@
                 }
             }, true);
 
-            window.addEventListener('resize', () => applyTransform(0, false));
+            const syncViewport = () => applyTransform(0, false);
+            window.addEventListener('resize', syncViewport);
+            window.addEventListener('orientationchange', () => setTimeout(syncViewport, 120));
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', syncViewport);
+            }
             pager.dataset.ready = '1';
             setPage(0, false);
         }
