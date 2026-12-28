@@ -256,6 +256,57 @@ def get_sector_list():
     return boards
 
 
+def _parse_sector_rows(diff):
+    if isinstance(diff, dict):
+        diff = list(diff.values())
+    boards = []
+    for x in diff or []:
+        main = to_float(x.get("f62"))
+        code = x.get("f12")
+        name = x.get("f14")
+        if not code or not name or main is None:
+            continue
+        boards.append({
+            "code": code,
+            "name": name,
+            "pct": to_float(x.get("f3")),
+            "main": main,
+            "main_pct": to_float(x.get("f184")),
+            "xl": to_float(x.get("f66")),
+            "l": to_float(x.get("f72")),
+            "m": to_float(x.get("f78")),
+            "s": to_float(x.get("f84")),
+            "ts": to_float(x.get("f124")),
+            "source": "eastmoney",
+        })
+    return boards
+
+
+def get_sector_fund_rank(top_n=12):
+    """直接按主力净额请求东财行业流入榜和流出榜，避免全量翻页漏尾部。"""
+    fields = "f12,f14,f3,f62,f184,f66,f72,f78,f84,f124"
+
+    def fetch(desc):
+        params = {
+            "pn": 1,
+            "pz": max(int(top_n), 20),
+            "po": 1 if desc else 0,
+            "np": 1,
+            "fltt": 2,
+            "invt": 2,
+            "fid": "f62",
+            "fs": "m:90 t:2",
+            "fields": fields,
+        }
+        j = em_get("/api/qt/clist/get", params, EM_HOSTS)
+        data = (j or {}).get("data") or {}
+        return _parse_sector_rows(data.get("diff"))
+
+    inflow = fetch(True)[:top_n]
+    outflow = fetch(False)[:top_n]
+    return inflow, outflow
+
+
 def get_sina_sector_flow():
     """东财限流时的新浪行业资金净额备用源（仅 A 股行业板块）。"""
     url = "https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/MoneyFlow.ssl_bkzj_bk"
@@ -516,30 +567,46 @@ def build_limit_ladder(target_date, prev_date=None):
 def build_fund_flow(top_n=12, target_date=None):
     """行业板块资金流入/流出榜；主源东财主力净额，限流时使用新浪净额备用。"""
     source = "eastmoney"
-    boards = []
+    inflow = []
+    outflow = []
+    all_rows = []
+
     try:
-        boards = get_sector_list()
+        inflow, outflow = get_sector_fund_rank(top_n)
+        all_rows = inflow + outflow
+        if not inflow or not outflow:
+            raise RuntimeError("东财流入/流出榜单不完整")
     except Exception as e:
-        print(f"东财行业资金流请求异常: {e}", flush=True)
-    valid = [b for b in boards if b.get("main") is not None]
-    if not valid:
+        print(f"东财直接资金榜失败，尝试全量行业列表: {e}", flush=True)
+        try:
+            boards = get_sector_list()
+            valid = [b for b in boards if b.get("main") is not None]
+            if valid:
+                inflow = sorted(valid, key=lambda x: x["main"], reverse=True)[:top_n]
+                outflow = sorted(valid, key=lambda x: x["main"])[:top_n]
+                all_rows = valid
+        except Exception as e2:
+            print(f"东财行业资金流全量列表异常: {e2}", flush=True)
+
+    if not inflow or not outflow:
         try:
             boards = get_sina_sector_flow()
             valid = [b for b in boards if b.get("main") is not None]
-            source = "sina"
-            print(f"东财行业资金流为空，已切换新浪备用源: {len(valid)} 个板块", flush=True)
+            if valid:
+                source = "sina"
+                inflow = sorted(valid, key=lambda x: x["main"], reverse=True)[:top_n]
+                outflow = sorted(valid, key=lambda x: x["main"])[:top_n]
+                all_rows = valid
+                print(f"东财行业资金流为空，已切换新浪备用源: {len(valid)} 个板块", flush=True)
         except Exception as e:
             print(f"新浪行业资金流备用源失败: {e}", flush=True)
-            valid = []
 
-    inflow = sorted(valid, key=lambda x: x["main"], reverse=True)[:top_n]
-    outflow = sorted(valid, key=lambda x: x["main"])[:top_n]
     max_abs = max([abs(x["main"]) for x in inflow + outflow] + [1])
     for seq in (inflow, outflow):
         for i, x in enumerate(seq, 1):
             x["rank"] = i
             x["bar_width"] = max(6, round(abs(x["main"]) / max_abs * 100, 1))
-    latest_ts = max([x.get("ts") or 0 for x in valid] + [0])
+    latest_ts = max([x.get("ts") or 0 for x in all_rows] + [0])
     latest_date = target_date or ""
     if latest_ts:
         latest_date = datetime.datetime.fromtimestamp(latest_ts).date().isoformat()
