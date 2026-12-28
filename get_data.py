@@ -529,7 +529,7 @@ def _get_stock_day_change(code, target_date):
 
 CONCEPT_NOISE_RE = re.compile(
     r"昨日|涨停|连板|龙虎榜|融资融券|沪股通|深股通|标准普尔|富时|MSCI|HS300|"
-    r"新高|股东户数|股权分散|题材股|趋势股|热股|高换手|打板|多板|含一字|"
+    r"AH股|H股|AB股|新高|股东户数|股权分散|题材股|趋势股|热股|高换手|打板|多板|含一字|"
     r"预盈|预增|预减|预亏|中报|年报|季报|机构重仓|证金|汇金|社保重仓|QFII"
 )
 CONCEPT_PRIORITY = (
