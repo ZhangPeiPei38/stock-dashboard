@@ -290,7 +290,7 @@ def get_sector_fund_rank(top_n=12, scope="concept"):
     def fetch(desc):
         params = {
             "pn": 1,
-            "pz": max(int(top_n), 20),
+            "pz": 100 if scope == "concept" else max(int(top_n), 30),
             "po": 1 if desc else 0,
             "np": 1,
             "fltt": 2,
@@ -303,7 +303,11 @@ def get_sector_fund_rank(top_n=12, scope="concept"):
         data = (j or {}).get("data") or {}
         rows = _parse_sector_rows(data.get("diff"))
         if scope == "concept":
-            rows = [row for row in rows if not CONCEPT_NOISE_RE.search(row.get("name") or "")]
+            rows = [
+                row for row in rows
+                if not CONCEPT_NOISE_RE.search(row.get("name") or "")
+                and not CONCEPT_GENERIC_RE.search(row.get("name") or "")
+            ]
         for row in rows:
             row["scope"] = scope
         return rows
@@ -338,7 +342,9 @@ def get_sina_sector_flow(scope="concept"):
         name = x.get("name") or ""
         if net is None:
             continue
-        if scope == "concept" and CONCEPT_NOISE_RE.search(name):
+        if scope == "concept" and (
+            CONCEPT_NOISE_RE.search(name) or CONCEPT_GENERIC_RE.search(name)
+        ):
             continue
         boards.append({
             "code": x.get("category") or name,
@@ -535,9 +541,10 @@ CONCEPT_PRIORITY = (
 )
 CONCEPT_GENERIC_RE = re.compile(
     r"贬值受益|升值受益|IPO受益|参股|创投|新三板|央国企改革|国企改革|国资改革|"
-    r"长江三角|珠江三角|京津冀|海西|振兴|上证|深证|中证|沪深300|上证380|"
-    r"小盘|中盘|大盘|成长股|价值股|预增|预盈|预亏|高送转|股权激励|回购|"
-    r"股权激励|QFII|社保|养老金"
+    r"长江三角|珠江三角|京津冀|海西|振兴|上证|深证|深成|中证|沪深300|上证380|"
+    r"创业板综|创业板指|科创50|北证50|小盘|中盘|大盘|微盘|成长股|价值股|"
+    r"预增|预盈|预减|预亏|高送转|股权激励|回购|基金减仓|基金加仓|基金重仓|"
+    r"QFII|社保|养老金"
 )
 
 
