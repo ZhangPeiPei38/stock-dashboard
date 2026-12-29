@@ -924,9 +924,10 @@
         }
         .tab-btn:active { transform: scale(.95); }
         .tab-btn.active {
+            color: #fff !important;
             background: var(--apple-red) !important;
-            border-color: transparent !important;
-            box-shadow: 0 8px 18px rgba(215,0,21,.20) !important;
+            border-color: rgba(255,255,255,.22) !important;
+            box-shadow: 0 8px 18px rgba(215,0,21,.20), inset 0 1px 0 rgba(255,255,255,.16) !important;
         }
         .stock-detail-empty,
         .market-empty {
@@ -1300,12 +1301,68 @@
             box-shadow: none !important;
         }
 
+        .sheet-trend {
+            margin-top: 12px;
+            padding: 11px 12px 9px;
+            border-radius: 17px;
+            background: rgba(255, 255, 255, .58);
+            border: 1px solid rgba(255, 255, 255, .74);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.70);
+        }
+        .sheet-trend-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 7px;
+        }
+        .sheet-trend-title {
+            color: #3a3a3c;
+            font-size: 11.5px;
+            font-weight: 720;
+            letter-spacing: -.01em;
+        }
+        .sheet-trend-date {
+            color: #9a9aa2;
+            font-size: 9.5px;
+            font-weight: 620;
+            font-variant-numeric: tabular-nums;
+        }
+        .sheet-trend svg {
+            display: block;
+            width: 100%;
+            height: 92px;
+            overflow: visible;
+        }
+        .sheet-trend-status {
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #9a9aa2;
+            font-size: 11px;
+            font-weight: 560;
+            text-align: center;
+        }
+        .sheet-trend-foot {
+            margin-top: 4px;
+            color: #a1a1a8;
+            font-size: 9px;
+            line-height: 1.35;
+        }
+
         @media (max-width: 768px) {
             .cal-cell { height: 36px !important; }
             .stock-tabs .tab-btn {
                 background: rgba(255, 255, 255, .86) !important;
-                border-color: rgba(255, 255, 255, .94) !important;
+                border-color: rgba(60, 60, 67, .08) !important;
                 box-shadow: 0 4px 12px rgba(15, 23, 42, .08), inset 0 1px 0 rgba(255,255,255,.86) !important;
+            }
+            .stock-tabs .tab-btn.active {
+                color: #fff !important;
+                background: linear-gradient(135deg, #e23b3b, #c92c2c) !important;
+                border-color: rgba(255, 255, 255, .22) !important;
+                box-shadow: 0 8px 18px rgba(198, 40, 40, .20), inset 0 1px 0 rgba(255,255,255,.18) !important;
             }
             .ladder-tier {
                 background: rgba(255, 255, 255, .54) !important;
@@ -2663,6 +2720,8 @@
         let activeLadder = null;
         let activeSheetCode = '';
         let sheetCloseTimer = null;
+        const sheetTrendCache = new Map();
+        let sheetTrendSeq = 0;
 
         function formatSealTime(value) {
             const t = String(value || '');
@@ -2872,11 +2931,168 @@
             return pool.find(x => String(x.code) === String(code)) || null;
         }
 
+        function eastmoneySecId(code) {
+            const value = String(code || '');
+            if (/^(6|9)/.test(value)) return `1.${value}`;
+            return `0.${value}`;
+        }
+
+        async function fetchJsonWithTimeout(url, timeoutMs = 9000) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                const res = await fetch(url, {
+                    headers: { Accept: 'application/json' },
+                    signal: controller.signal
+                });
+                if (!res.ok) throw new Error('trend http error');
+                return await res.json();
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        }
+
+        async function fetchSheetTrend(code, date, fallbackPreClose) {
+            const cacheKey = `${date}:${code}`;
+            if (sheetTrendCache.has(cacheKey)) return sheetTrendCache.get(cacheKey);
+
+            const secid = eastmoneySecId(code);
+            const trendParams = new URLSearchParams({
+                secid,
+                fields1: 'f1,f2,f3,f4,f5,f6,f7,f8',
+                fields2: 'f51,f52,f53,f54,f55,f56,f57,f58',
+                iscr: '0',
+                ndays: '5',
+                ut: 'fa5fd1943c7b386f172d6893dbfba10b'
+            });
+            let rows = [];
+            let preClose = fallbackPreClose;
+            try {
+                const json = await fetchJsonWithTimeout(`https://push2his.eastmoney.com/api/qt/stock/trends2/get?${trendParams}`);
+                const trends = json && json.data && Array.isArray(json.data.trends) ? json.data.trends : [];
+                rows = trends
+                    .filter(line => String(line || '').startsWith(date))
+                    .map(line => {
+                        const parts = String(line).split(',');
+                        return { time: parts[0] || '', price: parseFloat(parts[2]) };
+                    })
+                    .filter(point => Number.isFinite(point.price));
+                if (rows.length >= 2) {
+                    preClose = parseFloat(json?.data?.preClose || json?.data?.prePrice) || fallbackPreClose;
+                }
+            } catch (error) {
+                rows = [];
+            }
+
+            if (rows.length < 2) {
+                const compactDate = date.replaceAll('-', '');
+                const klineParams = new URLSearchParams({
+                    secid,
+                    fields1: 'f1,f2,f3,f4,f5,f6',
+                    fields2: 'f51,f52,f53,f54,f55,f56,f57,f58',
+                    klt: '5',
+                    fqt: '0',
+                    beg: compactDate,
+                    end: compactDate,
+                    ut: 'fa5fd1943c7b386f172d6893dbfba10b'
+                });
+                const json = await fetchJsonWithTimeout(`https://push2his.eastmoney.com/api/qt/stock/kline/get?${klineParams}`);
+                const klines = json && json.data && Array.isArray(json.data.klines) ? json.data.klines : [];
+                rows = klines
+                    .filter(line => String(line || '').startsWith(date))
+                    .map(line => {
+                        const parts = String(line).split(',');
+                        return { time: parts[0] || '', price: parseFloat(parts[2]) };
+                    })
+                    .filter(point => Number.isFinite(point.price));
+            }
+
+            if (rows.length < 2) {
+                const empty = { empty: true };
+                sheetTrendCache.set(cacheKey, empty);
+                return empty;
+            }
+            const payload = {
+                empty: false,
+                preClose: Number.isFinite(preClose) ? preClose : rows[0].price,
+                rows
+            };
+            sheetTrendCache.set(cacheKey, payload);
+            return payload;
+        }
+
+        function sheetTrendSvg(payload, changePct) {
+            const width = 320;
+            const height = 92;
+            const padX = 3;
+            const padY = 12;
+            const prices = payload.rows.map(x => x.price);
+            let min = Math.min(...prices, payload.preClose);
+            let max = Math.max(...prices, payload.preClose);
+            if (max - min < 0.01) {
+                min -= 0.01;
+                max += 0.01;
+            } else {
+                const padding = (max - min) * 0.12;
+                min -= padding;
+                max += padding;
+            }
+            const xAt = index => padX + index / (payload.rows.length - 1) * (width - padX * 2);
+            const yAt = price => height - padY - (price - min) / (max - min) * (height - padY * 2);
+            const points = payload.rows.map((point, index) => [xAt(index), yAt(point.price)]);
+            const line = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+            const area = `${line} L${points[points.length - 1][0].toFixed(1)},${height - 2} L${points[0][0].toFixed(1)},${height - 2} Z`;
+            const last = points[points.length - 1];
+            const firstTime = String(payload.rows[0].time || '').slice(11, 16);
+            const lastTime = String(payload.rows[payload.rows.length - 1].time || '').slice(11, 16);
+            const isUp = Number.isFinite(Number(changePct))
+                ? Number(changePct) >= 0
+                : payload.rows[payload.rows.length - 1].price >= payload.preClose;
+            const color = isUp ? '#d70015' : '#1f8a3b';
+            const fillId = 'sheetTrendFill';
+            return `
+                <svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="当日分时走势缩略图">
+                    <defs>
+                        <linearGradient id="${fillId}" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="${color}" stop-opacity=".18"/>
+                            <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <line x1="${padX}" y1="${yAt(payload.preClose).toFixed(1)}" x2="${width - padX}" y2="${yAt(payload.preClose).toFixed(1)}"
+                          stroke="#8e8e93" stroke-width=".8" stroke-dasharray="3 4" opacity=".48"/>
+                    <path d="${area}" fill="url(#${fillId})"/>
+                    <path d="${line}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.8" fill="${color}" stroke="#fff" stroke-width="1.2"/>
+                    <text x="${padX}" y="${height - 1}" fill="#a1a1a8" font-size="8" font-weight="600">${escapeHtml(firstTime)}</text>
+                    <text x="${width - padX}" y="${height - 1}" text-anchor="end" fill="#a1a1a8" font-size="8" font-weight="600">${escapeHtml(lastTime)}</text>
+                </svg>
+            `;
+        }
+
+        async function loadSheetTrend(code, date, changePct, fallbackPreClose, seq) {
+            const body = document.getElementById('sheetTrendBody');
+            if (!body || !code || !date) return;
+            try {
+                const trend = await fetchSheetTrend(code, date, fallbackPreClose);
+                if (seq !== sheetTrendSeq || activeSheetCode !== String(code)) return;
+                if (trend.empty) {
+                    body.className = 'sheet-trend-status';
+                    body.textContent = '该日期暂未保留分时走势';
+                    return;
+                }
+                body.className = 'sheet-trend-chart';
+                body.innerHTML = sheetTrendSvg(trend, changePct);
+            } catch (error) {
+                if (seq !== sheetTrendSeq || activeSheetCode !== String(code)) return;
+                body.className = 'sheet-trend-status';
+                body.textContent = '分时走势暂时获取失败';
+            }
+        }
+
         function renderStockSheet(item, state) {
             const content = document.getElementById('stockSheetContent');
             if (!content || !item) return;
             const pct = item.change_pct;
-            const pctClass = signClass(pct);
             const stateInfo = ladderDetailState(item, state);
             const concepts = Array.isArray(item.concepts) && item.concepts.length
                 ? item.concepts.slice(0, 6)
@@ -2886,21 +3102,25 @@
             const metrics = stateInfo.broken
                 ? [
                     sheetMetric('收盘价', (item.price ?? item.close) === null || (item.price ?? item.close) === undefined ? '--' : Number(item.price ?? item.close).toFixed(2)),
-                    sheetMetric('涨跌幅', pct === null || pct === undefined ? '--' : `${signText(pct)}%`, pctClass),
-                    sheetMetric('前高连板', item.prev_boards ? `${item.prev_boards}板` : '--'),
+                    sheetMetric('成交额', formatSheetAmount(item.amount)),
+                    sheetMetric('换手率', item.turnover_rate === null || item.turnover_rate === undefined ? '--' : `${Number(item.turnover_rate).toFixed(2)}%`),
                     sheetMetric('所属题材', stockCategoryText(item) || '--')
                 ]
                 : [
                     sheetMetric('最新价', item.price === null || item.price === undefined ? '--' : Number(item.price).toFixed(2)),
-                    sheetMetric('涨跌幅', pct === null || pct === undefined ? '--' : `${signText(pct)}%`, pctClass),
                     sheetMetric('成交额', formatSheetAmount(item.amount)),
                     sheetMetric('换手率', item.turnover_rate === null || item.turnover_rate === undefined ? '--' : `${Number(item.turnover_rate).toFixed(2)}%`),
                     sheetMetric('首次封板', sealFirst || '--'),
                     sheetMetric('最后封板', sealLast || '--'),
-                    sheetMetric('炸板次数', item.open_count === null || item.open_count === undefined ? '--' : `${item.open_count}次`),
-                    sheetMetric('连板高度', item.consecutive_boards ? `${item.consecutive_boards}板` : '--'),
-                    sheetMetric('区间统计', item.span_days && item.span_boards ? `${item.span_days}天${item.span_boards}板` : '--')
+                    sheetMetric('炸板次数', item.open_count === null || item.open_count === undefined ? '--' : `${item.open_count}次`)
                 ];
+            const trendDate = marketCurrentDate || (activeLadder && activeLadder.trade_date) || '';
+            const trendDateLabel = trendDate ? trendDate.slice(5).replace('-', '.') : '';
+            const closePrice = Number(item.price ?? item.close);
+            const fallbackPreClose = Number.isFinite(closePrice) && Number.isFinite(Number(pct))
+                ? closePrice / (1 + Number(pct) / 100)
+                : null;
+            const trendSeq = ++sheetTrendSeq;
 
             content.innerHTML = `
                 <div class="sheet-head">
@@ -2909,14 +3129,21 @@
                         <div class="sheet-code">${escapeHtml(item.code || '')}</div>
                     </div>
                     <div class="sheet-price-row">
-                        <div class="sheet-pct ${pctClass}">${pct === null || pct === undefined ? '--' : `${signText(pct)}%`}</div>
                         <span class="sheet-state ${stateInfo.broken ? 'broken' : ''}">${escapeHtml(stateInfo.text)}</span>
                     </div>
                     ${concepts.length ? `<div class="sheet-tags">${concepts.map(x => `<span class="sheet-tag">${escapeHtml(x)}</span>`).join('')}</div>` : ''}
                 </div>
+                <div class="sheet-trend">
+                    <div class="sheet-trend-head">
+                        <span class="sheet-trend-title">当日分时走势</span>
+                        <span class="sheet-trend-date">${escapeHtml(trendDateLabel)}</span>
+                    </div>
+                    <div class="sheet-trend-status" id="sheetTrendBody">分时走势加载中…</div>
+                </div>
                 <div class="sheet-grid">${metrics.join('')}</div>
                 <div class="sheet-note">数据来自公开行情与涨停池接口；封板、换手和成交额以交易所及数据商返回为准，仅用于复盘，不构成投资建议。</div>
             `;
+            loadSheetTrend(item.code, trendDate, pct, fallbackPreClose, trendSeq);
         }
 
         function openStockSheet(code, state = 'active') {
