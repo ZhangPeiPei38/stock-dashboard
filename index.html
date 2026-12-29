@@ -1076,6 +1076,112 @@
         .flow-name small { color: var(--apple-sub) !important; }
         .flow-value { font-weight: 780 !important; letter-spacing: -.02em; }
 
+        /* ===== 第三页：次日策略观察 ===== */
+        .rec-entry { margin-top: 10px; }
+        .rec-notice {
+            margin: 9px 0 10px;
+            padding: 11px 13px;
+            border-radius: 15px;
+            background: rgba(255,255,255,.42);
+            border: 1px solid rgba(255,255,255,.68);
+            color: #6e6e73;
+            font-size: 10.5px;
+            line-height: 1.6;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.66);
+        }
+        .rec-notice b { color: #3a3a3c; font-weight: 760; }
+        .rec-list { display: flex; flex-direction: column; gap: 9px; }
+        .rec-card {
+            width: 100%;
+            text-align: left;
+            border-radius: 17px;
+            padding: 13px 13px 11px;
+            color: var(--apple-text);
+            background: rgba(255,255,255,.56);
+            border: 1px solid rgba(255,255,255,.74);
+            box-shadow: 0 10px 26px rgba(15,23,42,.08), inset 0 1px 0 rgba(255,255,255,.74);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            backdrop-filter: blur(20px) saturate(180%);
+            cursor: pointer;
+            transition: transform .24s var(--ease-spring), box-shadow .24s ease;
+            animation: springIn .52s cubic-bezier(.34,1.56,.64,1) both;
+        }
+        .rec-card:hover { box-shadow: 0 14px 30px rgba(15,23,42,.12), inset 0 1px 0 rgba(255,255,255,.78); }
+        .rec-card:active { transform: scale(.975); }
+        .rec-head { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; gap: 10px; align-items: center; }
+        .rec-rank {
+            width: 30px; height: 30px; border-radius: 10px;
+            display: inline-flex; align-items: center; justify-content: center;
+            color: #fff; font-size: 13px; font-weight: 820;
+            background: linear-gradient(135deg, #f97066, #d92d20);
+            box-shadow: 0 7px 15px rgba(217,45,32,.20);
+        }
+        .rec-card:nth-child(2) .rec-rank { background: linear-gradient(135deg, #fdb022, #dc6803); box-shadow: 0 7px 15px rgba(220,104,3,.18); }
+        .rec-card:nth-child(3) .rec-rank { background: linear-gradient(135deg, #84a9ff, #4c6ef5); box-shadow: 0 7px 15px rgba(76,110,245,.18); }
+        .rec-id { min-width: 0; }
+        .rec-name-row { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+        .rec-name { font-size: 15.5px; line-height: 1.2; font-weight: 780; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rec-code { color: var(--apple-sub); font-size: 10px; font-weight: 620; font-variant-numeric: tabular-nums; }
+        .rec-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+        .rec-tag {
+            max-width: 100%;
+            padding: 3px 7px;
+            border-radius: 999px;
+            background: rgba(255,255,255,.58);
+            border: 1px solid rgba(255,255,255,.74);
+            color: #6e6e73;
+            font-size: 9.5px;
+            font-weight: 680;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .rec-tag.hot { color: #b42318; background: var(--apple-red-soft); border-color: rgba(255,180,170,.34); }
+        .rec-score { text-align: right; flex: 0 0 auto; }
+        .rec-score b { display: block; color: var(--apple-red); font-size: 20px; line-height: 1; font-weight: 820; letter-spacing: -.04em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .rec-score b.down { color: var(--apple-green); }
+        .rec-score small { display: block; margin-top: 3px; color: var(--apple-sub); font-size: 9px; font-weight: 680; white-space: nowrap; }
+        .rec-headline { margin-top: 10px; color: #2c2c2e; font-size: 12.5px; line-height: 1.5; font-weight: 720; letter-spacing: -.01em; }
+        .rec-chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+        .rec-chip {
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(52,199,89,.10);
+            color: #1f7a37;
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .rec-chip.warn { background: rgba(255,159,10,.13); color: #9a5b00; }
+        .rec-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; color: var(--apple-sub); font-size: 10.5px; font-weight: 650; }
+        .rec-foot-arrow { color: var(--apple-blue, #0071e3); font-size: 14px; transition: transform .22s var(--ease-spring); }
+        .rec-card:active .rec-foot-arrow { transform: translateX(3px); }
+        .rec-detail-block { margin-top: 13px; }
+        .rec-detail-title { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; font-size: 13px; font-weight: 780; color: #202939; }
+        .rec-detail-title i { width: 7px; height: 7px; border-radius: 999px; background: var(--apple-red); box-shadow: 0 0 0 4px rgba(229,57,53,.10); }
+        .rec-detail-title.watch i { background: #0071e3; box-shadow: 0 0 0 4px rgba(0,113,227,.10); }
+        .rec-detail-title.risk i { background: #ff9f0a; box-shadow: 0 0 0 4px rgba(255,159,10,.13); }
+        .rec-list-plain { display: flex; flex-direction: column; gap: 7px; }
+        .rec-reason-item {
+            position: relative;
+            padding: 9px 10px 9px 24px;
+            border-radius: 13px;
+            background: rgba(255,255,255,.54);
+            border: 1px solid rgba(255,255,255,.70);
+            color: #3a3a3c;
+            font-size: 11.5px;
+            line-height: 1.55;
+        }
+        .rec-reason-item::before {
+            content: "";
+            position: absolute;
+            left: 11px; top: 16px;
+            width: 6px; height: 6px;
+            border-radius: 999px;
+            background: #34c759;
+        }
+        .rec-reason-item.watch::before { background: #0071e3; }
+        .rec-reason-item.risk::before { background: #ff9f0a; }
+
         .pager-dots {
             padding: 4px !important;
             border-radius: 999px !important;
@@ -1553,6 +1659,36 @@
             <div class="flow-list" id="outflowList"></div>
           </section>
         </div>
+
+        <button class="page-entry-card rec-entry" id="goRecommendBtn" type="button" aria-label="进入次日策略推荐页">
+          <span class="page-entry-icon">🎯</span>
+          <span class="page-entry-text">
+            <b>次日策略观察</b>
+            <small>涨停质量 · 题材资金 · 龙虎榜共振筛选</small>
+          </span>
+          <span class="page-entry-arrow">→</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="pager-page pager-recommend" id="recommendPage">
+      <div class="pager-inner">
+        <button class="market-back" id="backMarketBtn" type="button">← 返回市场情绪</button>
+
+        <div class="ladder-toolbar">
+          <div class="ladder-toolbar-text">
+            <div class="ladder-toolbar-title">次日策略观察</div>
+            <div class="ladder-toolbar-sub" id="recommendSub">收盘数据完成后生成 · 点击卡片查看逻辑</div>
+          </div>
+        </div>
+
+        <div class="rec-notice" id="recommendNotice">
+          仅基于公开行情、涨停梯队、概念资金与龙虎榜数据做规则化复盘观察，<b>不构成买卖建议或收益承诺</b>；涨停股次日波动较大，需结合竞价承接与自身风险承受能力独立判断。
+        </div>
+
+        <div class="rec-list" id="recommendList">
+          <div class="market-empty">次日候选生成中…</div>
+        </div>
       </div>
     </section>
   </main>
@@ -1569,6 +1705,7 @@
   <div class="pager-dots" role="tablist" aria-label="页面切换">
     <button class="pager-dot active" type="button" data-page="0" aria-label="第一页：自选看板">自选</button>
     <button class="pager-dot" type="button" data-page="1" aria-label="第二页：市场情绪">市场</button>
+    <button class="pager-dot" type="button" data-page="2" aria-label="第三页：次日策略">推荐</button>
   </div>
 
     <script>
@@ -1704,6 +1841,7 @@
                 setupRankedTabs();
                 initLhbDeck(allData.dragon_tiger);
                 initMarketPage(allData.market || null);
+                initRecommendPage();
             } catch (e) {
                 console.error('加载数据失败:', e);
                 document.getElementById('stockTable').innerHTML =
@@ -2936,6 +3074,400 @@
             }
         }
 
+        // ============ 第三页：次日策略观察 ============
+        let recommendationCandidates = [];
+        let recommendListBound = false;
+
+        function recBareCode(code) {
+            return String(code || '').replace(/^(sh|sz|bj)/i, '').replace(/\D/g, '').padStart(6, '0');
+        }
+
+        function recNormalizeTheme(name) {
+            return String(name || '')
+                .replace(/[（(].*?[）)]/g, '')
+                .replace(/概念|板块|技术|风格|指数/g, '')
+                .trim();
+        }
+
+        function matchRecThemes(concepts, inflow) {
+            const matches = [];
+            const seen = new Set();
+            (concepts || []).forEach(concept => {
+                const a = recNormalizeTheme(concept);
+                if (a.length < 2) return;
+                (inflow || []).forEach((flow, index) => {
+                    const b = recNormalizeTheme(flow.name);
+                    if (b.length < 2 || seen.has(flow.name)) return;
+                    const matched = a === b ||
+                        (a.length >= 3 && b.length >= 3 && (a.includes(b) || b.includes(a)));
+                    if (matched) {
+                        seen.add(flow.name);
+                        matches.push({
+                            concept,
+                            name: flow.name,
+                            rank: index + 1,
+                            main: flow.main,
+                            pct: flow.pct,
+                            mainPct: flow.main_pct
+                        });
+                    }
+                });
+            });
+            return matches.sort((a, b) => a.rank - b.rank);
+        }
+
+        function recKlineFeatures(code) {
+            const bare = recBareCode(code);
+            const stock = (allData && Array.isArray(allData.stocks) ? allData.stocks : [])
+                .find(s => recBareCode(s.code) === bare);
+            const rows = stock && Array.isArray(stock.kline) ? stock.kline : [];
+            if (rows.length < 6) return null;
+
+            const closes = rows.map(x => Number(x.close)).filter(Number.isFinite);
+            const volumes = rows.map(x => Number(x.volume)).filter(Number.isFinite);
+            if (closes.length < 6 || volumes.length < 6) return null;
+
+            const avg = arr => arr.reduce((sum, x) => sum + x, 0) / arr.length;
+            const lastClose = closes[closes.length - 1];
+            const ma5 = avg(closes.slice(-5));
+            const ma20 = closes.length >= 20 ? avg(closes.slice(-20)) : null;
+            const previous5 = closes[closes.length - 6];
+            const previousVolume = avg(volumes.slice(-6, -1));
+            const high20 = Math.max(...closes.slice(-20));
+
+            return {
+                ret5: (lastClose / previous5 - 1) * 100,
+                volumeRatio: previousVolume > 0 ? volumes[volumes.length - 1] / previousVolume : null,
+                ma5Above20: ma20 ? ma5 > ma20 : null,
+                nearHigh: (lastClose / high20 - 1) * 100
+            };
+        }
+
+        function recLhbInfo(code) {
+            const bare = recBareCode(code);
+            const items = allData && allData.dragon_tiger && Array.isArray(allData.dragon_tiger.items)
+                ? allData.dragon_tiger.items : [];
+            const hit = items.find(x => recBareCode(x.code) === bare);
+            if (!hit) return null;
+
+            const specialNet = [...(hit.buy_seats || [])]
+                .filter(seat => /机构|基金|沪股通|深股通|北向/.test(`${seat.name || ''}${seat.full_name || ''}`))
+                .reduce((sum, seat) => sum + Number(seat.net || 0), 0);
+            const topSeats = (hit.buy_seats || []).slice(0, 2).map(seat => seat.name).filter(Boolean);
+
+            return { net: Number(hit.net || 0), specialNet, topSeats };
+        }
+
+        function recSealMinutes(value) {
+            const t = String(value || '');
+            if (!/^\d{6}$/.test(t)) return null;
+            return Number(t.slice(0, 2)) * 60 + Number(t.slice(2, 4));
+        }
+
+        function buildRecommendations() {
+            const market = allData && allData.market;
+            const ladder = market && market.ladder;
+            const items = ladder && Array.isArray(ladder.items) ? ladder.items : [];
+            const inflow = market && market.fund_flow && Array.isArray(market.fund_flow.inflow)
+                ? market.fund_flow.inflow : [];
+
+            return items.map(item => {
+                const code = recBareCode(item.code);
+                const concepts = Array.isArray(item.concepts) ? item.concepts : [];
+                const themeMatches = matchRecThemes(concepts, inflow);
+                const features = recKlineFeatures(code);
+                const lhb = recLhbInfo(code);
+
+                let score = 52;
+                const reasons = [];
+                const signals = [];
+                const risks = [];
+                const highlights = [];
+
+                const boards = Number(item.consecutive_boards || 1);
+                const spanText = item.span_days && item.span_boards &&
+                    (Number(item.span_days) !== Number(item.span_boards) || Number(item.span_boards) !== boards)
+                    ? `${item.span_days}天${item.span_boards}板` : '';
+                const boardLabel = boards <= 1 ? '首板' : `${boards}连板`;
+
+                if (boards >= 4) {
+                    score += 7;
+                    reasons.push(`处于高辨识度${boardLabel}梯队${spanText ? `（${spanText}）` : ''}，短线资金关注度高，但高位波动也会明显放大。`);
+                    risks.push('连板高度较高，若次日竞价承接不足或盘中炸板，容易出现较大回撤。');
+                } else if (boards === 3) {
+                    score += 10;
+                    reasons.push(`处于${boardLabel}梯队${spanText ? `（${spanText}）` : ''}，梯队辨识度与位置相对均衡。`);
+                } else if (boards === 2) {
+                    score += 12;
+                    reasons.push(`处于${boardLabel}梯队，属于首板后资金接力的重要观察位置。`);
+                    highlights.push('二板接力');
+                } else {
+                    score += 6;
+                    reasons.push('今日首板，若题材持续且次日承接有力，存在进入接力梯队的可能。');
+                }
+                if (boards >= 3) highlights.unshift(boardLabel);
+
+                const firstMinutes = recSealMinutes(item.first_seal_time);
+                const openCount = Number(item.open_count || 0);
+                if (firstMinutes !== null) {
+                    if (firstMinutes <= 9 * 60 + 45) {
+                        score += 8;
+                        reasons.push(`首次封板时间为${formatSealTime(item.first_seal_time)}，属于早盘快速封板，资金表态较早。`);
+                        highlights.push('早盘封板');
+                    } else if (firstMinutes <= 10 * 60 + 30) {
+                        score += 5;
+                        reasons.push(`首次封板时间为${formatSealTime(item.first_seal_time)}，封板时间靠前。`);
+                    } else if (firstMinutes <= 13 * 60) {
+                        score += 2;
+                        reasons.push(`首次封板时间为${formatSealTime(item.first_seal_time)}，午后前完成封板。`);
+                    }
+                }
+
+                if (openCount === 0) {
+                    score += 8;
+                    reasons.push('封板后未出现炸板，收盘封板结构较稳定。');
+                    highlights.push('零炸板');
+                } else if (openCount <= 2) {
+                    score += 4;
+                    reasons.push(`盘中炸板${openCount}次后仍完成回封，需继续观察次日承接。`);
+                } else {
+                    score -= 7;
+                    risks.push(`盘中炸板${openCount}次，说明分歧较大，回封稳定性偏弱。`);
+                }
+
+                const turnover = Number(item.turnover_rate);
+                if (Number.isFinite(turnover)) {
+                    if (turnover >= 5 && turnover <= 22) {
+                        score += 5;
+                        reasons.push(`换手率${turnover.toFixed(2)}%，筹码交换较活跃但未明显失控。`);
+                    } else if (turnover > 28) {
+                        score -= 4;
+                        risks.push(`换手率达到${turnover.toFixed(2)}%，短线筹码分歧和波动风险较高。`);
+                    }
+                }
+
+                const amount = Number(item.amount);
+                if (Number.isFinite(amount)) {
+                    if (amount >= 3e9) score += 7;
+                    else if (amount >= 1e9) score += 5;
+                    else if (amount >= 3e8) score += 3;
+                    if (amount >= 1e9) reasons.push(`成交额${formatSheetAmount(amount)}，具备较好的资金容量和流动性。`);
+                }
+
+                let themeScore = 0;
+                themeMatches.slice(0, 3).forEach((theme, i) => {
+                    const add = theme.rank <= 3 ? 12 : theme.rank <= 10 ? 8 : 5;
+                    themeScore += add;
+                    if (i === 0) {
+                        reasons.push(`所属“${theme.name}”进入概念主力流入第${theme.rank}名，主力净额约${yi(theme.main)}亿元，题材与资金形成共振。`);
+                        highlights.push(`${theme.name}资金靠前`);
+                        signals.push(`观察${theme.name}等流入题材次日是否继续位于资金榜前列；若板块整体净流出或龙头溢价走弱，应降低接力预期。`);
+                    }
+                });
+                score += Math.min(themeScore, 20);
+
+                if (lhb) {
+                    if (lhb.net >= 3e8) {
+                        score += 10;
+                        reasons.push(`龙虎榜口径净买入约${yi(lhb.net)}亿元，资金关注度较高。`);
+                        highlights.push('龙虎榜大额净买');
+                    } else if (lhb.net >= 1e8) {
+                        score += 7;
+                        reasons.push(`龙虎榜口径净买入约${yi(lhb.net)}亿元。`);
+                    } else if (lhb.net > 0) {
+                        score += 3;
+                        reasons.push(`龙虎榜小幅净买入约${yi(lhb.net)}亿元。`);
+                    } else if (lhb.net < 0) {
+                        score -= 7;
+                        risks.push(`龙虎榜口径净卖出约${yi(Math.abs(lhb.net))}亿元，需警惕资金兑现。`);
+                    }
+                    if (lhb.specialNet > 0) {
+                        score += 4;
+                        reasons.push('机构或北向类席位在买入席位中呈现净买入，席位结构有一定支撑。');
+                    }
+                    if (lhb.topSeats.length) {
+                        reasons.push(`买入席位主要包括${lhb.topSeats.join('、')}等公开席位。`);
+                    }
+                }
+
+                if (features) {
+                    if (features.ma5Above20) {
+                        score += 4;
+                        reasons.push('近5日均线位于20日均线上方，短中期趋势尚未破坏。');
+                    }
+                    if (features.volumeRatio >= 1.2 && features.volumeRatio <= 3.5) {
+                        score += 4;
+                        reasons.push(`最新成交量约为前5日均量的${features.volumeRatio.toFixed(1)}倍，属于温和放量区间。`);
+                    } else if (features.volumeRatio > 5) {
+                        score -= 3;
+                        risks.push(`成交量达到前5日均量的${features.volumeRatio.toFixed(1)}倍，需防放量后分歧加剧。`);
+                    }
+                    if (features.ret5 >= 3 && features.ret5 <= 28) {
+                        score += 3;
+                    } else if (features.ret5 > 35) {
+                        score -= 5;
+                        risks.push(`近5个交易日累计涨幅约${features.ret5.toFixed(1)}%，短期获利盘较重。`);
+                    }
+                    if (features.nearHigh >= -3) score += 2;
+                }
+
+                if (boards >= 3) {
+                    signals.push('次日重点看竞价和开盘30分钟承接：若高开后能放量站稳分时均价、题材龙头继续走强，才属于相对健康的换手；若低开低走或回封失败，则说明接力逻辑减弱。');
+                } else {
+                    signals.push('次日重点观察能否弱转强并获得量能延续；若仅高开但量能不足、反复开板，应降低预期。');
+                }
+                signals.push('本页只给出可观察的盘面信号，不预设无法由公开数据保证的买入价、卖出价或收益目标。');
+                if (!risks.length) risks.push('涨停股次日可能出现高开低走、炸板、流动性下降或题材快速退潮，历史封板表现不能代表未来收益。');
+
+                const topTheme = themeMatches[0];
+                const headline = [
+                    boardLabel,
+                    topTheme ? `${topTheme.name}主力净流入${yi(topTheme.main)}亿` : (openCount === 0 ? '封板结构较稳定' : '等待题材资金进一步确认')
+                ].join(' · ');
+
+                return {
+                    code,
+                    name: item.name || code,
+                    item,
+                    score: Math.max(38, Math.min(95, Math.round(score))),
+                    boardLabel,
+                    spanText,
+                    headline,
+                    concepts: concepts.slice(0, 3),
+                    highlights: [...new Set(highlights)].slice(0, 3),
+                    reasons: reasons.slice(0, 7),
+                    signals: [...new Set(signals)].slice(0, 4),
+                    risks: [...new Set(risks)].slice(0, 4),
+                    themeMatches,
+                    lhb
+                };
+            })
+            .sort((a, b) => {
+                if (b.score !== a.score) return b.score - a.score;
+                return Number(b.item.amount || 0) - Number(a.item.amount || 0);
+            })
+            .slice(0, 3);
+        }
+
+        function renderRecommendations() {
+            const list = document.getElementById('recommendList');
+            const sub = document.getElementById('recommendSub');
+            if (!list) return;
+
+            const date = allData && allData.market && allData.market.trade_date;
+            if (sub) {
+                sub.textContent = date
+                    ? `${ladderDateLabel(date)} 收盘数据 · 下一交易日观察`
+                    : '收盘数据完成后生成 · 点击卡片查看逻辑';
+            }
+
+            if (!recommendationCandidates.length) {
+                list.innerHTML = '<div class="market-empty">今日涨停梯队或资金数据不足，暂不生成候选；避免在缺少真实封板与资金依据时主观推荐。</div>';
+                return;
+            }
+
+            list.innerHTML = recommendationCandidates.map((c, i) => `
+                <article class="rec-card" data-rec-code="${escapeHtml(c.code)}" style="animation-delay:${Math.min(i * 70, 280)}ms">
+                    <div class="rec-head">
+                        <span class="rec-rank">${i + 1}</span>
+                        <div class="rec-id">
+                            <div class="rec-name-row">
+                                <b class="rec-name">${escapeHtml(c.name)}</b>
+                                <span class="rec-code">${escapeHtml(c.code)}</span>
+                            </div>
+                            <div class="rec-tags">
+                                ${c.concepts.map(x => `<span class="rec-tag">${escapeHtml(x)}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="rec-score"><b class="${signClass(c.item.change_pct)}">${signText(c.item.change_pct, 2)}%</b><small>今日涨跌幅</small></div>
+                    </div>
+                    <div class="rec-headline">${escapeHtml(c.headline)}</div>
+                    <div class="rec-chip-row">
+                        ${c.highlights.map(x => `<span class="rec-chip">${escapeHtml(x)}</span>`).join('')}
+                    </div>
+                    <div class="rec-foot">
+                        <span>查看入选逻辑、观察信号与风险</span>
+                        <span class="rec-foot-arrow">→</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function openRecommendSheet(code) {
+            const layer = document.getElementById('stockSheetLayer');
+            const content = document.getElementById('stockSheetContent');
+            const candidate = recommendationCandidates.find(x => x.code === code);
+            if (!layer || !content || !candidate) return;
+
+            const item = candidate.item;
+            const sealFirst = formatSealTime(item.first_seal_time);
+            const metrics = [
+                sheetMetric('梯队', candidate.boardLabel),
+                sheetMetric('成交额', formatSheetAmount(item.amount)),
+                sheetMetric('换手率', item.turnover_rate === undefined || item.turnover_rate === null ? '--' : `${Number(item.turnover_rate).toFixed(2)}%`),
+                sheetMetric('首次封板', sealFirst || '--'),
+                sheetMetric('炸板次数', item.open_count === undefined || item.open_count === null ? '--' : `${item.open_count}次`),
+                sheetMetric('题材资金', candidate.themeMatches.length ? `${candidate.themeMatches.length}项共振` : '--')
+            ];
+
+            const listItems = (arr, cls) => arr.map(text =>
+                `<div class="rec-reason-item ${cls}">${escapeHtml(text)}</div>`
+            ).join('');
+
+            clearTimeout(sheetCloseTimer);
+            activeSheetCode = `rec-${candidate.code}`;
+            content.innerHTML = `
+                <div class="sheet-head">
+                    <div class="sheet-title-row">
+                        <div class="sheet-name" id="stockSheetTitle">${escapeHtml(candidate.name)}</div>
+                        <div class="sheet-code">${escapeHtml(candidate.code)}</div>
+                    </div>
+                    <div class="sheet-price-row">
+                        <span class="sheet-state">${escapeHtml(candidate.boardLabel)} · 次日策略观察</span>
+                        <span class="sheet-state broken">非买入指令</span>
+                    </div>
+                    <div class="sheet-tags">
+                        ${candidate.concepts.map(x => `<span class="sheet-tag">${escapeHtml(x)}</span>`).join('')}
+                    </div>
+                </div>
+                <div class="sheet-grid">${metrics.join('')}</div>
+                <div class="rec-detail-block">
+                    <div class="rec-detail-title"><i></i>入选逻辑</div>
+                    <div class="rec-list-plain">${listItems(candidate.reasons, '')}</div>
+                </div>
+                <div class="rec-detail-block">
+                    <div class="rec-detail-title watch"><i></i>次日观察信号</div>
+                    <div class="rec-list-plain">${listItems(candidate.signals, 'watch')}</div>
+                </div>
+                <div class="rec-detail-block">
+                    <div class="rec-detail-title risk"><i></i>风险与失效条件</div>
+                    <div class="rec-list-plain">${listItems(candidate.risks, 'risk')}</div>
+                </div>
+                <div class="sheet-note">候选顺序由封板质量、连板位置、题材资金、龙虎榜与可得量价数据按固定规则计算，仅用于盘后复盘和次日观察，不构成投资建议、买卖点位或收益承诺。</div>
+            `;
+            layer.hidden = false;
+            requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('is-open')));
+        }
+
+        function initRecommendPage() {
+            recommendationCandidates = buildRecommendations();
+            renderRecommendations();
+
+            const list = document.getElementById('recommendList');
+            if (!list || recommendListBound) return;
+            list.addEventListener('click', event => {
+                const card = event.target.closest('.rec-card[data-rec-code]');
+                if (!card || !list.contains(card)) return;
+                const code = recBareCode(card.dataset.recCode);
+                if (activeSheetCode === `rec-${code}`) {
+                    closeStockSheet();
+                } else {
+                    openRecommendSheet(code);
+                }
+            });
+            recommendListBound = true;
+        }
+
         function formatSheetAmount(value) {
             const n = Number(value);
             if (!isFinite(n) || n === 0) return '--';
@@ -3336,6 +3868,9 @@
             const dots = Array.from(document.querySelectorAll('.pager-dot'));
             const goBtn = document.getElementById('goMarketBtn');
             const backBtn = document.getElementById('backHomeBtn');
+            const goRecommendBtn = document.getElementById('goRecommendBtn');
+            const backMarketBtn = document.getElementById('backMarketBtn');
+            const pageCount = document.querySelectorAll('.app-pager .pager-page').length;
             if (!pager || pager.dataset.ready === '1') return;
 
             let pageIndex = 0;
@@ -3358,7 +3893,7 @@
             }
 
             function setPage(next, animate = true) {
-                pageIndex = Math.max(0, Math.min(1, next));
+                pageIndex = Math.max(0, Math.min(pageCount - 1, next));
                 applyTransform(0, animate);
                 dots.forEach((dot, i) => dot.classList.toggle('active', i === pageIndex));
                 if (pageIndex === 0 && klineChart) {
@@ -3369,6 +3904,8 @@
             dots.forEach(dot => dot.addEventListener('click', () => setPage(Number(dot.dataset.page || 0))));
             if (goBtn) goBtn.addEventListener('click', () => setPage(1));
             if (backBtn) backBtn.addEventListener('click', () => setPage(0));
+            if (goRecommendBtn) goRecommendBtn.addEventListener('click', () => setPage(2));
+            if (backMarketBtn) backMarketBtn.addEventListener('click', () => setPage(1));
 
             pager.addEventListener('touchstart', event => {
                 if (event.touches.length !== 1) return;
@@ -3401,7 +3938,7 @@
                 event.preventDefault();
                 dragging = true;
                 let resisted = dx;
-                if ((pageIndex === 0 && dx > 0) || (pageIndex === 1 && dx < 0)) resisted = dx * 0.32;
+                if ((pageIndex === 0 && dx > 0) || (pageIndex === pageCount - 1 && dx < 0)) resisted = dx * 0.32;
                 deltaX = resisted;
                 applyTransform(resisted, false);
             }, { passive: false });
@@ -3412,8 +3949,8 @@
                 const velocity = deltaX / elapsed;
                 const threshold = Math.min(72, getPageWidth() * 0.16);
                 let next = pageIndex;
-                if (deltaX < -threshold || velocity < -0.42) next = 1;
-                if (deltaX > threshold || velocity > 0.42) next = 0;
+                if ((deltaX < -threshold || velocity < -0.42) && pageIndex < pageCount - 1) next = pageIndex + 1;
+                if ((deltaX > threshold || velocity > 0.42) && pageIndex > 0) next = pageIndex - 1;
                 suppressClick = Math.abs(deltaX) > 12;
                 setPage(next, true);
                 setTimeout(() => { suppressClick = false; }, 80);
