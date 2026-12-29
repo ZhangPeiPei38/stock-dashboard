@@ -4,7 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>自选股行情看板</title>
-    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script>
+        // 尽早并行拉取主数据，避免等待图表库和页面脚本执行后才开始请求。
+        window.__dashboardDataPromise = fetch('data.json?boot=' + Date.now())
+            .then(function (response) {
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                return response.json();
+            });
+    </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, "Microsoft YaHei", sans-serif; -webkit-tap-highlight-color: transparent; }
         button, a, [role="button"], .tab-btn, .ladder-stock, .rec-card, .pager-dot, .cal-cell, .lhb-row, .flow-row { -webkit-tap-highlight-color: transparent; }
@@ -33,6 +40,7 @@
         .index-chart-head #indexChangeDisplay { font-weight: normal; }
         .index-chart-close { margin-left: auto; font-size: 12px; font-weight: normal; color: #999; }
         #klineChart { width: 100%; height: 300px; }
+        .chart-loading { height: 100%; display: flex; align-items: center; justify-content: center; color: #8e8e93; font-size: 12px; }
         .up { color: #e53935; }
         .down { color: #2e7d32; }
         .flat { color: #333; }
@@ -1833,11 +1841,50 @@
             return (v / 1e8).toFixed(digits);
         }
 
+        let echartsLoaderPromise = null;
+        function loadEChartsScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.async = true;
+                script.onload = resolve;
+                script.onerror = () => reject(new Error('ECharts load failed: ' + src));
+                document.head.appendChild(script);
+            });
+        }
+
+        function loadECharts() {
+            if (window.echarts) return Promise.resolve(window.echarts);
+            if (echartsLoaderPromise) return echartsLoaderPromise;
+            const sources = [
+                'https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js',
+                'https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js',
+                'https://unpkg.com/echarts@5.4.3/dist/echarts.min.js'
+            ];
+            echartsLoaderPromise = sources.reduce(
+                (chain, src) => chain.catch(() => loadEChartsScript(src)),
+                Promise.reject()
+            ).then(() => {
+                if (!window.echarts) throw new Error('ECharts global missing');
+                return window.echarts;
+            }).catch(error => {
+                echartsLoaderPromise = null;
+                throw error;
+            });
+            return echartsLoaderPromise;
+        }
+
         async function loadAllData() {
             try {
-                const response = await fetch('data.json?_=' + Date.now());
-                allData = await response.json();
+                const dataPromise = window.__dashboardDataPromise ||
+                    fetch('data.json?_=' + Date.now()).then(response => {
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+                        return response.json();
+                    });
+                allData = await dataPromise;
                 renderIndexDisplay();
+                const openedIndexPanel = document.getElementById('indexChartPanel');
+                if (openedIndexPanel && openedIndexPanel.style.display !== 'none') openIndexChart();
                 renderCalendar();
                 setupRankedTabs();
                 initLhbDeck(allData.dragon_tiger);
@@ -1845,8 +1892,14 @@
                 initRecommendPage();
             } catch (e) {
                 console.error('加载数据失败:', e);
-                document.getElementById('stockTable').innerHTML =
-                    '<tr><td colspan="7" style="text-align:center;color:#999;">数据加载失败，请稍后刷新</td></tr>';
+                const table = document.getElementById('stockTable');
+                if (table) {
+                    table.innerHTML =
+                        '<tr><td colspan="7" style="text-align:center;color:#999;">数据加载失败，请稍后刷新</td></tr>';
+                }
+                initLhbDeck(null);
+                initMarketPage(null);
+                initRecommendPage();
             }
         }
 
@@ -1895,10 +1948,37 @@
             panel.style.display = 'block';
             document.getElementById('indexChartTitle').textContent = index === 'sh' ? '上证指数走势' : '深证成指走势';
             updateIndexCardActive();
-            renderIndexKline();
-            requestAnimationFrame(() => {
-                if (klineChart) klineChart.resize();
-            });
+            openIndexChart();
+        }
+
+        async function openIndexChart() {
+            const panel = document.getElementById('indexChartPanel');
+            const chartEl = document.getElementById('klineChart');
+            if (!panel || !chartEl) return;
+
+            if (window.echarts) {
+                if (!klineChart) chartEl.innerHTML = '';
+                renderIndexKline();
+                requestAnimationFrame(() => {
+                    if (klineChart) klineChart.resize();
+                });
+                return;
+            }
+
+            chartEl.innerHTML = '<div class="chart-loading">走势图组件加载中…</div>';
+            try {
+                await loadECharts();
+                if (panel.style.display === 'none') return;
+                chartEl.innerHTML = '';
+                renderIndexKline();
+                requestAnimationFrame(() => {
+                    if (klineChart) klineChart.resize();
+                });
+            } catch (error) {
+                if (panel.style.display !== 'none') {
+                    chartEl.innerHTML = '<div class="chart-loading">走势图组件加载失败，请检查网络后重新点击指数卡片。</div>';
+                }
+            }
         }
 
         function initIndexCards() {
@@ -2905,6 +2985,7 @@
         // ============ 第二页：连板天梯 + 资金流向 ============
         let marketHistoryCache = {};
         let marketDateReady = false;
+        let marketIndexPromise = null;
         let marketCurrentDate = '';
         let activeLadder = null;
         let activeSheetCode = '';
@@ -3833,16 +3914,13 @@
                 return;
             }
 
-            let dates = [];
-            try {
-                const res = await fetch(`market-history/index.json?_=${Date.now()}`);
-                if (res.ok) {
-                    const index = await res.json();
-                    dates = Array.isArray(index.dates) ? index.dates : [];
-                }
-            } catch (e) {
-                dates = [];
+            if (!marketIndexPromise) {
+                marketIndexPromise = fetch(`market-history/index.json?_=${Date.now()}`)
+                    .then(res => res.ok ? res.json() : { dates: [] })
+                    .then(index => Array.isArray(index.dates) ? index.dates : [])
+                    .catch(() => []);
             }
+            let dates = await marketIndexPromise;
             if (marketCurrentDate && !dates.includes(marketCurrentDate)) dates.unshift(marketCurrentDate);
             dates = [...new Set(dates)].sort((a, b) => b.localeCompare(a)).slice(0, 7);
 
@@ -3975,17 +4053,23 @@
             setPage(0, false);
         }
 
-        window.onload = () => {
+        function initDashboard() {
             loadAllData();
             initIndexCards();
-            initMarketPage(null);
             initStockSheet();
             initAppPager();
 
             window.addEventListener('resize', () => {
-                if (klineChart && document.getElementById('indexChartPanel').style.display !== 'none') klineChart.resize();
+                const panel = document.getElementById('indexChartPanel');
+                if (klineChart && panel && panel.style.display !== 'none') klineChart.resize();
             });
-        };
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initDashboard, { once: true });
+        } else {
+            initDashboard();
+        }
     </script>
 </body>
 </html>
