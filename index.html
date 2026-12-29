@@ -1364,6 +1364,30 @@
                 border-color: rgba(255, 255, 255, .22) !important;
                 box-shadow: 0 8px 18px rgba(198, 40, 40, .20), inset 0 1px 0 rgba(255,255,255,.18) !important;
             }
+            .stock-tabs {
+                max-height: 182px !important;
+                padding: 8px 10px 18px !important;
+                margin-left: -10px !important;
+                margin-right: -10px !important;
+                margin-bottom: 0 !important;
+                scroll-padding-block: 8px 18px;
+                scrollbar-width: none;
+                -webkit-mask-repeat: no-repeat;
+                mask-repeat: no-repeat;
+            }
+            .stock-tabs::-webkit-scrollbar { display: none; }
+            .stock-tabs.can-scroll-down {
+                -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 20px), rgba(0,0,0,.42) calc(100% - 10px), transparent 100%);
+                mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 20px), rgba(0,0,0,.42) calc(100% - 10px), transparent 100%);
+            }
+            .stock-tabs.can-scroll-up:not(.can-scroll-down) {
+                -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.42) 10px, #000 20px, #000 100%);
+                mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.42) 10px, #000 20px, #000 100%);
+            }
+            .stock-tabs.can-scroll-up.can-scroll-down {
+                -webkit-mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.42) 10px, #000 20px, #000 calc(100% - 20px), rgba(0,0,0,.42) calc(100% - 10px), transparent 100%);
+                mask-image: linear-gradient(to bottom, transparent 0, rgba(0,0,0,.42) 10px, #000 20px, #000 calc(100% - 20px), rgba(0,0,0,.42) calc(100% - 10px), transparent 100%);
+            }
             .ladder-tier {
                 background: rgba(255, 255, 255, .54) !important;
             }
@@ -2220,6 +2244,17 @@
                 search.value = '';
                 search.oninput = handleStockSearch;
             }
+
+            const tabs = document.getElementById('stockTabs');
+            if (tabs && !tabs.dataset.fadeBound) {
+                tabs.addEventListener('scroll', updateStockTabsFade, { passive: true });
+                window.addEventListener('resize', updateStockTabsFade);
+                if (window.visualViewport) {
+                    window.visualViewport.addEventListener('resize', updateStockTabsFade);
+                }
+                tabs.dataset.fadeBound = '1';
+            }
+
             renderStockTabs('');
             setStockDetailVisible(false);
 
@@ -2286,6 +2321,7 @@
 
             if (!filtered.length) {
                 tabs.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#999;font-size:13px;padding:12px 0;">未找到匹配股票</div>';
+                requestAnimationFrame(updateStockTabsFade);
                 return filtered;
             }
 
@@ -2303,7 +2339,21 @@
 
             const activeBtn = tabs.querySelector('.tab-btn.active');
             if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+            requestAnimationFrame(updateStockTabsFade);
+            setTimeout(updateStockTabsFade, 120);
             return filtered;
+        }
+
+        function updateStockTabsFade() {
+            const tabs = document.getElementById('stockTabs');
+            if (!tabs) return;
+
+            const scrollable = tabs.scrollHeight - tabs.clientHeight > 2;
+            const atTop = tabs.scrollTop <= 2;
+            const atBottom = tabs.scrollTop + tabs.clientHeight >= tabs.scrollHeight - 2;
+
+            tabs.classList.toggle('can-scroll-up', scrollable && !atTop);
+            tabs.classList.toggle('can-scroll-down', scrollable && !atBottom);
         }
 
         function loadStockData(stock) {
