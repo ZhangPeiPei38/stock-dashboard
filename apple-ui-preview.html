@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390, initial-scale=1, maximum-scale=1">
+<title>Apple 风 UI 预览</title>
+<style>
+:root{
+  --label:#111114;
+  --label-2:rgba(60,60,67,.72);
+  --label-3:rgba(60,60,67,.42);
+  --label-4:rgba(60,60,67,.16);
+  --placeholder:rgba(60,60,67,.56);
+  --separator:rgba(60,60,67,.12);
+  --bg:#f2f2f7;
+  --bg-2:#e9e9ef;
+  --cell:#ffffff;
+  --fill:rgba(120,120,128,.12);
+  --fill-strong:rgba(120,120,128,.18);
+  --blue:#0071e3;
+  --blue-soft:rgba(0,113,227,.10);
+  --red:#d93025;
+  --red-fill:#de332a;
+  --red-soft:rgba(222,51,42,.10);
+  --green:#138a4b;
+  --green-soft:rgba(19,138,75,.11);
+  --orange:#b25f00;
+  --orange-soft:rgba(255,149,0,.14);
+  --shadow-card:0 1px 2px rgba(17,24,39,.04);
+  --shadow-float:0 18px 48px rgba(17,24,39,.18), 0 2px 8px rgba(17,24,39,.08);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:390px;height:844px;overflow:hidden;background:var(--bg);color:var(--label);font-family:var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit;border:0;background:none;padding:0}
+.phone{position:relative;width:390px;height:844px;overflow:hidden;background:var(--bg)}
+.scroll{height:100%;overflow:hidden;padding:54px 16px 112px}
+.large-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 2px 14px}
+.large-title{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.035em}
+.date-pill{flex:none;padding:7px 10px;border-radius:999px;background:rgba(255,255,255,.72);border:.5px solid rgba(255,255,255,.8);color:var(--label-2);font-size:11px;font-weight:650;box-shadow:var(--shadow-card)}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:18px 4px 8px}
+.section-title{font-size:17px;line-height:22px;font-weight:720;letter-spacing:-.015em}
+.section-sub{font-size:11px;line-height:15px;color:var(--label-3);font-weight:560}
+.card{background:var(--cell);border-radius:22px;box-shadow:var(--shadow-card)}
+.pad16{padding:16px}
+.muted{color:var(--label-2)}
+.small{font-size:11px;line-height:15px}
+.footnote{font-size:12px;line-height:17px}
+.tabbar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:236px;height:64px;padding:6px;border-radius:30px;background:rgba(255,255,255,.72);border:.5px solid rgba(255,255,255,.86);box-shadow:var(--shadow-float);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);display:flex;gap:2px;z-index:20}
+.tab{flex:1;min-width:44px;height:52px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--label-3);font-size:10.5px;font-weight:650}
+.tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab.active{color:var(--blue);background:var(--blue-soft)}
+.home-indicator{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:134px;height:5px;border-radius:99px;background:rgba(0,0,0,.18);z-index:30}
+
+/* 指数 */
+.index-grid{display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.index-grid.triple{grid-template-columns:repeat(3,minmax(0,1fr))}
+.index-item{padding:15px 15px 14px;min-width:0}
+.index-item+.index-item{border-left:.5px solid var(--separator)}
+.index-name{font-size:12.5px;color:var(--label-2);font-weight:600;margin-bottom:5px}
+.index-price{font-size:25px;line-height:1.05;font-weight:760;letter-spacing:-.035em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.index-change{display:inline-flex;margin-top:7px;padding:4px 8px;border-radius:999px;font-size:11.5px;line-height:1;font-weight:720;font-variant-numeric:tabular-nums}
+.up{color:var(--red)}.down{color:var(--green)}.flat{color:var(--label-2)}
+.pill-up{background:var(--red-soft)}.pill-down{background:var(--green-soft)}.pill-flat{background:var(--fill)}
+
+/* 搜索 */
+.search{height:42px;margin-top:12px;border-radius:15px;background:var(--fill);display:flex;align-items:center;gap:8px;padding:0 12px;color:var(--placeholder);font-size:14px}
+.search svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* 股票胶囊分组 */
+.stock-card{padding:13px 12px 10px}
+.stock-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stock{min-height:39px;padding:8px 4px;border-radius:14px;background:var(--fill);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:680;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stock.hot{background:var(--red-fill);color:#fff}
+.stock.more{color:var(--label-2);background:var(--fill-strong)}
+
+/* 日历速览 */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
+.day{height:54px;border-radius:14px;background:var(--fill);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.day .d{font-size:10.5px;color:var(--label-2);font-weight:650}
+.day .p{font-size:10px;font-weight:760;font-variant-numeric:tabular-nums}
+.day.red{background:var(--red-soft)}.day.green{background:var(--green-soft)}
+
+/* 列表 */
+.list-card{overflow:hidden}
+.row{display:flex;align-items:center;gap:11px;padding:13px 14px;min-height:62px}
+.row+.row{border-top:.5px solid var(--separator)}
+.rank{width:30px;height:30px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:var(--label-2);font-size:13px;font-weight:760;flex:none;background:var(--fill)}
+.rank.r1{background:var(--red-soft);color:var(--red)}
+.stock-id{min-width:0;flex:1}
+.name-line{display:flex;align-items:baseline;gap:7px;min-width:0}
+.name{font-size:15px;font-weight:760;letter-spacing:-.018em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code{font-size:10.5px;color:var(--label-3);font-weight:620;font-variant-numeric:tabular-nums}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.tag{padding:3px 7px;border-radius:999px;background:var(--fill);color:var(--label-2);font-size:10px;line-height:1.2;font-weight:650;white-space:nowrap}
+.tag.red{background:var(--red-soft);color:var(--red)}
+.tag.blue{background:var(--blue-soft);color:var(--blue)}
+.trailing{text-align:right;flex:none}
+.big-pct{font-size:16px;font-weight:780;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.meta{margin-top:4px;font-size:10.5px;color:var(--label-3);font-weight:600}
+.chev{color:var(--label-4);font-size:20px;line-height:1;margin-left:-2px}
+
+/* 资金条 */
+.flow-row{padding:12px 14px}
+.flow-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.flow-name{font-size:13.5px;font-weight:720}
+.flow-val{font-size:12.5px;font-weight:760;font-variant-numeric:tabular-nums}
+.flow-bar{height:7px;border-radius:99px;background:var(--fill);overflow:hidden}
+.flow-fill{height:100%;border-radius:99px;background:var(--red)}
+.flow-sub{margin-top:5px;font-size:10.5px;color:var(--label-3)}
+
+/* 推荐卡 */
+.rec-card{padding:15px 14px 12px;margin-bottom:10px}
+.rec-head{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center}
+.rec-pct{text-align:right}
+.rec-headline{margin-top:12px;font-size:13px;line-height:1.55;font-weight:720;color:#202124}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.chip{padding:5px 9px;border-radius:999px;background:var(--fill);color:var(--label-2);font-size:10.5px;font-weight:720}
+.chip.blue{background:var(--blue-soft);color:var(--blue)}
+.rec-foot{margin-top:11px;padding-top:10px;border-top:.5px solid var(--separator);display:flex;justify-content:space-between;color:var(--label-3);font-size:11px;font-weight:650}
+.notice{display:flex;gap:9px;padding:12px 13px;border-radius:18px;background:rgba(255,255,255,.68);border:.5px solid rgba(255,255,255,.85);color:var(--label-2);font-size:11.5px;line-height:1.6;margin-bottom:12px}
+.notice i{width:7px;height:7px;border-radius:99px;background:var(--orange);margin-top:6px;flex:none;box-shadow:0 0 0 4px var(--orange-soft)}
+
+/* 弹层 */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.28);backdrop-filter:blur(3px);z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;height:772px;background:var(--bg);border-radius:28px 28px 0 0;box-shadow:var(--shadow-float);z-index:50;padding:9px 16px 28px;overflow:hidden}
+.grabber{width:38px;height:5px;border-radius:99px;background:var(--label-4);margin:0 auto 13px}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sheet-title{font-size:23px;line-height:1.15;font-weight:800;letter-spacing:-.03em}
+.sheet-code{font-size:12px;color:var(--label-3);font-weight:650;margin-left:7px}
+.close{width:32px;height:32px;border-radius:99px;background:var(--fill);color:var(--label-2);font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
+.sheet-tags{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0 13px}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{background:var(--cell);border-radius:16px;padding:10px 11px;min-height:58px}
+.metric .k{font-size:10.5px;color:var(--label-3);font-weight:650;margin-bottom:5px}
+.metric .v{font-size:14px;font-weight:780;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.block-title{display:flex;align-items:center;gap:7px;margin:14px 3px 7px;font-size:14px;font-weight:780}
+.dot{width:7px;height:7px;border-radius:99px;background:var(--label-3)}
+.dot.blue{background:var(--blue)}.dot.orange{background:var(--orange)}
+.inset{background:var(--cell);border-radius:18px;overflow:hidden}
+.reason{position:relative;padding:10px 13px 10px 25px;font-size:12px;line-height:1.5;color:#303238}
+.reason+.reason{border-top:.5px solid var(--separator)}
+.reason::before{content:"";position:absolute;left:13px;top:16px;width:6px;height:6px;border-radius:99px;background:var(--label-3)}
+.reason.watch::before{background:var(--blue)}.reason.risk::before{background:var(--orange)}
+.sheet-note{margin:12px 4px 0;color:var(--label-3);font-size:10.5px;line-height:1.55}
+
+/* 预览画板标记，截图时不显示 */
+.board-label{display:none}
+</style>
+</head>
+<body data-screen="home">
+<div class="phone" id="phone"></div>
+<script>
+const screen = new URLSearchParams(location.search).get('p') || 'home';
+const phone = document.getElementById('phone');
+const fmtYi = v => (Number(v || 0) / 1e8).toFixed(2);
+const pct = v => `${Number(v || 0) >= 0 ? '+' : ''}${Number(v || 0).toFixed(2)}%`;
+const cls = v => Number(v) > 0 ? 'up' : Number(v) < 0 ? 'down' : 'flat';
+const seal = t => /^\d{6}$/.test(String(t || '')) ? `${String(t).slice(0,2)}:${String(t).slice(2,4)}` : '--';
+const concepts = item => {
+  if (Array.isArray(item.concepts) && item.concepts.length) return item.concepts.slice(0,3);
+  return String(item.concept_text || '').split('/').map(x=>x.trim()).filter(Boolean).slice(0,3);
+};
+const tabbar = active => `
+  <nav class="tabbar" aria-label="底部导航">
+    <button class="tab ${active==='home'?'active':''}">
+      <svg viewBox="0 0 24 24"><path d="M4 18V8m5 10V4m6 14v-7m5 7V6"/></svg><span>自选</span>
+    </button>
+    <button class="tab ${active==='market'?'active':''}">
+      <svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/></svg><span>市场</span>
+    </button>
+    <button class="tab ${active==='rec'?'active':''}">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg><span>观察</span>
+    </button>
+  </nav><div class="home-indicator"></div>`;
+
+function renderHome(d){
+  const idx = d.indexes || [];
+  const stocks = (d.stocks || []).map(s => {
+    const k=s.kline||[]; const last=k[k.length-1]||{}; const prev=k[k.length-2]||{};
+    let p=Number(last.change_pct);
+    if(!Number.isFinite(p) && prev.close) p=(Number(last.close)/Number(prev.close)-1)*100;
+    return {name:s.name, pct:p};
+  }).sort((a,b)=>b.pct-a.pct).slice(0,12);
+  const cal = (idx[0]?.kline || []).slice(-7);
+  const ladderItems = d.market?.ladder?.items || [];
+  const brokenCount = d.market?.ladder?.broken?.length || 0;
+  const topTheme = d.market?.fund_flow?.inflow?.[0]?.name || '--';
+  phone.innerHTML = `
+  <main class="scroll">
+    <header class="large-head">
+      <div class="large-title">自选行情</div>
+      <div class="date-pill">12.29 收盘</div>
+    </header>
+
+    <section class="card index-grid">
+      ${idx.map(x=>{const last=x.kline[x.kline.length-1]; return `
+      <div class="index-item">
+        <div class="index-name">${x.code==='sh000001'?'上证指数':'深证成指'}</div>
+        <div class="index-price ${cls(x.change_pct)}">${Number(x.price).toFixed(2)}</div>
+        <span class="index-change ${Number(x.change_pct)>0?'pill-up':Number(x.change_pct)<0?'pill-down':'pill-flat'} ${cls(x.change_pct)}">${pct(x.change_pct)}</span>
+      </div>`}).join('')}
+    </section>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      搜索股票名称 / 代码
+    </div>
+
+    <div class="section-head">
+      <div class="section-title">我的股票</div>
+      <div class="section-sub">按涨幅排序 · 91只</div>
+    </div>
+    <section class="card stock-card">
+      <div class="stock-grid">
+        ${stocks.slice(0,11).map((s,i)=>`<div class="stock ${i<5?'hot':''}">${s.name.replace('Ａ','A')}</div>`).join('')}
+        <div class="stock more">全部</div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <div class="section-title">指数日历</div>
+      <div class="section-sub">近7个交易日</div>
+    </div>
+    <section class="card pad16">
+      <div class="week">
+        ${cal.map(k=>{const v=Number(k.change_pct); return `
+          <div class="day ${v>0?'red':v<0?'green':''}">
+            <span class="d">${String(k.day).slice(5).replace('-','.')}</span>
+            <span class="p ${cls(v)}">${v>0?'+':''}${v.toFixed(1)}%</span>
+          </div>`}).join('')}
+      </div>
+    </section>
+
+    <div class="section-head"><div class="section-title">盘面速览</div><div class="section-sub">收盘结构</div></div>
+    <section class="card index-grid triple">
+      <div class="index-item">
+        <div class="index-name">活跃涨停</div>
+        <div class="index-price up" style="font-size:21px">${ladderItems.length}<span style="font-size:12px;color:var(--label-3);font-weight:650"> 只</span></div>
+      </div>
+      <div class="index-item">
+        <div class="index-name">断板</div>
+        <div class="index-price down" style="font-size:21px">${brokenCount}<span style="font-size:12px;color:var(--label-3);font-weight:650"> 只</span></div>
+      </div>
+      <div class="index-item">
+        <div class="index-name">主力题材</div>
+        <div style="font-size:15px;line-height:26px;font-weight:760;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${topTheme}</div>
+      </div>
+    </section>
+  </main>${tabbar('home')}`;
+}
+
+function ladderRow(item, rank){
+  const cs = concepts(item);
+  return `<div class="row">
+    <div class="rank r${rank}">${rank}</div>
+    <div class="stock-id">
+      <div class="name-line"><span class="name">${item.name}</span><span class="code">${item.code}</span></div>
+      <div class="tags">
+        <span class="tag red">${item.consecutive_boards}连板</span>
+        ${cs.slice(0,2).map(x=>`<span class="tag">${x}</span>`).join('')}
+      </div>
+    </div>
+    <div class="trailing">
+      <div class="big-pct up">${pct(item.change_pct)}</div>
+      <div class="meta">封 ${seal(item.first_seal_time)} · 炸${item.open_count||0}</div>
+    </div>
+    <span class="chev">›</span>
+  </div>`;
+}
+
+function renderMarket(d){
+  const ladder=d.market?.ladder?.items||[];
+  const flow=d.market?.fund_flow?.inflow||[];
+  const topLadder=[...ladder].sort((a,b)=>b.consecutive_boards-a.consecutive_boards || b.amount-a.amount).slice(0,4);
+  const max=Math.max(...flow.slice(0,5).map(x=>Number(x.main||0)));
+  phone.innerHTML=`
+  <main class="scroll">
+    <header class="large-head">
+      <div class="large-title">市场情绪</div>
+      <div class="date-pill">天梯 · 资金</div>
+    </header>
+
+    <div class="section-head"><div class="section-title">连板天梯</div><div class="section-sub">12.29 交易日</div></div>
+    <section class="card list-card">${topLadder.map((x,i)=>ladderRow(x,i+1)).join('')}</section>
+
+    <div class="section-head"><div class="section-title">主力流入题材</div><div class="section-sub">A股概念板块</div></div>
+    <section class="card list-card">
+      ${flow.slice(0,2).map((x,i)=>`
+        <div class="flow-row">
+          <div class="flow-top">
+            <div class="flow-name">${i+1}. ${x.name}</div>
+            <div class="flow-val up">+${fmtYi(x.main)}亿</div>
+          </div>
+          <div class="flow-bar"><div class="flow-fill" style="width:${Math.max(18,Number(x.main)/max*100)}%"></div></div>
+          <div class="flow-sub">${pct(x.pct)} · 主力净占比 ${x.main_pct==null?'--':Number(x.main_pct).toFixed(2)+'%'}</div>
+        </div>`).join('')}
+    </section>
+
+    <div class="section-head"><div class="section-title">龙虎榜与全景席位</div><div class="section-sub">下滑查看</div></div>
+    <section class="card pad16">
+      <div class="footnote muted">龙虎榜 TOP20、游资全景和历史日期选择器沿用同一套分组列表样式，正式修改时会保留全部数据模块。</div>
+    </section>
+  </main>${tabbar('market')}`;
+}
+
+function recCard(item,i){
+  const cs=concepts(item);
+  const theme=cs[0]||'题材观察';
+  const chips=[
+    item.open_count===0?'零炸板':'换手回封',
+    Number(item.amount)>=1e9?'资金容量充足':'成交活跃',
+    theme
+  ].slice(0,3);
+  return `<article class="card rec-card">
+    <div class="rec-head">
+      <div class="rank r${i+1}">${i+1}</div>
+      <div class="stock-id">
+        <div class="name-line"><span class="name">${item.name}</span><span class="code">${item.code}</span></div>
+        <div class="tags">${cs.slice(0,2).map(x=>`<span class="tag">${x}</span>`).join('')}</div>
+      </div>
+      <div class="rec-pct"><div class="big-pct up">${pct(item.change_pct)}</div><div class="meta">今日涨幅</div></div>
+    </div>
+    <div class="rec-headline">${item.consecutive_boards}连板 · ${theme}题材活跃，封板与换手结构纳入观察</div>
+    <div class="chips">${chips.map((x,j)=>`<span class="chip ${j===2?'blue':''}">${x}</span>`).join('')}</div>
+    <div class="rec-foot"><span>查看入选逻辑、观察信号与风险</span><span>›</span></div>
+  </article>`;
+}
+
+function renderRec(d, withSheet=false){
+  const items=d.market?.ladder?.items||[];
+  const preferred=['000066','002212','002396'];
+  const chosen=preferred.map(c=>items.find(x=>String(x.code).includes(c))).filter(Boolean);
+  while(chosen.length<3){ const x=items.find(x=>!chosen.includes(x)); if(!x)break; chosen.push(x); }
+  const target=chosen[0];
+  phone.innerHTML=`
+  <main class="scroll">
+    <header class="large-head">
+      <div class="large-title">次日观察</div>
+      <div class="date-pill">规则筛选</div>
+    </header>
+    <div class="notice"><i></i><div>仅基于公开行情、涨停梯队、题材资金与龙虎榜做盘后复盘；不构成买卖建议或收益承诺。</div></div>
+    ${chosen.slice(0,3).map(recCard).join('')}
+  </main>
+  ${tabbar('rec')}
+  ${withSheet ? detailSheet(target,d) : ''}`;
+}
+
+function detailSheet(item,d){
+  const cs=concepts(item);
+  const themeName=cs[0]||'';
+  const themeFlow=(d.market?.fund_flow?.inflow||[]).find(x=>String(x.name||'').includes(themeName) || themeName.includes(String(x.name||'')));
+  const lhb=(d.dragon_tiger?.items||[]).find(x=>String(x.code||'').includes(item.code));
+  return `<div class="dim"></div>
+  <section class="sheet" role="dialog" aria-label="${item.name}观察逻辑">
+    <div class="grabber"></div>
+    <div class="sheet-head">
+      <div><div class="sheet-title">${item.name}<span class="sheet-code">${item.code}</span></div>
+        <div class="sheet-tags">
+          <span class="tag red">${item.consecutive_boards}连板</span>
+          ${cs.map(x=>`<span class="tag">${x}</span>`).join('')}
+        </div>
+      </div>
+      <button class="close" aria-label="关闭">×</button>
+    </div>
+    <div class="metric-grid">
+      <div class="metric"><div class="k">成交额</div><div class="v">${fmtYi(item.amount)}亿</div></div>
+      <div class="metric"><div class="k">换手率</div><div class="v">${Number(item.turnover_rate).toFixed(2)}%</div></div>
+      <div class="metric"><div class="k">首次封板</div><div class="v">${seal(item.first_seal_time)}</div></div>
+      <div class="metric"><div class="k">炸板次数</div><div class="v">${item.open_count||0}次</div></div>
+      <div class="metric"><div class="k">题材资金</div><div class="v">${themeFlow ? fmtYi(themeFlow.main)+'亿' : '未匹配'}</div></div>
+      <div class="metric"><div class="k">龙虎榜净额</div><div class="v ${lhb && Number(lhb.net)>=0 ? 'up' : lhb ? 'down' : ''}">${lhb ? (Number(lhb.net)>=0?'+':'')+fmtYi(lhb.net)+'亿' : '未上榜'}</div></div>
+    </div>
+
+    <div class="block-title"><span class="dot"></span>入选逻辑</div>
+    <div class="inset">
+      <div class="reason">${item.consecutive_boards===1?'今日首板，若题材延续且次日承接有力，存在进入接力梯队的可能。':`处于${item.consecutive_boards}连板梯队，短线资金关注度较高。`}</div>
+      <div class="reason">首次封板 ${seal(item.first_seal_time)}，盘中炸板 ${item.open_count||0} 次后回封，换手率 ${Number(item.turnover_rate).toFixed(2)}%。</div>
+      <div class="reason">所属 ${cs[0]||'相关题材'} 与当日主力资金方向形成共振，成交额 ${fmtYi(item.amount)} 亿，流动性较充足。</div>
+    </div>
+
+    <div class="block-title"><span class="dot blue"></span>次日观察信号</div>
+    <div class="inset">
+      <div class="reason watch">看竞价与开盘30分钟承接：放量站稳分时均价、题材龙头继续走强，才属于相对健康的换手。</div>
+      <div class="reason watch">若板块整体净流出、龙头溢价走弱或回封失败，应降低接力预期。</div>
+    </div>
+
+    <div class="block-title"><span class="dot orange"></span>风险与失效条件</div>
+    <div class="inset">
+      <div class="reason risk">涨停股次日可能高开低走、炸板或题材快速退潮；历史封板表现不代表未来收益。</div>
+    </div>
+    <p class="sheet-note">候选顺序由封板质量、连板位置、题材资金、龙虎榜与可得量价数据按固定规则计算，仅用于复盘观察。</p>
+  </section>`;
+}
+
+fetch('data.json?preview=' + Date.now()).then(r=>r.json()).then(d=>{
+  if(screen==='market') renderMarket(d);
+  else if(screen==='rec') renderRec(d,false);
+  else if(screen==='detail') renderRec(d,true);
+  else renderHome(d);
+}).catch(e=>{
+  phone.innerHTML = `<div style="padding:80px 24px;color:#666">预览数据加载失败：${e.message}</div>`;
+});
+</script>
+</body>
+</html>
