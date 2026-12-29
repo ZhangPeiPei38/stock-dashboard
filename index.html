@@ -1210,6 +1210,25 @@
             box-shadow: 0 4px 12px rgba(15,23,42,.13) !important;
             transform: scale(1.02);
         }
+        .pager-dots.five-tabs {
+            gap: 2px;
+            max-width: calc(100vw - 16px);
+        }
+        .pager-dots.five-tabs .pager-dot {
+            padding: 7px 11px !important;
+            font-size: 11.5px !important;
+            white-space: nowrap;
+        }
+        .fund-flow-grid,
+        .dragon-deck-card {
+            margin-top: 2px;
+        }
+        @media (max-width: 360px) {
+            .pager-dots.five-tabs .pager-dot {
+                padding: 6px 8px !important;
+                font-size: 11px !important;
+            }
+        }
 
         /* Stock detail sheet */
         .stock-sheet-layer {
@@ -1599,30 +1618,11 @@
         <div class="cal-grid" id="calendarWrap"></div>
     </div>
 
-    <!-- 人气榜 × 龙虎榜 / 游资龙虎榜全景 -->
-    <div class="card lhb-deck-card">
-        <div class="lhb-toolbar">
-            <select class="lhb-date-select" id="lhbDateSelect" aria-label="选择龙虎榜日期"></select>
-        </div>
-        <div class="deck-stage" id="deckStage" role="button" tabindex="0" aria-label="点击切换人气龙虎榜和游资全景">
-            <section class="deck-page" id="topDeckPage">
-                <div id="dragonTigerContent">
-                    <div class="lhb-empty">龙虎榜数据加载中…（交易日收盘后自动更新）</div>
-                </div>
-            </section>
-            <section class="deck-page is-hidden" id="panoramaDeckPage">
-                <div id="panoramaContent">
-                    <div class="pan-empty">游资龙虎榜全景加载中…</div>
-                </div>
-            </section>
-        </div>
-    </div>
-
-    <button class="page-entry-card" id="goMarketBtn" type="button" aria-label="进入市场情绪第二页">
+    <button class="page-entry-card" id="goMarketBtn" type="button" aria-label="进入市场情绪页">
         <span class="page-entry-icon">🔥</span>
         <span class="page-entry-text">
-            <b>市场情绪第二页</b>
-            <small>连板天梯 · 断板观察 · 板块资金流向</small>
+            <b>市场情绪</b>
+            <small>连板天梯 · 断板观察 · 次日策略入口</small>
         </span>
         <span class="page-entry-arrow">→</span>
     </button>
@@ -1645,30 +1645,6 @@
           <div class="market-empty">连板天梯加载中…</div>
         </div>
 
-        <div class="flow-grid">
-          <section class="card flow-card flow-in">
-            <div class="flow-head">
-              <div>
-                <h3>主力流入题材</h3>
-                <small>A股概念板块 · 主力净流入</small>
-              </div>
-              <span class="flow-unit">亿元</span>
-            </div>
-            <div class="flow-list" id="inflowList"></div>
-          </section>
-
-          <section class="card flow-card flow-out">
-            <div class="flow-head">
-              <div>
-                <h3>主力流出题材</h3>
-                <small>A股概念板块 · 主力净流出</small>
-              </div>
-              <span class="flow-unit">亿元</span>
-            </div>
-            <div class="flow-list" id="outflowList"></div>
-          </section>
-        </div>
-
         <button class="page-entry-card rec-entry" id="goRecommendBtn" type="button" aria-label="进入次日策略推荐页">
           <span class="page-entry-icon">🎯</span>
           <span class="page-entry-text">
@@ -1677,6 +1653,37 @@
           </span>
           <span class="page-entry-arrow">→</span>
         </button>
+      </div>
+    </section>
+
+    <section class="pager-page pager-dragon" id="dragonPage">
+      <div class="pager-inner">
+        <button class="market-back" id="backHomeFromDragonBtn" type="button">← 返回自选看板</button>
+
+        <div class="ladder-toolbar">
+          <div class="ladder-toolbar-text">
+            <div class="ladder-toolbar-title">龙虎榜复盘</div>
+            <div class="ladder-toolbar-sub">人气榜 × 龙虎榜 TOP20 · 游资全景，点击榜单区域切换</div>
+          </div>
+        </div>
+
+        <div class="card lhb-deck-card dragon-deck-card">
+          <div class="lhb-toolbar">
+            <select class="lhb-date-select" id="lhbDateSelect" aria-label="选择龙虎榜日期"></select>
+          </div>
+          <div class="deck-stage" id="deckStage" role="button" tabindex="0" aria-label="点击切换人气龙虎榜和游资全景">
+            <section class="deck-page" id="topDeckPage">
+              <div id="dragonTigerContent">
+                <div class="lhb-empty">龙虎榜数据加载中…（交易日收盘后自动更新）</div>
+              </div>
+            </section>
+            <section class="deck-page is-hidden" id="panoramaDeckPage">
+              <div id="panoramaContent">
+                <div class="pan-empty">游资龙虎榜全景加载中…</div>
+              </div>
+            </section>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1700,6 +1707,43 @@
         </div>
       </div>
     </section>
+
+    <section class="pager-page pager-fund" id="fundPage">
+      <div class="pager-inner">
+        <button class="market-back" id="backMarketFromFundBtn" type="button">← 返回市场情绪</button>
+
+        <div class="ladder-toolbar">
+          <div class="ladder-toolbar-text">
+            <div class="ladder-toolbar-title">板块资金流向</div>
+            <div class="ladder-toolbar-sub">A股概念板块 · 主力净流入与净流出</div>
+          </div>
+        </div>
+
+        <div class="flow-grid fund-flow-grid">
+          <section class="card flow-card flow-in">
+            <div class="flow-head">
+              <div>
+                <h3>主力流入题材</h3>
+                <small>A股概念板块 · 主力净流入</small>
+              </div>
+              <span class="flow-unit">亿元</span>
+            </div>
+            <div class="flow-list" id="inflowList"></div>
+          </section>
+
+          <section class="card flow-card flow-out">
+            <div class="flow-head">
+              <div>
+                <h3>主力流出题材</h3>
+                <small>A股概念板块 · 主力净流出</small>
+              </div>
+              <span class="flow-unit">亿元</span>
+            </div>
+            <div class="flow-list" id="outflowList"></div>
+          </section>
+        </div>
+      </div>
+    </section>
   </main>
 
   <div class="stock-sheet-layer" id="stockSheetLayer" hidden>
@@ -1711,10 +1755,12 @@
     </section>
   </div>
 
-  <div class="pager-dots" role="tablist" aria-label="页面切换">
+  <div class="pager-dots five-tabs" role="tablist" aria-label="页面切换">
     <button class="pager-dot active" type="button" data-page="0" aria-label="第一页：自选看板">自选</button>
     <button class="pager-dot" type="button" data-page="1" aria-label="第二页：市场情绪">市场</button>
-    <button class="pager-dot" type="button" data-page="2" aria-label="第三页：次日策略">推荐</button>
+    <button class="pager-dot" type="button" data-page="2" aria-label="第三页：龙虎榜">龙虎</button>
+    <button class="pager-dot" type="button" data-page="3" aria-label="第四页：次日策略">推荐</button>
+    <button class="pager-dot" type="button" data-page="4" aria-label="第五页：板块资金">资金</button>
   </div>
 
     <script>
@@ -3949,6 +3995,8 @@
             const backBtn = document.getElementById('backHomeBtn');
             const goRecommendBtn = document.getElementById('goRecommendBtn');
             const backMarketBtn = document.getElementById('backMarketBtn');
+            const backMarketFromFundBtn = document.getElementById('backMarketFromFundBtn');
+            const backHomeFromDragonBtn = document.getElementById('backHomeFromDragonBtn');
             const pageCount = document.querySelectorAll('.app-pager .pager-page').length;
             if (!pager || pager.dataset.ready === '1') return;
 
@@ -3983,8 +4031,10 @@
             dots.forEach(dot => dot.addEventListener('click', () => setPage(Number(dot.dataset.page || 0))));
             if (goBtn) goBtn.addEventListener('click', () => setPage(1));
             if (backBtn) backBtn.addEventListener('click', () => setPage(0));
-            if (goRecommendBtn) goRecommendBtn.addEventListener('click', () => setPage(2));
+            if (goRecommendBtn) goRecommendBtn.addEventListener('click', () => setPage(3));
             if (backMarketBtn) backMarketBtn.addEventListener('click', () => setPage(1));
+            if (backMarketFromFundBtn) backMarketFromFundBtn.addEventListener('click', () => setPage(1));
+            if (backHomeFromDragonBtn) backHomeFromDragonBtn.addEventListener('click', () => setPage(0));
 
             pager.addEventListener('touchstart', event => {
                 if (event.touches.length !== 1) return;
