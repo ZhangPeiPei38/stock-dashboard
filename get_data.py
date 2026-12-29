@@ -851,6 +851,7 @@ SEAT_SPECIAL_RULES = [
     ("武定路", "小鳄鱼"),
     ("南京太平南路", "作手新一"),
     ("西安西大街", "量化打板"),
+    ("彩田路", "彩田路"),
     ("天津东丽开发区二纬路", "交易猿"),
     ("上海金山证券营业部", "上海金山"),
     ("苏州聚茂街", "聚茂街"),
@@ -932,6 +933,9 @@ PANORAMA_SPECIAL_RULES = [
 PANORAMA_SEAT_NOTES = {
     "国信浙江互联": "仅列净额≥1000万",
     "拉萨天团": "仅列当日净额≥1000万",
+}
+PANORAMA_PROFESSIONAL_NAMES = {
+    "彩田路": "华泰证券股份有限公司深圳彩田路证券营业部",
 }
 PANORAMA_HIGH_FREQ_FILTER = {
     "国信浙江互联": 10_000_000,
@@ -1362,6 +1366,9 @@ def seat_alias(name):
     for keyword, alias in SEAT_SPECIAL_RULES:
         if keyword in name:
             return alias
+    for keyword, alias in PANORAMA_SPECIAL_RULES:
+        if keyword in name:
+            return alias
 
     broker_match = re.match(r"^(.+?证券)", name)
     broker = broker_match.group(1).replace("证券", "") if broker_match else ""
@@ -1446,14 +1453,24 @@ def fetch_lhb_raw_seats(code, trade_date, trade_id):
 
 
 def aggregate_seat_records(records, alias_fn):
-    """按指定席位命名/合并口径汇总净额。"""
+    """按指定席位命名/合并口径汇总净额，并保留最常见的营业部全称。"""
     aggregated = {}
+    full_names = {}
     for record in records or []:
-        alias = alias_fn(record.get("name"))
+        raw_name = str(record.get("name") or "").strip()
+        alias = alias_fn(raw_name)
         if not alias:
             continue
         aggregated[alias] = aggregated.get(alias, 0.0) + (record.get("net") or 0.0)
-    return [{"name": name, "net": round(net, 0)} for name, net in aggregated.items()]
+        if raw_name:
+            name_counts = full_names.setdefault(alias, {})
+            name_counts[raw_name] = name_counts.get(raw_name, 0) + 1
+    result = []
+    for name, net in aggregated.items():
+        counts = full_names.get(name) or {}
+        full_name = max(counts.items(), key=lambda item: item[1])[0] if counts else ""
+        result.append({"name": name, "net": round(net, 0), "full_name": full_name})
+    return result
 
 
 def fetch_lhb_seats(code, trade_date, trade_id):
@@ -1482,6 +1499,7 @@ def build_lhb_panorama(stock_seat_records, chosen_rows):
 
     seat_map = {}
     seat_activity = {}
+    seat_branch_names = {}
     for code, stock_name, period, records in stock_seat_records:
         tags = aggregate_seat_records(records, panorama_seat_alias)
         for tag in tags:
@@ -1492,6 +1510,11 @@ def build_lhb_panorama(stock_seat_records, chosen_rows):
             threshold = PANORAMA_HIGH_FREQ_FILTER.get(seat_name)
             if threshold is not None and abs(net) < threshold:
                 continue
+
+            raw_full_name = str(tag.get("full_name") or "").strip()
+            if raw_full_name:
+                branch_counts = seat_branch_names.setdefault(seat_name, {})
+                branch_counts[raw_full_name] = branch_counts.get(raw_full_name, 0) + 1
 
             stock_entry = seat_map.setdefault(seat_name, {}).setdefault(code, {
                 "code": code,
@@ -1538,8 +1561,11 @@ def build_lhb_panorama(stock_seat_records, chosen_rows):
         if not tags:
             continue
         tags.sort(key=lambda x: (x["period"] == "3日", -abs(x["net"])))
+        branch_counts = seat_branch_names.get(seat_name) or {}
+        branch_name = max(branch_counts.items(), key=lambda item: item[1])[0] if branch_counts else ""
         seats.append({
             "name": seat_name,
+            "branch": PANORAMA_PROFESSIONAL_NAMES.get(seat_name) or branch_name,
             "note": PANORAMA_SEAT_NOTES.get(seat_name, ""),
             "tags": tags,
         })
