@@ -393,6 +393,26 @@ function detailSheet(item,d){
   </section>`;
 }
 
+const pageNames = ['home','market','rec'];
+phone.addEventListener('click', e => {
+  const close = e.target.closest('.close,.dim');
+  if(close && screen === 'detail'){
+    location.href = '?p=rec';
+    return;
+  }
+  const card = e.target.closest('.rec-card');
+  if(card && screen === 'rec'){
+    location.href = '?p=detail';
+    return;
+  }
+  const tab = e.target.closest('.tab');
+  if(tab){
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const next = pageNames[tabs.indexOf(tab)];
+    if(next && next !== screen) location.href = `?p=${next}`;
+  }
+});
+
 fetch('data.json?preview=' + Date.now()).then(r=>r.json()).then(d=>{
   if(screen==='market') renderMarket(d);
   else if(screen==='rec') renderRec(d,false);
