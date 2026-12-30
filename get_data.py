@@ -207,15 +207,16 @@ def em_get(path, params, hosts=None):
     return None
 
 
-def get_sector_list():
-    """获取全部行业板块当日资金流（按主力净流入降序，自动翻页）"""
+def get_sector_list(scope="industry"):
+    """获取全部行业/概念板块当日资金流（按主力净流入降序，自动翻页）"""
     raw = []
     total = None
+    fs = "m:90 t:3" if scope == "concept" else "m:90 t:2"
     for pn in range(1, 11):  # 最多10页，每页100
         params = {
             "pn": pn, "pz": 100, "po": 1, "np": 1,
             "fltt": 2, "invt": 2, "fid": "f62",
-            "fs": "m:90 t:2",  # 行业板块
+            "fs": fs,
             "fields": "f12,f14,f3,f62,f184,f66,f72,f78,f84,f124",
         }
         j = em_get("/api/qt/clist/get", params, EM_HOSTS)
@@ -530,7 +531,8 @@ def _get_stock_day_change(code, target_date):
 CONCEPT_NOISE_RE = re.compile(
     r"昨日|涨停|连板|龙虎榜|融资融券|沪股通|深股通|标准普尔|富时|MSCI|HS300|"
     r"AH股|H股|AB股|新高|股东户数|股权分散|题材股|趋势股|热股|高换手|打板|多板|含一字|"
-    r"预盈|预增|预减|预亏|中报|年报|季报|机构重仓|证金|汇金|社保重仓|QFII"
+    r"预盈|预增|预减|预亏|中报|年报|季报|机构重仓|证金|汇金|社保重仓|QFII|"
+    r"风险提示|退市整理|ST板块"
 )
 CONCEPT_PRIORITY = (
     "人形机器人", "机器人", "网络安全", "数据安全", "软件开发", "量子科技",
@@ -544,7 +546,9 @@ CONCEPT_GENERIC_RE = re.compile(
     r"长江三角|珠江三角|京津冀|海西|振兴|上证|深证|深成|中证|沪深300|上证380|"
     r"创业板综|创业板指|科创50|北证50|小盘|中盘|大盘|微盘|成长股|价值股|"
     r"预增|预盈|预减|预亏|高送转|股权激励|回购|基金减仓|基金加仓|基金重仓|"
-    r"新进|增持|减持|解禁|受限|疑似|市净率|市盈率|低价股|高价股|破净|QFII|社保|养老金"
+    r"新进|增持|减持|解禁|受限|疑似|市净率|市盈率|低价股|高价股|百元股|千元股|破净|QFII|社保|养老金|"
+    r"权重股|权重|蓝筹股|白马股|茅指数|宁组合|核心资产|大盘股|中盘股|小盘股|"
+    r"风格|金股|券商重仓|基金重仓股"
 )
 
 
@@ -799,7 +803,7 @@ def build_market_snapshot(target_date, prev_date=None, include_flow=True):
 
 
 def archive_market_snapshot(market):
-    """归档每日连板天梯；资金流为实时板块榜，不随历史天梯日期回写。"""
+    """归档每日连板天梯与收盘资金流，并维护历史日期索引。"""
     if not isinstance(market, dict):
         return
     ladder = market.get("ladder") or {}
@@ -812,6 +816,7 @@ def archive_market_snapshot(market):
         "trade_date": date,
         "generated_at": market.get("generated_at"),
         "ladder": ladder,
+        "fund_flow": market.get("fund_flow"),
     }
     with open(os.path.join(history_dir, f"{date}.json"), "w", encoding="utf-8") as f:
         json.dump(snapshot, f, ensure_ascii=False, separators=(",", ":"))
@@ -821,10 +826,27 @@ def archive_market_snapshot(market):
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", filename):
             dates.append(filename[:-5])
     dates.sort(reverse=True)
-    with open(os.path.join(history_dir, "index.json"), "w", encoding="utf-8") as f:
+
+    index_path = os.path.join(history_dir, "index.json")
+    old_index = {}
+    if os.path.exists(index_path):
+        try:
+            with open(index_path, "r", encoding="utf-8") as f:
+                old_index = json.load(f)
+        except (json.JSONDecodeError, OSError):
+            old_index = {}
+
+    fund_dates = [d for d in (old_index.get("fund_dates") or []) if d in dates]
+    flow = market.get("fund_flow") if isinstance(market.get("fund_flow"), dict) else {}
+    if date and (flow.get("inflow") or flow.get("outflow")) and date not in fund_dates:
+        fund_dates.append(date)
+    fund_dates = sorted(set(fund_dates), reverse=True)
+
+    with open(index_path, "w", encoding="utf-8") as f:
         json.dump({
             "update_time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             "dates": dates,
+            "fund_dates": fund_dates,
         }, f, ensure_ascii=False, separators=(",", ":"))
 
 

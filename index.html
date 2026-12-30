@@ -1953,8 +1953,9 @@
         <div class="ladder-toolbar">
           <div class="ladder-toolbar-text">
             <div class="ladder-toolbar-title">板块资金流向</div>
-            <div class="ladder-toolbar-sub">A股概念板块 · 主力净流入与净流出</div>
+            <div class="ladder-toolbar-sub" id="fundToolbarSub">A股概念板块 · 主力净流入与净流出</div>
           </div>
+          <select class="ladder-date-select" id="fundDateSelect" aria-label="选择资金流日期"></select>
         </div>
 
         <div class="flow-grid fund-flow-grid">
@@ -3329,6 +3330,12 @@
         let marketDateReady = false;
         let marketIndexPromise = null;
         let marketCurrentDate = '';
+        let fundHistoryCache = {};
+        let fundDateReady = false;
+        let fundCurrentDate = '';
+        let fundArchivedDates = [];
+        let fundLiveDate = '';
+        let fundLiveFlow = null;
         let activeLadder = null;
         let activeSheetCode = '';
         let sheetCloseTimer = null;
@@ -3480,12 +3487,13 @@
             if (!inBox || !outBox) return;
             const inflow = (flow && flow.inflow) || [];
             const outflow = (flow && flow.outflow) || [];
+            const emptyText = (flow && flow.emptyText) || '暂无数据';
             inBox.innerHTML = inflow.length
                 ? inflow.map((x, i) => flowRow(x, i, 'in')).join('')
-                : '<div class="market-empty">暂无流入数据</div>';
+                : `<div class="market-empty">${escapeHtml(emptyText)}</div>`;
             outBox.innerHTML = outflow.length
                 ? outflow.map((x, i) => flowRow(x, i, 'out')).join('')
-                : '<div class="market-empty">暂无流出数据</div>';
+                : `<div class="market-empty">${escapeHtml(emptyText)}</div>`;
             if (flow) {
                 const metric = flow.metric_label || '';
                 const scopeLabel = flow.scope_label
@@ -3495,6 +3503,10 @@
                 document.querySelectorAll('.flow-head small').forEach(el => {
                     el.textContent = `A股${scopeLabel} · ${dateLabel}${metricText}`;
                 });
+                const toolbarSub = document.getElementById('fundToolbarSub');
+                if (toolbarSub) {
+                    toolbarSub.textContent = `${dateLabel}${metricText} · 近一周交易日`;
+                }
             }
         }
 
@@ -4239,8 +4251,126 @@
             }
         }
 
+        function fetchMarketIndexMeta() {
+            if (!marketIndexPromise) {
+                marketIndexPromise = fetch(`market-history/index.json?_=${Date.now()}`)
+                    .then(res => res.ok ? res.json() : { dates: [], fund_dates: [] })
+                    .then(index => ({
+                        dates: Array.isArray(index.dates) ? index.dates : [],
+                        fundDates: Array.isArray(index.fund_dates) ? index.fund_dates : []
+                    }))
+                    .catch(() => ({ dates: [], fundDates: [] }));
+            }
+            return marketIndexPromise;
+        }
+
+        function fetchMarketIndexDates() {
+            return fetchMarketIndexMeta().then(meta => meta.dates);
+        }
+
+        function fundEmptyFlow(date, text) {
+            return {
+                trade_date: date,
+                source: 'none',
+                scope: 'concept',
+                scope_label: '概念板块',
+                metric_label: '概念板块主力净额',
+                emptyText: text || '该日期暂无资金流归档',
+                inflow: [],
+                outflow: []
+            };
+        }
+
+        async function onFundDateChange() {
+            const select = document.getElementById('fundDateSelect');
+            if (!select) return;
+            const date = select.value;
+            fundCurrentDate = date;
+
+            const liveFallback = date === fundLiveDate ? fundLiveFlow : null;
+            const cached = fundHistoryCache[date];
+            if (cached) {
+                renderFundFlow(cached.fund_flow || liveFallback || fundEmptyFlow(date));
+                return;
+            }
+
+            if (!fundArchivedDates.includes(date)) {
+                renderFundFlow(liveFallback || fundEmptyFlow(date, '该交易日收盘归档后更新'));
+                return;
+            }
+
+            document.getElementById('inflowList').innerHTML = '<div class="market-empty">历史资金流加载中…</div>';
+            document.getElementById('outflowList').innerHTML = '<div class="market-empty">历史资金流加载中…</div>';
+            try {
+                const res = await fetch(`market-history/${date}.json?_=${Date.now()}`);
+                if (!res.ok) throw new Error('fund history missing');
+                const snapshot = await res.json();
+                fundHistoryCache[date] = snapshot;
+                if (select.value !== date) return;
+                renderFundFlow(snapshot.fund_flow || liveFallback || fundEmptyFlow(date));
+            } catch (e) {
+                if (select.value === date) {
+                    renderFundFlow(liveFallback || fundEmptyFlow(date));
+                }
+            }
+        }
+
+        async function initFundPage(market) {
+            const select = document.getElementById('fundDateSelect');
+            if (!select) return;
+
+            const flow = market && market.fund_flow;
+            const date = (flow && flow.trade_date) || (market && market.trade_date) || '';
+            if (date) {
+                fundCurrentDate = date;
+                fundLiveDate = date;
+                fundLiveFlow = flow || null;
+            }
+
+            if (fundDateReady) {
+                if (fundCurrentDate && select.value !== fundCurrentDate) {
+                    select.value = fundCurrentDate;
+                    const cached = fundHistoryCache[fundCurrentDate];
+                    const fallback = fundCurrentDate === fundLiveDate ? fundLiveFlow : null;
+                    renderFundFlow((cached && cached.fund_flow) || fallback || fundEmptyFlow(fundCurrentDate));
+                }
+                return;
+            }
+
+            const indexMeta = await fetchMarketIndexMeta();
+            const allDates = Array.isArray(indexMeta.dates) ? indexMeta.dates : [];
+            const fundDates = Array.isArray(indexMeta.fundDates) && indexMeta.fundDates.length
+                ? indexMeta.fundDates
+                : allDates;
+            fundArchivedDates = [...new Set(fundDates)].sort((a, b) => b.localeCompare(a));
+            const dates = fundArchivedDates.slice(0, 7);
+
+            select.innerHTML = dates.map(item =>
+                `<option value="${escapeHtml(item)}">${ladderDateLabel(item)}</option>`
+            ).join('');
+
+            const preferred = fundCurrentDate && dates.includes(fundCurrentDate)
+                ? fundCurrentDate
+                : dates[0];
+            if (preferred) select.value = preferred;
+            select.addEventListener('change', onFundDateChange);
+            fundDateReady = true;
+
+            if (select.value) {
+                const cached = fundHistoryCache[select.value];
+                if (cached) {
+                    const fallback = select.value === fundLiveDate ? fundLiveFlow : null;
+                    renderFundFlow(cached.fund_flow || fallback || fundEmptyFlow(select.value));
+                } else {
+                    onFundDateChange();
+                }
+            } else {
+                renderFundFlow(fundEmptyFlow('', '暂无历史资金流日期'));
+            }
+        }
+
         async function initMarketPage(market) {
-            if (market && market.fund_flow) renderFundFlow(market.fund_flow);
+            initFundPage(market);
             if (market && market.ladder && market.ladder.trade_date) {
                 const date = market.ladder.trade_date;
                 marketHistoryCache[date] = { ladder: market.ladder };

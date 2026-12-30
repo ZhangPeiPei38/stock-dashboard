@@ -1,12 +1,6 @@
 name: 每日收盘数据采集
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'data.json'
-      - 'lhb-history/**'
-      - 'market-history/**'
   schedule:
     # 每天北京时间16:35执行（UTC时间 08:35）
     - cron: '35 8 * * 1-5'
@@ -26,6 +20,8 @@ jobs:
   fetch-data:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      TZ: Asia/Shanghai
     permissions:
       contents: write  # 允许写入和推送代码
     steps:
