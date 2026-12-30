@@ -4774,6 +4774,22 @@
             trigger.innerHTML = '<span class="date-picker-trigger-label"></span>';
             select.parentNode.insertBefore(trigger, select);
             select.classList.add('date-select-source');
+            const hiddenSelectStyles = {
+                position: 'absolute',
+                width: '1px',
+                minWidth: '0',
+                maxWidth: '1px',
+                height: '1px',
+                margin: '0',
+                padding: '0',
+                border: '0',
+                opacity: '0',
+                pointerEvents: 'none',
+                overflow: 'hidden'
+            };
+            Object.entries(hiddenSelectStyles).forEach(([key, value]) => {
+                select.style.setProperty(key.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`), value, 'important');
+            });
             select.tabIndex = -1;
             select.setAttribute('aria-hidden', 'true');
             select._dateTrigger = trigger;
