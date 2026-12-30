@@ -594,42 +594,6 @@
             box-shadow: 0 6px 14px rgba(198,40,40,.24);
             transform: scale(1.04);
         }
-        .page-entry-card {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-align: left;
-            border-radius: 16px;
-            padding: 15px 16px;
-            margin-bottom: 12px;
-            color: #263044;
-            cursor: pointer;
-            background: rgba(255,255,255,.48);
-            border: 1px solid rgba(255,255,255,.70);
-            box-shadow: 0 12px 34px rgba(35,48,86,.12), inset 0 1px 0 rgba(255,255,255,.72);
-            -webkit-backdrop-filter: blur(20px) saturate(175%);
-            backdrop-filter: blur(20px) saturate(175%);
-            transition: transform .28s cubic-bezier(.34,1.56,.64,1), box-shadow .28s;
-        }
-        .page-entry-card:active { transform: scale(.985); }
-        .page-entry-icon {
-            width: 42px; height: 42px; flex: 0 0 42px;
-            display: grid; place-items: center;
-            border-radius: 14px;
-            background: linear-gradient(135deg, rgba(255,138,128,.82), rgba(229,57,53,.88));
-            box-shadow: 0 8px 18px rgba(229,57,53,.24);
-            font-size: 21px;
-        }
-        .page-entry-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-        .page-entry-text b { font-size: 15px; }
-        .page-entry-text small { color: #667085; font-size: 11.5px; }
-        .page-entry-arrow {
-            font-size: 22px; font-weight: 900; color: #e53935;
-            transition: transform .28s cubic-bezier(.34,1.56,.64,1);
-        }
-        .page-entry-card:hover .page-entry-arrow { transform: translateX(5px); }
-
         /* ===== 第二页：市场情绪 ===== */
         .market-back {
             border: 1px solid rgba(255,255,255,.70);
@@ -1086,7 +1050,6 @@
         .flow-value { font-weight: 780 !important; letter-spacing: -.02em; }
 
         /* ===== 第三页：次日策略观察 ===== */
-        .rec-entry { margin-top: 10px; }
         .rec-notice {
             margin: 9px 0 10px;
             padding: 11px 13px;
@@ -1545,6 +1508,307 @@
             .ladder-stock .ls-pct { font-size: 9.3px; }
             .pan-seat-pro { max-width: 74px; }
         }
+
+        /* ===== 五页信息架构：推荐 / 龙虎 / 自选 / 市场 / 资金 ===== */
+        #appPager { transform: translate3d(-200%, 0, 0); }
+        #recommendPage { order: 0; }
+        #dragonPage { order: 1; }
+        #homePage { order: 2; }
+        #marketPage { order: 3; }
+        #fundPage { order: 4; }
+        .pager-dots.five-tabs .pager-dot {
+            min-height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== 龙虎页 Apple 风分组卡片（仅作用于 #dragonPage.dragon-apple） ===== */
+        #dragonPage.dragon-apple .pager-inner {
+            max-width: 900px;
+            padding-bottom: 98px !important;
+        }
+        #dragonPage.dragon-apple .ladder-toolbar { display: none !important; }
+        #dragonPage.dragon-apple .dragon-deck-card {
+            padding: 0 !important;
+            margin: 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            overflow: visible !important;
+        }
+        #dragonPage.dragon-apple .dragon-segment {
+            display: flex;
+            gap: 2px;
+            padding: 3px;
+            margin: 0 0 8px;
+            border-radius: 999px;
+            background: rgba(120, 120, 128, .14);
+            border: 1px solid rgba(255, 255, 255, .55);
+        }
+        #dragonPage.dragon-apple .dragon-segment button {
+            flex: 1 1 0;
+            min-height: 32px;
+            padding: 6px 10px;
+            border: 0 !important;
+            border-radius: 999px;
+            background: transparent !important;
+            color: #6e6e73 !important;
+            font-size: 12.5px !important;
+            font-weight: 750 !important;
+            line-height: 1.2;
+            box-shadow: none !important;
+            transition: color .2s ease, background .24s ease, box-shadow .24s ease, transform .16s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #dragonPage.dragon-apple .dragon-segment button.active {
+            color: #1d1d1f !important;
+            background: rgba(255, 255, 255, .96) !important;
+            box-shadow: 0 3px 10px rgba(15, 23, 42, .12) !important;
+        }
+        #dragonPage.dragon-apple .dragon-segment button:active { transform: scale(.98); }
+        #dragonPage.dragon-apple .dragon-segment button:focus-visible {
+            outline: 2px solid rgba(10, 132, 255, .62);
+            outline-offset: 2px;
+        }
+        #dragonPage.dragon-apple .deck-stage {
+            display: block !important;
+            overflow: visible !important;
+        }
+        #dragonPage.dragon-apple .deck-stage::before,
+        #dragonPage.dragon-apple .deck-stage::after { display: none !important; }
+        #dragonPage.dragon-apple .deck-page {
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+        #dragonPage.dragon-apple .lhb-head,
+        #dragonPage.dragon-apple .pan-head {
+            position: relative !important;
+            display: block !important;
+            padding: 11px 12px !important;
+            margin: 0 0 8px !important;
+            background: rgba(255, 255, 255, .54) !important;
+            border: 1px solid rgba(255, 255, 255, .72) !important;
+            border-radius: 20px !important;
+            box-shadow: 0 12px 34px rgba(15, 23, 42, .09), inset 0 1px 0 rgba(255, 255, 255, .72) !important;
+            backdrop-filter: blur(28px) saturate(1.8) !important;
+            -webkit-backdrop-filter: blur(28px) saturate(1.8) !important;
+        }
+        #dragonPage.dragon-apple .lhb-date-line,
+        #dragonPage.dragon-apple .pan-head > div:first-child > .lhb-date-line {
+            min-height: 30px;
+            padding-right: 118px;
+            gap: 7px !important;
+            margin-bottom: 4px !important;
+        }
+        #dragonPage.dragon-apple .lhb-md {
+            font-size: 22px !important;
+            letter-spacing: -.04em !important;
+        }
+        #dragonPage.dragon-apple .lhb-title,
+        #dragonPage.dragon-apple .pan-title {
+            font-size: 17.5px !important;
+            line-height: 1.25 !important;
+            white-space: normal !important;
+            letter-spacing: -.03em !important;
+            margin: 2px 0 3px !important;
+        }
+        #dragonPage.dragon-apple .pan-title-row {
+            margin: 3px 0 4px !important;
+            gap: 7px !important;
+        }
+        #dragonPage.dragon-apple .pan-market-badge {
+            padding: 2px 7px !important;
+            font-size: 10.5px !important;
+        }
+        #dragonPage.dragon-apple .lhb-sub,
+        #dragonPage.dragon-apple .pan-legend {
+            margin-top: 4px !important;
+            font-size: 11px !important;
+            line-height: 1.42 !important;
+            color: #6e6e73 !important;
+        }
+        #dragonPage.dragon-apple .lhb-stats,
+        #dragonPage.dragon-apple .pan-stats {
+            display: flex !important;
+            flex-wrap: wrap;
+            gap: 5px !important;
+            padding: 8px 0 0 !important;
+            text-align: left !important;
+            white-space: normal !important;
+        }
+        #dragonPage.dragon-apple .lhb-stats > div,
+        #dragonPage.dragon-apple .pan-stats > div {
+            padding: 4px 8px !important;
+            border-radius: 999px;
+            background: rgba(120, 120, 128, .10);
+            color: #3a3a3c;
+            font-size: 11px !important;
+            line-height: 1.3 !important;
+        }
+        #dragonPage.dragon-apple .lhb-stats b,
+        #dragonPage.dragon-apple .pan-stats b { font-size: 11.5px !important; }
+        #dragonPage.dragon-apple .lhb-cols,
+        #dragonPage.dragon-apple .pan-cols { display: none !important; }
+
+        #dragonPage.dragon-apple .lhb-toolbar,
+        #dragonPage.dragon-apple .pan-head .lhb-toolbar,
+        #dragonPage.dragon-apple .lhb-head .lhb-toolbar {
+            position: absolute !important;
+            top: 10px !important;
+            right: 11px !important;
+            z-index: 6;
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: 0 !important;
+            box-shadow: none !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+        #dragonPage.dragon-apple .lhb-deck-card > .lhb-toolbar.is-floating { top: 49px !important; }
+        #dragonPage.dragon-apple .lhb-date-select {
+            width: auto !important;
+            min-width: 108px;
+            max-width: 126px;
+            height: 30px !important;
+            margin: 0 !important;
+            padding: 5px 28px 5px 10px !important;
+            border-radius: 999px !important;
+            font-size: 11.5px !important;
+            font-weight: 800 !important;
+            color: #b71c1c !important;
+            border: 1px solid rgba(255, 255, 255, .58) !important;
+            background-color: rgba(255, 255, 255, .08) !important;
+            background-image:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23b71c1c' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
+                linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04)) !important;
+            background-repeat: no-repeat, no-repeat !important;
+            background-position: right 10px center, 0 0 !important;
+            background-size: 12px 12px, 100% 100% !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, .06), inset 0 1px 0 rgba(255, 255, 255, .36) !important;
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            -webkit-backdrop-filter: blur(24px) saturate(1.9) !important;
+            backdrop-filter: blur(24px) saturate(1.9) !important;
+        }
+        #dragonPage.dragon-apple .lhb-date-select option {
+            background: #fff;
+            color: #b71c1c;
+        }
+
+        #dragonPage.dragon-apple .lhb-list,
+        #dragonPage.dragon-apple .pan-list {
+            display: flex !important;
+            flex-direction: column;
+            gap: 7px !important;
+        }
+        #dragonPage.dragon-apple .lhb-row {
+            grid-template-columns: 26px minmax(0, 1fr) !important;
+            grid-template-areas: "rank stock" "seats seats";
+            gap: 6px 8px !important;
+            padding: 9px 10px !important;
+            margin: 0 !important;
+            background: rgba(255, 255, 255, .90) !important;
+            border: 1px solid rgba(255, 255, 255, .96) !important;
+            border-radius: 13px !important;
+            box-shadow: 0 7px 16px rgba(15, 23, 42, .11), inset 0 1px 0 rgba(255, 255, 255, .92) !important;
+        }
+        #dragonPage.dragon-apple .lhb-rank {
+            grid-area: rank;
+            width: 24px !important;
+            height: 24px !important;
+            border-radius: 8px !important;
+            font-size: 11px !important;
+        }
+        #dragonPage.dragon-apple .lhb-stock { grid-area: stock; min-width: 0; }
+        #dragonPage.dragon-apple .lhb-seats {
+            grid-area: seats;
+            gap: 4px 5px !important;
+            margin-top: 1px !important;
+        }
+        #dragonPage.dragon-apple .lhb-stock-name {
+            font-size: 14px !important;
+            line-height: 1.3 !important;
+        }
+        #dragonPage.dragon-apple .lhb-pct {
+            margin-top: 2px !important;
+            font-size: 11px !important;
+        }
+        #dragonPage.dragon-apple .lhb-seat-line { gap: 4px !important; }
+        #dragonPage.dragon-apple .lhb-seat {
+            font-size: 11px !important;
+            line-height: 1.25 !important;
+            padding: 3.5px 7px !important;
+            border-radius: 999px !important;
+            white-space: nowrap;
+        }
+        #dragonPage.dragon-apple .pan-row {
+            display: block !important;
+            padding: 10px 11px !important;
+            margin: 0 0 7px !important;
+            background: rgba(255, 255, 255, .90) !important;
+            border: 1px solid rgba(255, 255, 255, .96) !important;
+            border-radius: 13px !important;
+            box-shadow: 0 7px 16px rgba(15, 23, 42, .11), inset 0 1px 0 rgba(255, 255, 255, .92) !important;
+        }
+        #dragonPage.dragon-apple .pan-row > div:first-child { margin-bottom: 6px !important; }
+        #dragonPage.dragon-apple .pan-seat-name {
+            font-size: 14px !important;
+            line-height: 1.28 !important;
+        }
+        #dragonPage.dragon-apple .pan-seat-pro,
+        #dragonPage.dragon-apple .pan-seat-note {
+            font-size: 11px !important;
+            line-height: 1.35 !important;
+            margin-top: 2px !important;
+            max-width: none !important;
+            white-space: normal !important;
+            display: block !important;
+            -webkit-line-clamp: unset !important;
+            -webkit-box-orient: initial !important;
+            overflow: visible !important;
+        }
+        #dragonPage.dragon-apple .pan-tags {
+            gap: 4px 5px !important;
+            margin-top: 5px !important;
+        }
+        #dragonPage.dragon-apple .pan-tag {
+            font-size: 11px !important;
+            line-height: 1.25 !important;
+            padding: 4px 7px !important;
+            border-radius: 999px !important;
+        }
+        @media (max-width: 360px) {
+            #dragonPage.dragon-apple .lhb-date-line,
+            #dragonPage.dragon-apple .pan-head > div:first-child > .lhb-date-line { padding-right: 106px; }
+            #dragonPage.dragon-apple .lhb-date-select {
+                min-width: 100px;
+                font-size: 11px !important;
+            }
+        }
+        @media (min-width: 769px) {
+            #dragonPage.dragon-apple .lhb-row {
+                grid-template-columns: 30px 155px minmax(0, 1fr) !important;
+                grid-template-areas: "rank stock seats";
+                align-items: start;
+            }
+            #dragonPage.dragon-apple .pan-row {
+                display: grid !important;
+                grid-template-columns: 170px minmax(0, 1fr);
+                gap: 12px;
+            }
+            #dragonPage.dragon-apple .pan-row > div:first-child { margin-bottom: 0 !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #dragonPage.dragon-apple .dragon-segment button,
+            #dragonPage.dragon-apple .lhb-row,
+            #dragonPage.dragon-apple .pan-row { transition-duration: .01ms !important; }
+        }
     </style>
 </head>
 <body>
@@ -1617,22 +1881,11 @@
         </div>
         <div class="cal-grid" id="calendarWrap"></div>
     </div>
-
-    <button class="page-entry-card" id="goMarketBtn" type="button" aria-label="进入市场情绪页">
-        <span class="page-entry-icon">🔥</span>
-        <span class="page-entry-text">
-            <b>市场情绪</b>
-            <small>连板天梯 · 断板观察 · 次日策略入口</small>
-        </span>
-        <span class="page-entry-arrow">→</span>
-    </button>
       </div>
     </section>
 
     <section class="pager-page pager-market" id="marketPage">
       <div class="pager-inner">
-        <button class="market-back" id="backHomeBtn" type="button">← 返回自选看板</button>
-
         <div class="ladder-toolbar">
           <div class="ladder-toolbar-text">
             <div class="ladder-toolbar-title">连板天梯</div>
@@ -1644,22 +1897,11 @@
         <div class="ladder-groups" id="ladderGroups">
           <div class="market-empty">连板天梯加载中…</div>
         </div>
-
-        <button class="page-entry-card rec-entry" id="goRecommendBtn" type="button" aria-label="进入次日策略推荐页">
-          <span class="page-entry-icon">🎯</span>
-          <span class="page-entry-text">
-            <b>次日策略观察</b>
-            <small>涨停质量 · 题材资金 · 龙虎榜共振筛选</small>
-          </span>
-          <span class="page-entry-arrow">→</span>
-        </button>
       </div>
     </section>
 
-    <section class="pager-page pager-dragon" id="dragonPage">
+    <section class="pager-page pager-dragon dragon-apple" id="dragonPage">
       <div class="pager-inner">
-        <button class="market-back" id="backHomeFromDragonBtn" type="button">← 返回自选看板</button>
-
         <div class="ladder-toolbar">
           <div class="ladder-toolbar-text">
             <div class="ladder-toolbar-title">龙虎榜复盘</div>
@@ -1689,8 +1931,6 @@
 
     <section class="pager-page pager-recommend" id="recommendPage">
       <div class="pager-inner">
-        <button class="market-back" id="backMarketBtn" type="button">← 返回市场情绪</button>
-
         <div class="ladder-toolbar">
           <div class="ladder-toolbar-text">
             <div class="ladder-toolbar-title">次日策略观察</div>
@@ -1710,8 +1950,6 @@
 
     <section class="pager-page pager-fund" id="fundPage">
       <div class="pager-inner">
-        <button class="market-back" id="backMarketFromFundBtn" type="button">← 返回市场情绪</button>
-
         <div class="ladder-toolbar">
           <div class="ladder-toolbar-text">
             <div class="ladder-toolbar-title">板块资金流向</div>
@@ -1755,13 +1993,13 @@
     </section>
   </div>
 
-  <div class="pager-dots five-tabs" role="tablist" aria-label="页面切换">
-    <button class="pager-dot active" type="button" data-page="0" aria-label="第一页：自选看板">自选</button>
-    <button class="pager-dot" type="button" data-page="1" aria-label="第二页：市场情绪">市场</button>
-    <button class="pager-dot" type="button" data-page="2" aria-label="第三页：龙虎榜">龙虎</button>
-    <button class="pager-dot" type="button" data-page="3" aria-label="第四页：次日策略">推荐</button>
+  <nav class="pager-dots five-tabs" role="tablist" aria-label="页面切换">
+    <button class="pager-dot" type="button" data-page="0" aria-label="第一页：次日策略推荐">推荐</button>
+    <button class="pager-dot" type="button" data-page="1" aria-label="第二页：龙虎榜">龙虎</button>
+    <button class="pager-dot active" type="button" data-page="2" aria-label="第三页：自选看板">自选</button>
+    <button class="pager-dot" type="button" data-page="3" aria-label="第四页：市场情绪">市场</button>
     <button class="pager-dot" type="button" data-page="4" aria-label="第五页：板块资金">资金</button>
-  </div>
+  </nav>
 
     <script>
         // 自选股配置（与 get_data.py 保持一致，已删除高乐股份并按代码去重）
@@ -2834,6 +3072,63 @@
             setLhbPage(lhbActivePage === 'top' ? 'panorama' : 'top', true);
         }
 
+        function initDragonAppleChrome() {
+            const root = document.getElementById('dragonPage');
+            const deckCard = root && root.querySelector('.dragon-deck-card');
+            const stage = document.getElementById('deckStage');
+            const toolbar = root && root.querySelector('.lhb-toolbar');
+            const topPage = document.getElementById('topDeckPage');
+            const panPage = document.getElementById('panoramaDeckPage');
+            const topBox = document.getElementById('dragonTigerContent');
+            const panBox = document.getElementById('panoramaContent');
+            if (!root || !deckCard || !stage || !toolbar || !topPage || !panPage || !topBox || !panBox) return;
+            if (root.dataset.appleChrome === '1') return;
+            root.dataset.appleChrome = '1';
+
+            const segment = document.createElement('div');
+            segment.className = 'dragon-segment';
+            segment.innerHTML = `
+                <button type="button" data-lhb-page="top" class="active">人气 TOP20</button>
+                <button type="button" data-lhb-page="panorama">游资全景</button>`;
+            stage.before(segment);
+
+            toolbar.addEventListener('click', event => event.stopPropagation());
+            toolbar.addEventListener('keydown', event => event.stopPropagation());
+
+            const syncChrome = () => {
+                const topHidden = topPage.classList.contains('is-hidden');
+                const topButton = segment.querySelector('[data-lhb-page="top"]');
+                const panButton = segment.querySelector('[data-lhb-page="panorama"]');
+                if (topButton) topButton.classList.toggle('active', !topHidden);
+                if (panButton) panButton.classList.toggle('active', topHidden);
+
+                const activeHead = topHidden
+                    ? panBox.querySelector('.pan-head')
+                    : topBox.querySelector('.lhb-head');
+                if (activeHead) {
+                    toolbar.classList.remove('is-floating');
+                    if (toolbar.parentElement !== activeHead) activeHead.appendChild(toolbar);
+                } else {
+                    toolbar.classList.add('is-floating');
+                    if (toolbar.parentElement !== deckCard) deckCard.appendChild(toolbar);
+                }
+            };
+
+            segment.addEventListener('click', event => {
+                const button = event.target.closest('button[data-lhb-page]');
+                if (!button) return;
+                setLhbPage(button.dataset.lhbPage, true);
+                requestAnimationFrame(syncChrome);
+            });
+
+            const observer = new MutationObserver(() => requestAnimationFrame(syncChrome));
+            observer.observe(topBox, { childList: true, subtree: true });
+            observer.observe(panBox, { childList: true, subtree: true });
+            observer.observe(topPage, { attributes: true, attributeFilter: ['class'] });
+            observer.observe(panPage, { attributes: true, attributeFilter: ['class'] });
+            syncChrome();
+        }
+
         function renderArchiveDate(date, topData = null) {
             const topBox = document.getElementById('dragonTigerContent');
             const panBox = document.getElementById('panoramaContent');
@@ -3024,6 +3319,7 @@
                     }
                 });
             }
+            initDragonAppleChrome();
             select.dataset.ready = '1';
             onLhbDateChange();
         }
@@ -3991,16 +4287,10 @@
         function initAppPager() {
             const pager = document.getElementById('appPager');
             const dots = Array.from(document.querySelectorAll('.pager-dot'));
-            const goBtn = document.getElementById('goMarketBtn');
-            const backBtn = document.getElementById('backHomeBtn');
-            const goRecommendBtn = document.getElementById('goRecommendBtn');
-            const backMarketBtn = document.getElementById('backMarketBtn');
-            const backMarketFromFundBtn = document.getElementById('backMarketFromFundBtn');
-            const backHomeFromDragonBtn = document.getElementById('backHomeFromDragonBtn');
             const pageCount = document.querySelectorAll('.app-pager .pager-page').length;
             if (!pager || pager.dataset.ready === '1') return;
 
-            let pageIndex = 0;
+            let pageIndex = 2;
             let startX = 0;
             let startY = 0;
             let deltaX = 0;
@@ -4023,18 +4313,12 @@
                 pageIndex = Math.max(0, Math.min(pageCount - 1, next));
                 applyTransform(0, animate);
                 dots.forEach((dot, i) => dot.classList.toggle('active', i === pageIndex));
-                if (pageIndex === 0 && klineChart) {
+                if (pageIndex === 2 && klineChart) {
                     setTimeout(() => klineChart.resize(), 80);
                 }
             }
 
             dots.forEach(dot => dot.addEventListener('click', () => setPage(Number(dot.dataset.page || 0))));
-            if (goBtn) goBtn.addEventListener('click', () => setPage(1));
-            if (backBtn) backBtn.addEventListener('click', () => setPage(0));
-            if (goRecommendBtn) goRecommendBtn.addEventListener('click', () => setPage(3));
-            if (backMarketBtn) backMarketBtn.addEventListener('click', () => setPage(1));
-            if (backMarketFromFundBtn) backMarketFromFundBtn.addEventListener('click', () => setPage(1));
-            if (backHomeFromDragonBtn) backHomeFromDragonBtn.addEventListener('click', () => setPage(0));
 
             pager.addEventListener('touchstart', event => {
                 if (event.touches.length !== 1) return;
@@ -4100,7 +4384,7 @@
                 window.visualViewport.addEventListener('resize', syncViewport);
             }
             pager.dataset.ready = '1';
-            setPage(0, false);
+            setPage(2, false);
         }
 
         function initDashboard() {
