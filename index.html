@@ -3,14 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23e53935'/%3E%3Cpath d='M14 42l12-12 10 8 14-18' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <title>自选股行情看板</title>
     <script>
-        // 尽早并行拉取主数据，避免等待图表库和页面脚本执行后才开始请求。
-        window.__dashboardDataPromise = fetch('data.json?boot=' + Date.now())
-            .then(function (response) {
-                if (!response.ok) throw new Error('HTTP ' + response.status);
-                return response.json();
-            });
+        // 缓存优先渲染：弱网下先用上一版数据打开，后台再校验并更新。
+        (function () {
+            var CACHE_KEY = 'stock-dashboard:data:v2';
+            var cachedEnvelope = null;
+            try {
+                var raw = localStorage.getItem(CACHE_KEY);
+                if (raw) cachedEnvelope = JSON.parse(raw);
+            } catch (error) { cachedEnvelope = null; }
+
+            function persist(data) {
+                try {
+                    localStorage.setItem(CACHE_KEY, JSON.stringify({
+                        savedAt: Date.now(),
+                        data: data
+                    }));
+                } catch (error) { /* 隐私模式或配额不足时忽略缓存 */ }
+            }
+
+            function requestFreshData() {
+                return fetch('data.json', { cache: 'no-cache' })
+                    .then(function (response) {
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+                        return response.json();
+                    })
+                    .then(function (data) {
+                        persist(data);
+                        window.__dashboardFreshData = data;
+                        document.dispatchEvent(new CustomEvent('dashboard:data-refreshed', { detail: data }));
+                        return data;
+                    });
+            }
+
+            window.__dashboardCachedData = cachedEnvelope && cachedEnvelope.data ? cachedEnvelope.data : null;
+            window.__dashboardDataPromise = window.__dashboardCachedData
+                ? Promise.resolve(window.__dashboardCachedData)
+                : requestFreshData();
+            window.__dashboardNetworkPromise = window.__dashboardCachedData
+                ? requestFreshData().catch(function (error) {
+                    console.warn('后台校验数据失败，继续使用本地缓存', error);
+                    return null;
+                })
+                : window.__dashboardDataPromise;
+        })();
     </script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, "Microsoft YaHei", sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -2494,10 +2532,49 @@
             return echartsLoaderPromise;
         }
 
+        function dashboardDataSignature(data) {
+            if (!data || typeof data !== 'object') return '';
+            const copy = Object.assign({}, data);
+            delete copy.update_time;
+            try {
+                return JSON.stringify(copy);
+            } catch (error) {
+                return String(data.update_time || '');
+            }
+        }
+
+        function showDashboardUpdateToast() {
+            if (document.getElementById('dashboardUpdateToast')) return;
+            const toast = document.createElement('div');
+            toast.id = 'dashboardUpdateToast';
+            toast.setAttribute('role', 'status');
+            toast.style.cssText = [
+                'position:fixed', 'left:50%', 'bottom:calc(84px + env(safe-area-inset-bottom))',
+                'transform:translateX(-50%)', 'z-index:1200', 'width:max-content', 'max-width:calc(100vw - 32px)',
+                'display:flex', 'align-items:center', 'gap:10px', 'padding:9px 10px 9px 14px',
+                'border-radius:16px', 'background:rgba(28,28,32,.78)', 'color:#fff',
+                'box-shadow:0 12px 34px rgba(0,0,0,.22)', 'backdrop-filter:blur(22px) saturate(180%)',
+                '-webkit-backdrop-filter:blur(22px) saturate(180%)', 'font-size:13px', 'line-height:1.25'
+            ].join(';');
+            const text = document.createElement('span');
+            text.textContent = '已获取最新收盘数据';
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.textContent = '刷新';
+            button.style.cssText = [
+                'border:0', 'border-radius:11px', 'padding:7px 12px', 'background:#0071e3',
+                'color:#fff', 'font-size:13px', 'font-weight:600', 'cursor:pointer'
+            ].join(';');
+            button.addEventListener('click', () => window.location.reload());
+            toast.appendChild(text);
+            toast.appendChild(button);
+            document.body.appendChild(toast);
+        }
+
         async function loadAllData() {
             try {
                 const dataPromise = window.__dashboardDataPromise ||
-                    fetch('data.json?_=' + Date.now()).then(response => {
+                    fetch('data.json', { cache: 'no-cache' }).then(response => {
                         if (!response.ok) throw new Error('HTTP ' + response.status);
                         return response.json();
                     });
@@ -2510,6 +2587,15 @@
                 initLhbDeck(allData.dragon_tiger);
                 initMarketPage(allData.market || null);
                 initRecommendPage();
+
+                if (window.__dashboardCachedData && window.__dashboardNetworkPromise) {
+                    const cachedSignature = dashboardDataSignature(window.__dashboardCachedData);
+                    window.__dashboardNetworkPromise.then(freshData => {
+                        if (freshData && dashboardDataSignature(freshData) !== cachedSignature) {
+                            showDashboardUpdateToast();
+                        }
+                    }).catch(() => {});
+                }
             } catch (e) {
                 console.error('加载数据失败:', e);
                 const table = document.getElementById('stockTable');
