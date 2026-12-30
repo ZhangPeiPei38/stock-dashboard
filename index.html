@@ -1996,6 +1996,105 @@
             padding: 4px 7px !important;
             border-radius: 999px !important;
         }
+        /* ===== 2026-12-30 龙虎榜切换整合 + 分组列表 ===== */
+        #dragonPage.dragon-apple .dragon-segment {
+            flex: 0 0 128px;
+            width: 128px;
+            margin: 0 !important;
+            padding: 2px !important;
+            gap: 1px !important;
+            border-radius: 11px !important;
+            background: rgba(120, 120, 128, .12) !important;
+            border-color: rgba(255, 255, 255, .48) !important;
+            box-shadow: inset 0 1px 2px rgba(15, 23, 42, .05) !important;
+        }
+        #dragonPage.dragon-apple .dragon-segment.is-standalone {
+            margin: 0 0 8px !important;
+        }
+        #dragonPage.dragon-apple .dragon-segment button {
+            min-height: 27px !important;
+            padding: 4px 6px !important;
+            font-size: 11px !important;
+            border-radius: 9px !important;
+            white-space: nowrap;
+        }
+        #dragonPage.dragon-apple .lhb-head-left {
+            display: grid !important;
+            grid-template-columns: minmax(0, 1fr) 128px;
+            grid-template-areas:
+                "date date"
+                "title switch"
+                "sub sub";
+            column-gap: 9px;
+            align-items: center;
+        }
+        #dragonPage.dragon-apple .lhb-head-left .lhb-date-line { grid-area: date; }
+        #dragonPage.dragon-apple .lhb-head-left .lhb-title {
+            grid-area: title;
+            min-width: 0;
+            margin: 2px 0 3px !important;
+            white-space: nowrap !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        #dragonPage.dragon-apple .lhb-head-left .lhb-sub { grid-area: sub; }
+        #dragonPage.dragon-apple .lhb-head-left .dragon-segment { grid-area: switch; }
+        #dragonPage.dragon-apple .pan-title-row {
+            display: flex !important;
+            align-items: center;
+            flex-wrap: nowrap !important;
+            gap: 7px !important;
+            margin: 2px 0 3px !important;
+        }
+        #dragonPage.dragon-apple .pan-title-row .pan-title {
+            flex: 0 1 auto;
+            min-width: 0;
+            white-space: nowrap;
+        }
+        #dragonPage.dragon-apple .pan-title-row .pan-market-badge { flex: 0 0 auto; }
+        #dragonPage.dragon-apple .pan-title-row .dragon-segment { margin-left: auto !important; }
+
+        #dragonPage.dragon-apple .lhb-list,
+        #dragonPage.dragon-apple .pan-list {
+            gap: 0 !important;
+            padding: 0 !important;
+            overflow: hidden;
+            border-radius: 16px !important;
+            background: rgba(255, 255, 255, .88) !important;
+            border: 1px solid rgba(255, 255, 255, .94) !important;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, .08), inset 0 1px 0 rgba(255, 255, 255, .90) !important;
+        }
+        #dragonPage.dragon-apple .lhb-row,
+        #dragonPage.dragon-apple .pan-row {
+            position: relative !important;
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #dragonPage.dragon-apple .lhb-row { padding: 11px 12px !important; }
+        #dragonPage.dragon-apple .pan-row { padding: 11px 13px !important; }
+        #dragonPage.dragon-apple .lhb-row:not(:last-child)::after,
+        #dragonPage.dragon-apple .pan-row:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            right: 13px;
+            bottom: 0;
+            height: .5px;
+            background: rgba(60, 60, 67, .10);
+            pointer-events: none;
+        }
+        #dragonPage.dragon-apple .lhb-row:not(:last-child)::after { left: 44px; }
+        #dragonPage.dragon-apple .pan-row:not(:last-child)::after { left: 13px; }
+        #dragonPage.dragon-apple .lhb-row:active,
+        #dragonPage.dragon-apple .pan-row:active {
+            background: rgba(120, 120, 128, .08) !important;
+        }
+        @media (min-width: 769px) {
+            #dragonPage.dragon-apple .lhb-row:not(:last-child)::after { left: 52px; }
+        }
         @media (max-width: 360px) {
             #dragonPage.dragon-apple .lhb-date-line,
             #dragonPage.dragon-apple .pan-head > div:first-child > .lhb-date-line { padding-right: 106px; }
@@ -2003,6 +2102,14 @@
                 min-width: 100px;
                 font-size: 11px !important;
             }
+            #dragonPage.dragon-apple .dragon-segment {
+                flex-basis: 116px;
+                width: 116px;
+            }
+            #dragonPage.dragon-apple .lhb-head-left {
+                grid-template-columns: minmax(0, 1fr) 116px;
+            }
+            #dragonPage.dragon-apple .lhb-row:not(:last-child)::after { left: 40px; }
         }
         @media (min-width: 769px) {
             #dragonPage.dragon-apple .lhb-row {
@@ -2126,7 +2233,7 @@
           <div class="lhb-toolbar">
             <select class="lhb-date-select" id="lhbDateSelect" aria-label="选择龙虎榜日期"></select>
           </div>
-          <div class="deck-stage" id="deckStage" role="button" tabindex="0" aria-label="点击切换人气龙虎榜和游资全景">
+          <div class="deck-stage" id="deckStage">
             <section class="deck-page" id="topDeckPage">
               <div id="dragonTigerContent">
                 <div class="lhb-empty">龙虎榜数据加载中…（交易日收盘后自动更新）</div>
@@ -3196,7 +3303,7 @@
                 box.innerHTML = `
                     <div class="lhb-head">
                         <div>
-                            <div class="lhb-title">人气榜 × 龙虎榜TOP20</div>
+                            <div class="lhb-title">龙虎榜 TOP20</div>
                             <div class="lhb-sub">交易所龙虎榜公开信息 · 按股票人气排名 · 红净买 / 绿净卖</div>
                         </div>
                     </div>
@@ -3240,7 +3347,7 @@
                             <span class="lhb-week">${escapeHtml(weekday)}</span>
                             <span class="lhb-year">${escapeHtml(year)}</span>
                         </div>
-                        <div class="lhb-title">人气榜 × 龙虎榜TOP${countText}</div>
+                        <div class="lhb-title">龙虎榜 TOP${countText}</div>
                         <div class="lhb-sub">交易所龙虎榜公开信息 · 按股票人气排名 · 红净买 / 绿净卖 · 拉萨天团/机构为合并口径</div>
                     </div>
                     <div class="lhb-stats">
@@ -3340,6 +3447,16 @@
                 } else {
                     toolbar.classList.add('is-floating');
                     if (toolbar.parentElement !== deckCard) deckCard.appendChild(toolbar);
+                }
+
+                const topSwitchHost = topBox.querySelector('.lhb-head-left');
+                const panSwitchHost = panBox.querySelector('.pan-title-row');
+                const switchHost = topHidden ? panSwitchHost : topSwitchHost;
+                segment.classList.toggle('is-standalone', !switchHost);
+                if (switchHost) {
+                    if (segment.parentElement !== switchHost) switchHost.appendChild(segment);
+                } else if (segment.parentElement !== deckCard) {
+                    deckCard.insertBefore(segment, stage);
                 }
             };
 
@@ -3539,15 +3656,7 @@
             ).join('');
             select.value = dates[0];
             select.addEventListener('change', onLhbDateChange);
-            if (stage) {
-                stage.addEventListener('click', toggleLhbPage);
-                stage.addEventListener('keydown', event => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        toggleLhbPage();
-                    }
-                });
-            }
+            // 榜单内容区不再作为整块切换按钮；切换统一由摘要卡内的分段控件完成。
             initDragonAppleChrome();
             select.dataset.ready = '1';
             onLhbDateChange();
