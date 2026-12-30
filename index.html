@@ -1193,6 +1193,219 @@
             }
         }
 
+        /* Custom frosted date picker */
+        .date-select-source {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            min-width: 0 !important;
+            max-width: 1px !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            overflow: hidden !important;
+        }
+        button.date-picker-trigger {
+            display: inline-flex !important;
+            align-items: center;
+            -webkit-appearance: none;
+            appearance: none;
+            font: inherit;
+            line-height: 1.2;
+            text-align: left;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .date-picker-trigger-label {
+            min-width: 0;
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .date-picker-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 2400;
+            pointer-events: none;
+        }
+        .date-picker-layer[hidden] { display: none !important; }
+        .date-picker-mask {
+            position: absolute;
+            inset: 0;
+            background: rgba(17, 24, 39, .22);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            transition: opacity .28s ease;
+            pointer-events: none;
+        }
+        .date-picker-sheet {
+            --picker-accent: #0071e3;
+            --picker-accent-soft: rgba(0, 113, 227, .11);
+            --picker-accent-line: rgba(0, 113, 227, .22);
+            position: absolute;
+            left: 50%;
+            bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+            width: min(430px, calc(100vw - 20px));
+            max-height: min(64vh, 540px);
+            display: flex;
+            flex-direction: column;
+            padding: 9px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+            border-radius: 25px;
+            background: rgba(255, 255, 255, .76);
+            border: 1px solid rgba(255, 255, 255, .86);
+            box-shadow: 0 24px 70px rgba(15, 23, 42, .24), inset 0 1px 0 rgba(255, 255, 255, .82);
+            -webkit-backdrop-filter: blur(34px) saturate(190%);
+            backdrop-filter: blur(34px) saturate(190%);
+            transform: translate(-50%, 32px) scale(.985);
+            opacity: 0;
+            transition: transform .42s var(--ease-spring), opacity .25s ease;
+            pointer-events: auto;
+        }
+        .date-picker-layer.is-open .date-picker-mask { opacity: 1; }
+        .date-picker-layer.is-open .date-picker-sheet {
+            transform: translate(-50%, 0) scale(1);
+            opacity: 1;
+        }
+        .date-picker-grabber {
+            width: 38px;
+            height: 4px;
+            flex: 0 0 auto;
+            border-radius: 999px;
+            background: rgba(60, 60, 67, .18);
+            margin: 2px auto 9px;
+        }
+        .date-picker-head {
+            position: relative;
+            flex: 0 0 auto;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 2px 38px 10px 5px;
+        }
+        .date-picker-title {
+            font-size: 17px;
+            line-height: 1.2;
+            font-weight: 820;
+            letter-spacing: -.025em;
+            color: #1d1d1f;
+        }
+        .date-picker-sub {
+            margin-top: 3px;
+            font-size: 11px;
+            line-height: 1.35;
+            font-weight: 620;
+            color: #86868b;
+        }
+        .date-picker-close {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 30px;
+            height: 30px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(120, 120, 128, .14);
+            color: #6e6e73;
+            font-size: 20px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform .2s var(--ease-spring), background .2s ease;
+        }
+        .date-picker-close:active {
+            transform: scale(.9);
+            background: rgba(120, 120, 128, .22);
+        }
+        .date-picker-options {
+            min-height: 0;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 1px 2px 3px;
+            scrollbar-width: none;
+        }
+        .date-picker-options::-webkit-scrollbar { display: none; }
+        .date-picker-option {
+            width: 100%;
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-height: 46px;
+            padding: 11px 13px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, .66);
+            background: rgba(255, 255, 255, .46);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .72);
+            color: #2c2c2e;
+            font-size: 14px;
+            font-weight: 740;
+            text-align: left;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform .2s var(--ease-spring), background .2s ease, border-color .2s ease;
+        }
+        .date-picker-option:active {
+            transform: scale(.985);
+            background: rgba(255, 255, 255, .76);
+        }
+        .date-picker-option.is-selected {
+            color: var(--picker-accent);
+            border-color: var(--picker-accent-line);
+            background:
+                linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.52)),
+                var(--picker-accent-soft);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, .08), inset 0 1px 0 rgba(255, 255, 255, .82);
+        }
+        .date-picker-option-label {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .date-picker-check {
+            margin-left: auto;
+            width: 18px;
+            height: 18px;
+            flex: 0 0 auto;
+            opacity: 0;
+            transform: scale(.72);
+            transition: opacity .18s ease, transform .22s var(--ease-spring);
+        }
+        .date-picker-option.is-selected .date-picker-check {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .date-picker-empty {
+            padding: 24px 12px 26px;
+            text-align: center;
+            color: #86868b;
+            font-size: 13px;
+            font-weight: 650;
+        }
+        @media (min-width: 700px) {
+            .date-picker-sheet {
+                top: 50%;
+                bottom: auto;
+                transform: translate(-50%, calc(-50% + 22px)) scale(.98);
+            }
+            .date-picker-layer.is-open .date-picker-sheet {
+                transform: translate(-50%, -50%) scale(1);
+            }
+            .date-picker-grabber { display: none; }
+        }
+
         /* Stock detail sheet */
         .stock-sheet-layer {
             position: fixed;
@@ -2001,6 +2214,21 @@
     <button class="pager-dot" type="button" data-page="3" aria-label="第四页：市场情绪">市场</button>
     <button class="pager-dot" type="button" data-page="4" aria-label="第五页：板块资金">资金</button>
   </nav>
+
+  <div class="date-picker-layer" id="datePickerLayer" hidden>
+    <div class="date-picker-mask" id="datePickerMask"></div>
+    <section class="date-picker-sheet" role="dialog" aria-modal="true" aria-labelledby="datePickerTitle">
+      <div class="date-picker-grabber"></div>
+      <div class="date-picker-head">
+        <div>
+          <div class="date-picker-title" id="datePickerTitle">选择日期</div>
+          <div class="date-picker-sub" id="datePickerSub">切换历史交易日</div>
+        </div>
+        <button class="date-picker-close" id="datePickerClose" type="button" aria-label="关闭日期选择">×</button>
+      </div>
+      <div class="date-picker-options" id="datePickerOptions"></div>
+    </section>
+  </div>
 
     <script>
         // 自选股配置（与 get_data.py 保持一致，已删除高乐股份并按代码去重）
@@ -4512,7 +4740,170 @@
             setPage(2, false);
         }
 
+        let activeDatePickerSelect = null;
+        let datePickerCloseTimer = null;
+        let datePickerLastTrigger = null;
+        const datePickerValueDescriptor = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+        const datePickerMeta = {
+            ladderDateSelect: { title: '连板天梯日期', sub: '近 7 个交易日 · 点击切换' },
+            lhbDateSelect: { title: '龙虎榜日期', sub: '历史榜单与归档截图 · 点击切换' },
+            fundDateSelect: { title: '资金流日期', sub: '仅展示已收盘归档交易日 · 点击切换' }
+        };
+
+        function syncDatePickerTrigger(select) {
+            const trigger = select && select._dateTrigger;
+            if (!trigger) return;
+            const label = trigger.querySelector('.date-picker-trigger-label');
+            const option = select.selectedOptions && select.selectedOptions[0];
+            const text = option ? option.textContent.trim() : (select.dataset.placeholder || '选择日期');
+            if (label) label.textContent = text;
+            trigger.setAttribute('aria-expanded', 'false');
+            trigger.setAttribute('aria-label', `${datePickerMeta[select.id]?.title || '日期选择'}，当前 ${text}，点击切换`);
+            trigger.classList.toggle('is-empty', !option);
+        }
+
+        function enhanceDateSelect(select) {
+            if (!select || select.dataset.datePickerEnhanced === '1') return;
+            select.dataset.datePickerEnhanced = '1';
+            select.dataset.placeholder = select.dataset.placeholder || '选择日期';
+
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = `${select.className} date-picker-trigger`;
+            trigger.setAttribute('aria-haspopup', 'dialog');
+            trigger.innerHTML = '<span class="date-picker-trigger-label"></span>';
+            select.parentNode.insertBefore(trigger, select);
+            select.classList.add('date-select-source');
+            select.tabIndex = -1;
+            select.setAttribute('aria-hidden', 'true');
+            select._dateTrigger = trigger;
+
+            trigger.addEventListener('click', event => {
+                event.preventDefault();
+                event.stopPropagation();
+                openDatePicker(select);
+            });
+            select.addEventListener('change', () => syncDatePickerTrigger(select));
+
+            if (datePickerValueDescriptor && datePickerValueDescriptor.set) {
+                Object.defineProperty(select, 'value', {
+                    configurable: true,
+                    enumerable: datePickerValueDescriptor.enumerable,
+                    get() {
+                        return datePickerValueDescriptor.get.call(this);
+                    },
+                    set(value) {
+                        datePickerValueDescriptor.set.call(this, value);
+                        syncDatePickerTrigger(this);
+                    }
+                });
+            }
+
+            if ('MutationObserver' in window) {
+                const observer = new MutationObserver(() => syncDatePickerTrigger(select));
+                observer.observe(select, { childList: true, subtree: true, attributes: true });
+            }
+            syncDatePickerTrigger(select);
+        }
+
+        function closeDatePicker(immediate = false, restoreFocus = true) {
+            const layer = document.getElementById('datePickerLayer');
+            if (!layer || layer.hidden) return;
+            clearTimeout(datePickerCloseTimer);
+            layer.classList.remove('is-open');
+            activeDatePickerSelect = null;
+            if (restoreFocus && datePickerLastTrigger) {
+                const trigger = datePickerLastTrigger;
+                setTimeout(() => trigger.focus({ preventScroll: true }), immediate ? 0 : 120);
+            }
+            if (immediate) {
+                layer.hidden = true;
+            } else {
+                datePickerCloseTimer = setTimeout(() => { layer.hidden = true; }, 320);
+            }
+        }
+
+        function openDatePicker(select) {
+            const layer = document.getElementById('datePickerLayer');
+            const optionsBox = document.getElementById('datePickerOptions');
+            const titleBox = document.getElementById('datePickerTitle');
+            const subBox = document.getElementById('datePickerSub');
+            if (!layer || !optionsBox || !select) return;
+
+            clearTimeout(datePickerCloseTimer);
+            if (activeDatePickerSelect && activeDatePickerSelect !== select) {
+                closeDatePicker(true, false);
+            }
+
+            activeDatePickerSelect = select;
+            datePickerLastTrigger = select._dateTrigger || null;
+            const meta = datePickerMeta[select.id] || { title: '选择日期', sub: '切换历史交易日' };
+            titleBox.textContent = meta.title;
+            subBox.textContent = meta.sub;
+            layer.dataset.theme = 'blue';
+
+            const options = Array.from(select.options || []);
+            if (!options.length) {
+                optionsBox.innerHTML = '<div class="date-picker-empty">暂无可选日期</div>';
+            } else {
+                optionsBox.innerHTML = options.map(option => {
+                    const selected = option.value === select.value;
+                    return `
+                        <button type="button" role="option" aria-selected="${selected ? 'true' : 'false'}"
+                            class="date-picker-option ${selected ? 'is-selected' : ''}"
+                            data-value="${escapeHtml(option.value)}">
+                            <span class="date-picker-option-label">${escapeHtml(option.textContent.trim())}</span>
+                            <svg class="date-picker-check" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                <path d="M4.2 10.3l3.5 3.5 8.1-8.2" stroke="currentColor" stroke-width="2.2"
+                                    stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            layer.hidden = false;
+            requestAnimationFrame(() => requestAnimationFrame(() => layer.classList.add('is-open')));
+            if (datePickerLastTrigger) datePickerLastTrigger.setAttribute('aria-expanded', 'true');
+            const selectedOption = optionsBox.querySelector('.date-picker-option.is-selected');
+            setTimeout(() => selectedOption && selectedOption.focus({ preventScroll: true }), 80);
+        }
+
+        function chooseDatePickerValue(value) {
+            const select = activeDatePickerSelect;
+            if (!select) return;
+            if (select.value !== value) {
+                select.value = value;
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+            } else {
+                syncDatePickerTrigger(select);
+            }
+            closeDatePicker(false, true);
+        }
+
+        function initDatePickers() {
+            document.querySelectorAll('select[id$="DateSelect"]').forEach(enhanceDateSelect);
+            const layer = document.getElementById('datePickerLayer');
+            const mask = document.getElementById('datePickerMask');
+            const closeBtn = document.getElementById('datePickerClose');
+            const optionsBox = document.getElementById('datePickerOptions');
+            if (!layer || layer.dataset.ready === '1') return;
+            layer.dataset.ready = '1';
+
+            mask.addEventListener('click', () => closeDatePicker());
+            closeBtn.addEventListener('click', () => closeDatePicker());
+            optionsBox.addEventListener('click', event => {
+                const option = event.target.closest('.date-picker-option[data-value]');
+                if (!option || !optionsBox.contains(option)) return;
+                chooseDatePickerValue(option.dataset.value);
+            });
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && !layer.hidden) closeDatePicker();
+            });
+        }
+
         function initDashboard() {
+            initDatePickers();
             loadAllData();
             initIndexCards();
             initStockSheet();
