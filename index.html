@@ -4386,13 +4386,8 @@
                 return;
             }
 
-            if (!marketIndexPromise) {
-                marketIndexPromise = fetch(`market-history/index.json?_=${Date.now()}`)
-                    .then(res => res.ok ? res.json() : { dates: [] })
-                    .then(index => Array.isArray(index.dates) ? index.dates : [])
-                    .catch(() => []);
-            }
-            let dates = await marketIndexPromise;
+            const indexDates = await fetchMarketIndexDates();
+            let dates = Array.isArray(indexDates) ? indexDates.slice() : [];
             if (marketCurrentDate && !dates.includes(marketCurrentDate)) dates.unshift(marketCurrentDate);
             dates = [...new Set(dates)].sort((a, b) => b.localeCompare(a)).slice(0, 7);
 
